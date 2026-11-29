@@ -44,10 +44,15 @@ const phase1=await page.evaluate(()=>{
   if(!block)return{present:false};
   const demo=block.querySelector('[data-antcv-demo-toggle-btn="demo"]');
   const paid=block.querySelector('[data-antcv-demo-toggle-btn="paid"]');
-  return{present:true,hasBoth:!!(demo&&paid)};
+  const vis=(el)=>!!(el&&el.offsetParent!==null&&getComputedStyle(el).display!=='none');
+  const head=block.querySelector('button:not([data-antcv-demo-toggle-btn])');
+  return{present:true,hasBoth:!!(demo&&paid),collapsedByDefault:!vis(demo)&&!vis(paid),headLabel:head?(head.textContent||'').replace(/[\u25b8\u25be]/g,'').trim():null};
 });
 let clicked=null;
 if(phase1.present){
+  // ACCOUNT MODE is a disclosure, collapsed by default (1.50.861, owner 2026-06-24): open it first.
+  await page.locator('[data-antcv-demo-toggle="1"] > button').first().click();
+  await page.waitForTimeout(200);
   await page.locator('[data-antcv-demo-toggle-btn="demo"]').click();
   await page.waitForTimeout(800);
   clicked=await page.evaluate(()=>({
@@ -84,7 +89,7 @@ console.log('after click:',JSON.stringify(clicked));
 console.log('re-injected after wipe:',phase2);
 console.log('non-admin sees no toggle:',nonAdminHidden);
 console.log('app errors:',errs.length,errs.slice(0,2).join(' | '));
-const ok=phase1.present&&phase1.hasBoth
+const ok=phase1.present&&phase1.hasBoth&&phase1.collapsedByDefault&&phase1.headLabel==='ACCOUNT MODE'
   &&clicked&&clicked.calls.includes('demo')&&clicked.ls==='demo'
   &&clicked.reconciled.includes('demo')&&clicked.meta&&clicked.meta.source==='settings-toggle'
   &&clicked.hintShown&&phase2&&nonAdminHidden&&errs.length===0;

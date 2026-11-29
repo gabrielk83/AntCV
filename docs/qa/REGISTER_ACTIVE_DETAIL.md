@@ -2653,7 +2653,9 @@ _reconcile 2026-10-18 (CI nightly, E1 stalest slot, HEAD `fe67552f`): CODE-PRESE
 
 > **Renumbered 2026-08-26: was row 41.** A document written before that date citing "row 41" may mean this row or SO-004. The ID is the key.
 
-_verified: 2026-11-28_
+_verified: 2026-11-29_
+
+**RE-VERIFIED 2026-11-29 (job-tracker nightly, Gabo-PC).** `check --apply`: 73 probed, `skipped 14 row(s) with a final outcome`, 72 LIVE, 1 archived: Black Swans Exist / VP of Development MedTech (jobbank HTTP 410; GONE strike 1 on 11-28, strike 2 on 11-29, separate days). NVIDIA `nvidia_2` LIVE (HTTP 200), strike reset to 0. Rev 419 → 420.
 
 **RE-VERIFIED 2026-11-28 (job-tracker nightly, Gabo-PC).** `check --apply`: 75 probed, `skipped 14 row(s) with a final outcome` (row 158 live), 71 LIVE, 2 CLOSED archived on first sight (AXON Networks / Product Manager (Agile Delivery), ams OSRAM / Systems Engineer - Integrated Products; LinkedIn "no longer accepting applications"), Black Swans Exist GONE strike 1/2 (jobbank 410), NVIDIA SUSPECT strike 1/2 on a Workday maintenance redirect, now ERROR (row 161). Doc rev 418 → 419.
 
@@ -2925,7 +2927,9 @@ _2026-11-23 weekly demand-seed (cloud): split NOT re-measured; the Cloudflare-De
 
 ## Row 118 — JT-ARMED-ARTIFACT-NO-DRAIN-001
 
-_verified: 2026-11-28_
+_verified: 2026-11-29_
+
+**RE-VERIFIED 2026-11-29 (job-tracker nightly, Gabo-PC).** Rev 420: ARMED-with-app still `napatech` (app 2781, CLOSED row, flag stale); `health`: 61 pointers vs 95 cloud apps, 1 dead, `veo_technologies` → app 3500. Owner clears both flags.
 
 **RE-VERIFIED 2026-11-28 (job-tracker nightly, Gabo-PC).** Rev 419: ARMED-with-app still `napatech` (app 2781, CLOSED row, flag stale); `health`: 61 pointers vs 95 cloud apps, 1 dead, `veo_technologies` → app 3500. Owner clears both flags.
 
@@ -3084,7 +3088,9 @@ is adoption, not pricing. Proposed: replace the three Mistral ids with `mistral-
 
 ## Row 127 — JT-OWNER-PACKAGED-DEFAULT-ON-001
 
-_verified: 2026-11-28_
+_verified: 2026-11-29_
+
+**RE-VERIFIED 2026-11-29 (job-tracker nightly, Gabo-PC).** Same 3 OWNER-PACKAGED rows elected (186 WD, 207 RED Global, 227 LEGO Senior TPM); not generated. Sixteenth run with no generation.
 
 **RE-VERIFIED 2026-11-28 (job-tracker nightly, Gabo-PC).** Same 3 OWNER-PACKAGED rows elected (186 WD, 207 RED Global, 227 LEGO Senior TPM); not generated. Fifteenth run with no generation.
 
@@ -3437,7 +3443,9 @@ _OPEN (found by the desktop nightly, Gabo-PC, Opus 5.5, 2026-11-28, while triagi
 
 ## Row 161 — POSTING-MAINTENANCE-001
 
-_verified: 2026-11-28_
+_verified: 2026-11-29_
+
+**RE-VERIFIED 2026-11-29 (job-tracker nightly, Gabo-PC).** Workday answered: `nvidia_2` LIVE (HTTP 200), `postingcheck` misses 0, last_strike cleared. No maintenance redirect tonight, so the ERROR path was not exercised live. Close rule unchanged (an ERROR "maintenance page" line, or 14 days with no maintenance SUSPECT, i.e. 2026-12-12).
 
 _FIXED 2026-11-28 (job-tracker nightly, Gabo-PC, Opus 5.5, worktree-isolated; `scripts/job-tracker/check-postings.py` + `test_check_postings.py`; no `pwa/` asset, no version consumed)._
 

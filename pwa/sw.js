@@ -1,4 +1,4 @@
-const CACHE = 'antcv-1.51.6706-letter-diagram';
+const CACHE = 'antcv-1.51.6747-cph-bridge-live';
 const SHELL = [
   './manifest.json',
   './antcv-debug-logger.js',

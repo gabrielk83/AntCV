@@ -651,6 +651,19 @@
   // React to the flag being toggled in this tab (custom event) or another tab
   // (storage event), and re-assert on the app's re-render nudges.
   window.addEventListener('storage', function (e) { if (!e || e.key === FLAG || e.key === 'fontSizes' || e.key == null) apply(); });
+  // CPH-BRIDGE-LIVE-001 (nightly 2026-11-29): buildCSS picks the bridge (3.2px) or the
+  // inset-panel (7.4px) sidebar rule from the DOM at apply time, and nothing re-ran it on a
+  // live photo-position switch, so a bridge picked from the photo panel kept the 7.4px
+  // inset and the medallion sat 7px off the seam until a reload (and the reverse after
+  // leaving a bridge). The photo pickers fire a synthetic 'storage' event keyed
+  // 'photoPosition' right after the React setter; the bridge spacer exists only once React
+  // commits, so re-derive a few frames later. apply() is idempotent (textContent compare).
+  window.addEventListener('storage', function (e) {
+    if (!e || e.key !== 'photoPosition') return;
+    try { clearTimeout(window.__cphPosT1); clearTimeout(window.__cphPosT2); } catch (_) {}
+    window.__cphPosT1 = setTimeout(apply, 60);
+    window.__cphPosT2 = setTimeout(apply, 600);
+  });
   window.addEventListener('antcv:sections-updated', apply);
   // HDR-TYPE-SOURCE-KEY-001: the band's size + letter-spacing rules are emitted with
   // !important, so a panel change only shows once THIS stylesheet is rebuilt. Nothing the

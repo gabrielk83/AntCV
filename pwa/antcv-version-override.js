@@ -58,11 +58,12 @@
   if (window.__antcvVersionOverrideInstalled) return;
   window.__antcvVersionOverrideInstalled = '1.40.288';
 
-  const TARGET_VERSION = '1.51.6706-letter-diagram';
+  const TARGET_VERSION = '1.51.6747-cph-bridge-live';
 
   // The set of stale version tokens we'll rewrite in DOM text and
   // console output. Add older versions here as needed.
   const STALE_VERSIONS = [
+    '1.51.6706-letter-diagram',
     '1.51.6685-mistral-large4',
     '1.51.6705-letter-diagram',
     '1.51.6645-idle-churn',

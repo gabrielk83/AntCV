@@ -7,6 +7,14 @@
  *   header-left/right → img inside the candidate band, on that side
  *   main-left/right   → img inside the main column, on that side
  *   band-overlap  → midline on the seam (the bridge)
+ *
+ * 2026-11-29 (DIAG-FLEET-ROT-001 / CPH-BRIDGE-LIVE-001): the default CV layout is
+ * MARGIN (MARGIN-LAYOUT-001): there is no candidate band, and header-left,
+ * header-right and band-overlap put the photo in the page-1 sidebar CARD
+ * ([data-antcv-card-photo] inside [data-antcv-sidebar-card]). Positions are switched
+ * the way the photo panel does it: the live setter + a synthetic 'storage' event
+ * keyed 'photoPosition' (antcv-photo-ui-427.js writePosition), so the Copenhagen v2
+ * sidebar inset re-derives (3.2px in bridge mode, 7.4px otherwise).
  */
 import { chromium } from 'playwright';
 import http from 'node:http';
@@ -42,7 +50,8 @@ await page.waitForTimeout(6000);
 async function probe(pos){
   return await page.evaluate(async(pos)=>{
     window._antcvSetPhotoPosition(pos);
-    await new Promise(r=>setTimeout(r,1200));
+    window.dispatchEvent(new StorageEvent('storage',{key:'photoPosition',newValue:JSON.stringify(pos),storageArea:localStorage}));
+    await new Promise(r=>setTimeout(r,1500));
     const paper=document.querySelector('.antcv-preview-paper');
     const sb=paper.querySelector('.antcv-document-sidebar');
     const main=paper.querySelector('.antcv-document-main');
@@ -63,9 +72,12 @@ async function probe(pos){
         const lastBottom=blocks.length?Math.max(...blocks.map(b=>b.getBoundingClientRect().bottom)):seam;
         return{pos,ok:inSb&&r.top>=lastBottom-2};
       }
-      case 'band-overlap':return{pos,ok:inSb&&Math.abs(r.top+r.height/2-seam)<=4};
-      case 'header-left':return{pos,ok:inBand&&leftHalf};
-      case 'header-right':return{pos,ok:inBand&&!leftHalf};
+      // MARGIN-LAYOUT-001: no band; these three sit in the sidebar header card.
+      case 'band-overlap':case 'header-left':case 'header-right':{
+        const card=sb&&sb.querySelector('[data-antcv-sidebar-card="1"]');
+        const inCard=!!(card&&card.contains(img)&&img.getAttribute('data-antcv-card-photo')==='1');
+        return{pos,ok:!band&&inSb&&inCard,band:!!band,inCard};
+      }
       case 'main-left':case 'main-right':{
         const mr=main.getBoundingClientRect();
         const sideOk='main-left'===pos
@@ -118,7 +130,9 @@ async function probe(pos){
           return Math.round(sp.getBoundingClientRect().top+parseFloat(m[1])-imgMid);
         });
         const aligned=both&&centers.every(c=>Math.abs(c)<=12);
-        return{pos,ok:centred&&vOk&&both&&aligned,spacers:sps.length,centers,centred,vOk,imgMid:Math.round(imgMid)};
+        const inset=getComputedStyle(sb).marginLeft;
+        const insetOk=!document.getElementById('antcv-copenhagen-v2-style')||inset==='3.2px';
+        return{pos,ok:centred&&vOk&&both&&aligned&&insetOk,spacers:sps.length,centers,centred,vOk,inset,imgMid:Math.round(imgMid)};
       }
     }
     return{pos,ok:false};

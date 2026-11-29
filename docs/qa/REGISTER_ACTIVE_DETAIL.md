@@ -439,7 +439,11 @@ _E1 sweep 2026-09-08 (CI nightly): phase 1 (`antcv-cl-slogan-element.js`) confir
 
 ## Row 33 — WHY-RULE-EXPORT-PARITY-001
 
-_verified: 2026-11-05_
+_verified: 2026-11-29_
+
+_E1 2026-11-29 (desktop nightly, HEAD `1febef22`): `antcv:nameLineAlign` ×2 docx-client, `headlineAlign` ×3 docx-worker, `export-align-parity` 6/6. Blocked: owner signed-in export eyeball._
+
+_prev verified 2026-11-05_
 
 _reconcile 2026-11-05 (desktop nightly, E1, HEAD `9c8f1980`): `antcv:nameLineAlign` ×2 + `headline_align` in docx-client, `headlineAlign` ×3 in docx-worker (live `1.14.176-slogan-case`); `export-align-parity` green in the 1915 suite. Blocked: owner signed-in export eyeball._
 
@@ -469,7 +473,11 @@ _E1 sweep 2026-09-08 (CI nightly): all three legs confirmed in CURRENT code — 
 
 ## Row 24 — ANALYTICS-BUTTONS-SESSION-TIMEOUT-001
 
-_verified: 2026-11-05_
+_verified: 2026-11-29_
+
+_E1 2026-11-29 (desktop nightly, HEAD `1febef22`): `api/prefs` scope ×2 in `antcv-auth.js`, `auth-401-wipe-scope` 5/5, relay `/health` 200 `auth-41-jt-doc-size`. Blocked: owner three-button click-through (row 130)._
+
+_prev verified 2026-11-05_
 
 _reconcile 2026-11-05 (desktop nightly, E1, HEAD `9c8f1980`): `auth-401-wipe-scope.test.mjs` green; relay `/health` 200 `auth-38-subtitle-guard-qual-put`. Blocked: owner click-through of the three Analytics buttons (slow export tracked in row 130)._
 
@@ -501,7 +509,11 @@ _E1 sweep 2026-09-08 (CI nightly): client 401-wipe scope guard (`auth-401-wipe-s
 
 ## Row 26 — TOOLS-SIDEBAR-COMPRESS-001
 
-_verified: 2026-11-05_
+_verified: 2026-11-29_
+
+_E1 2026-11-29 (desktop nightly, HEAD `1febef22`): `antcv-sidebar-compact-001.js` loaded 1×, `sidebar_compact` rule present, `sidebar-compact` 8/8. Blocked: owner visual on an unsolicited export sidebar._
+
+_prev verified 2026-11-05_
 
 _reconcile 2026-11-05 (desktop nightly, E1, HEAD `9c8f1980`): `antcv-sidebar-compact-001.js` loaded once in index.html, `sidebar-compact.test.mjs` green. Blocked: owner visual on an unsolicited export sidebar._
 
@@ -533,7 +545,11 @@ _E1 sweep 2026-09-08 (CI nightly): belt present in CURRENT code — `antcv-sideb
 
 ## Row 30 — LLM-IMAGE-ROUTING-001
 
-_verified: 2026-11-05_
+_verified: 2026-11-29_
+
+_E1 2026-11-29 (desktop nightly, HEAD `1febef22`): `VISION_BLIND` ×3 in both `workers/proxy` and `workers/demo-proxy` `multi-llm.js`, `image-routing-ee` 3/3. Code-complete; owner close call._
+
+_prev verified 2026-11-05_
 
 _reconcile 2026-11-05 (desktop nightly, E1, HEAD `9c8f1980`): `VISION_BLIND` ×3 in both `workers/proxy` and `workers/demo-proxy` `multi-llm.js`, `image-routing-ee.test.mjs` green. Code-complete; owner close call._
 
@@ -563,7 +579,11 @@ _E1 sweep 2026-09-08 (CI nightly): all legs confirmed in CURRENT code — `filte
 
 ## Row 32 — CL-PLATFORM-SIGNALS-001
 
-_verified: 2026-11-05_
+_verified: 2026-11-29_
+
+_E1 2026-11-29 (desktop nightly, HEAD `1febef22`): `__platformRule` ×2 in app.src.js, `__pr` in app.js, `cl-platform-signals` 10/10. Owner close call (no real gen this run)._
+
+_prev verified 2026-11-05_
 
 _reconcile 2026-11-05 (desktop nightly, E1, HEAD `9c8f1980`): `__platformRule` ×2 in app.src.js, `__pr` in app.js, `cl-platform-signals.test.mjs` green. Owner close call (no real gen this run)._
 
@@ -3353,7 +3373,11 @@ _OPEN (found by the desktop nightly, Gabo-PC, Opus 5.5, 2026-11-23; Band A tab i
 
 ## Row 152 — DIAG-FLEET-ROT-001
 
-_verified: 2026-11-28_
+_verified: 2026-11-29_
+
+_Desktop nightly 2026-11-29 (Gabo-PC, Opus 5.5, base `0a66007d`): 2 more green, 48 of 74 left. `demo-toggle` stale: ACCOUNT MODE is collapsed by default since 1.50.861 (owner 06-24); the diag asserts the collapsed default, opens it, then clicks Demo (pre-expanded negative control red). `photo-positions` stale + REAL: the default margin layout (MARGIN-LAYOUT-001) has no band, header-left/right and band-overlap sit in the sidebar card; and the Copenhagen v2 sidebar inset did not re-derive on a live position switch, so a bridge picked live sat 7 px off the seam. Fixed in the product as CPH-BRIDGE-LIVE-001, `1.51.6747-cph-bridge-live` (ACTIVE_BUGS). The diag switches via the UI path (setter + `photoPosition` storage event) and asserts the bridge inset; red without the fix. Band layout only: header-right also sits over the sidebar midline (CPH-PHOTO-CENTER-001), owner question in the report._
+
+_prev verified 2026-11-28_
 
 _Desktop nightly 2026-11-28 (Gabo-PC, Opus 5.5, base `5ac72dc1`): 2 stale fixed, 1 green on re-run, 1 real, 50 of 74 left. `slogan-placeholder-language` (SLOGAN-CASE-001, owner 11-03: sentence-case headline; regexes case-insensitive + default-case and CAPS-mode checks), `section-loc-default` (RICH-BLOCK-001 Phase C 759 upgrades work_style text_inline → rich_block lead "Work style"; accepts either). `settings-front` passes today with no edit. `outcomes-mode` is REAL: the preview drops derived Results lines, filed as row 160; diag left red on purpose. Run, not triaged: `demo-toggle` (TimeoutError), `photo-positions` (5/5 positions fail)._
 

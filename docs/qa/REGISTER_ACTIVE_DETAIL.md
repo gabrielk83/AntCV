@@ -2921,7 +2921,9 @@ _2026-10-08 weekly tune: re-verified, not fixed. `C.claude` / `C.anthropic` stil
 
 ## Row 117 — CLUSTER-GLOBAL-SINGLE-JD-DOMINANCE-001
 
-_verified: 2026-11-27_
+_verified: 2026-11-30_
+
+_2026-11-30 weekly demand-seed (cloud): split NOT re-measured; the Cloudflare-Developer-Platform connector refused its sign-in again. Last measure is the desktop 2026-11-27 cross-check (unchanged from 11-22). Relay push 10 clusters / 247 inserted, every cluster recomputed._
 
 **2026-11-27 (weekly demand-seed, desktop Gabo-PC, duplicate-run cross-check, read-only wrangler SELECT after the 11-23 push):** split re-measured, unchanged from 11-22: `photonics_eng` 20/20 (max jd_count 11), `pm_process` 20/20 (max 7), `executive` 15/20 (max 1), `research_phd` 14/20 (max 2), `consulting` 11/20 (max 1); other five 0/20. Owner design decision still owed.
 
@@ -3044,7 +3046,9 @@ storage-layer cleanup, no user impact while the render mitigation holds.
 
 ## Row 125 — MEDSEC-CLUSTER-001
 
-_verified: 2026-11-27_
+_verified: 2026-11-30_
+
+**2026-11-30 (weekly demand-seed, cloud routine): cluster re-confirmed on a DK-only sample; leg (4) cloud egress allowlist still OPEN (sixth week for JobTech).** Jobindex RSS `q=lægesekretær` + `q=sundhedsadministrativ`: 39 unique items, 21 secretary/SAK titles (15 hosted, 6 hospital r* external, 5 of 6 Region H). 12 hosted ads read in full via `/jobannonce/h<id>`; 3 Aleris ads redirect to `candidate.hr-manager.net` (DNS-blocked). DK n=12, all general practice / private clinic, East Denmark 8 of 12 (Vallensbæk, Roskilde ×2, København V ×2, Empano København, Familielæger Ballerup, Viva Lyngby); 7 new since 11-23. Counts: reception 12, team 12, admin 11, pathway 11, pressure 11, experience 10, booking 10, independent 9, IT 9, structure 9, service 8, education 6, journal 6, EPR 5, flex 5, clinic-assistant 5, confidential 3, referral 3, language 0, coding 0. Loose match, GP-only: no rank moves; education r4 pin holds (all 6 hospital titles name lægesekretær / SAK); clinic-assistant stays r20. SE n=0: `jobsearch.api.jobtechdev.se` and `jobnet.dk` (leg d) unreachable from the cloud egress. Regional `.rss` still 404.
 
 **2026-11-27 (weekly demand-seed, desktop Gabo-PC): no research pass (duplicate-run hit on the 11-23 cloud artefact).** D1 `medical_secretary` 20 rows, ranks 1..20, 0 JD rows. Leg (4) unchanged. Cadence gap: the desktop Friday fire always lands inside the cloud run's 6-day window, so the SE Skåne leg (blocked in the cloud, open on the desktop) has not run since 10-25. Owner option: move the desktop fire before the cloud fire, or run the SE leg on a duplicate hit.
 

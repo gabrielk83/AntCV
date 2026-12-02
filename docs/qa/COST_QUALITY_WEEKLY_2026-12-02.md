@@ -116,8 +116,9 @@ compress $0.0068/call; consensus_poll $0.0043/call; consensus_reinforce $0.0083/
 ## 4. Deploy
 
 - **PWA:** no change.
-- **access-relay:** see the RUNLOG entry for the deploy result (only this commit sits on `workers/access-relay` since
-  the 11-25 deploy of `09d14274`).
+- **access-relay: DEPLOYED.** Only `bbbe40da` sits on `workers/access-relay` since the 11-25 deploy of `09d14274`.
+  `deploy.yml target=access-relay mode=deploy` run **46972445457** from `bbbe40da` success (lint, unit-tests,
+  deploy-worker); new version `8059e300` 21:16Z; `/health` 200 `auth-41-jt-doc-size`.
 - **proxy + demo-proxy: OWED, owner call (row 147).** Last deployments 2026-11-05. A deploy also ships POSTING-GUARD-001.
   The undeployed demo cap now runs four rate tables behind (11-12, 11-19, 11-25, 12-02).
 

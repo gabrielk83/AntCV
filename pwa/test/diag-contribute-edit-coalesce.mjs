@@ -13,7 +13,18 @@
  * coalesces to ~1 flush; without it, each changed keystroke fires its own pair
  * (~N), which re-measures the whole CL flow and visibly shifts the WIB table.
  *
- * PASS = path exercised (>=1 flush) AND strongly coalesced (flushes << burst). */
+ * PASS = path exercised (>=1 flush) AND strongly coalesced (flushes << burst).
+ *
+ * 2026-12-02 (row 152, DIAG-FLEET-ROT-001): RICH-BLOCK-001 Phase C upgrades the seeded
+ * text_bullets contribute section to rich_block at boot (intro -> first row, closing ->
+ * "Goal" row). A rich_block section has no intro field, so the old "intro persisted"
+ * check was stale. The data-loss check is now: the rich_block rows read the same
+ * before and after the burst (a stray intro sync must not touch them).
+ * Also asserts the editor is QUIET at rest: HWIC-MK-PINGPONG-001 (this fixture's intro row ends in
+ * ".") made hwic-760 and cl-text-cleanup flip the intro/closing mk flag on every sections-updated,
+ * ~60 dispatches a second forever. Expect at most 2 sections-updated in a 1 s idle window. Compared case-insensitively:
+ * a boot pass lower-cases the first word after a bold lead ("In the first" -> "in the first")
+ * on its own schedule, independent of the burst. */
 import { chromium } from 'playwright';
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
@@ -51,6 +62,11 @@ await page.waitForTimeout(6000);
 
 const BURST=15;
 const r=await page.evaluate(async(burst)=>{
+  // Idle window first (no panel, no input): count every sections-updated dispatch.
+  let idle=0; const __orig=EventTarget.prototype.dispatchEvent;
+  EventTarget.prototype.dispatchEvent=function(ev){ if(ev&&ev.type==='antcv:sections-updated') idle++; return __orig.apply(this,arguments); };
+  await new Promise(r=>setTimeout(r,1000));
+  EventTarget.prototype.dispatchEvent=__orig;
   // Build a faithful contribute editor panel OUTSIDE the preview paper so the
   // sidecar's root()/findIntro detection binds to it (matches the real editor's
   // "Intro line / Bullets / Closing line" cluster with the expected placeholders).
@@ -80,12 +96,16 @@ const r=await page.evaluate(async(burst)=>{
 
   // Install source-tagged counters.
   const counts={su:0,ipc:0};
-  const onSu=e=>{ if((e.detail||{}).source==='how-contribute-controls') counts.su++; };
+  // BOOT-STORM-DAMP-001 (antcv-sections-updated-damper.js) swallows a sections-updated that lands
+  // inside a 24 ms burst and re-sends ONE untagged trailing event (e.__coalesced): count that too.
+  const onSu=e=>{ if((e.detail||{}).source==='how-contribute-controls'||e.__coalesced) counts.su++; };
   const onIpc=e=>{ if((e.detail||{}).source==='how-contribute-controls') counts.ipc++; };
   window.addEventListener('antcv:sections-updated',onSu);
   window.addEventListener('antcv:item-pages-changed',onIpc);
 
   // Burst: each keystroke a DISTINCT growing value -> syncSectionField changed=true every time.
+  const rows=()=>{try{const all=JSON.parse(localStorage.getItem('sections')||'{}');const s=(all.cl||[]).find(x=>x&&x.id==='contribute');return s?{type:s.type,text:JSON.stringify((s.items||[]).map(it=>[it.b||'',it.t||'']))}:null;}catch(_){return null;}};
+  const before=rows();
   const base=intro.value;
   let fired=0;
   for(let i=0;i<burst;i++){ intro.value=base+' '+'x'.repeat(i+1); intro.dispatchEvent(new Event('input',{bubbles:true})); fired++; await new Promise(r=>setTimeout(r,8)); }
@@ -95,9 +115,9 @@ const r=await page.evaluate(async(burst)=>{
   window.removeEventListener('antcv:item-pages-changed',onIpc);
 
   // Confirm the final edit persisted (no data loss).
-  let persisted=false;
-  try{const all=JSON.parse(localStorage.getItem('sections')||'{}');const s=(all.cl||[]).find(x=>x&&x.id==='contribute');persisted=!!(s&&typeof s.intro==='string'&&s.intro.indexOf(base)===0&&s.intro.length>base.length);}catch(_){ }
-  return {bound:true,burst,fired,counts,persisted};
+  const after=rows();
+  const persisted=!!(before&&after&&before.type==='rich_block'&&after.type==='rich_block'&&before.text.toLowerCase()===after.text.toLowerCase()&&/three things/.test(after.text)&&/calmer on-call/.test(after.text));
+  return {bound:true,burst,fired,counts,persisted,idle};
 },BURST);
 await browser.close();await new Promise(r2=>server.close(r2));
 
@@ -109,10 +129,12 @@ if(!r.bound){ console.log('CONTRIBUTE-EDIT-COALESCE INCONCLUSIVE — intro field
 // far fewer source-tagged re-dispatches (debounced) but at least one trailing flush.
 const ipcOk = r.counts.ipc>=1 && r.counts.ipc<=5;
 const suOk  = r.counts.su>=1 && r.counts.su<=5;
-const ok = ipcOk && suOk && r.persisted && errs.length===0;
+const idleOk = r.idle<=2;
+const ok = ipcOk && suOk && r.persisted && idleOk && errs.length===0;
+console.log('idle sections-updated in 1 s:', r.idle, '(expect <=2; ~60 with HWIC-MK-PINGPONG-001)');
 console.log('keystrokes fired:', r.fired);
 console.log('item-pages-changed flushes:', r.counts.ipc, '(expect 1-5 with fix, ~'+r.burst+' before fix)');
 console.log('sections-updated  flushes:', r.counts.su,  '(expect 1-5 with fix, ~'+r.burst+' before fix)');
-console.log('final edit persisted (no data loss):', r.persisted);
+console.log('rich_block rows intact after the burst (no data loss):', r.persisted);
 console.log(ok ? 'CONTRIBUTE-EDIT-COALESCE OK' : 'CONTRIBUTE-EDIT-COALESCE FAILED');
 process.exit(ok?0:1);

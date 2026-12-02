@@ -382,7 +382,7 @@
 <script type="module">
   import { exportDocxViaWorker } from './antcv-docx-client.js?v=1.51.6747-cph-bridge-live';
   window.exportDocxViaWorker = exportDocxViaWorker;
-  window.ANTCV_VERSION = '1.51.6747-cph-bridge-live';  /* CACHE-BUST: keep current — early seed read by the login gate before version-override pins TARGET */
+  window.ANTCV_VERSION = '1.51.6767-hwic-mk-pingpong';  /* CACHE-BUST: keep current — early seed read by the login gate before version-override pins TARGET */
   if (!window.ANTCV_DOCX_WORKER) window.ANTCV_DOCX_WORKER = '';
 </script>
 <!-- v1.40.354: anti-thinning guard (narrowed). MUST load before app.js restore
@@ -424,7 +424,7 @@
           app.src = 'app.js?v=1.51.6747-cph-bridge-live';
           app.onload = function(){
             var vo = document.createElement('script');
-            vo.src = 'antcv-version-override.js?v=1.51.6747-cph-bridge-live';
+            vo.src = 'antcv-version-override.js?v=1.51.6767-hwic-mk-pingpong';
             document.head.appendChild(vo);
           };
           document.head.appendChild(app);
@@ -1057,7 +1057,7 @@ const PHOTO_B64 = "iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAIqklEQVR4nO3dw
 <script src="antcv-twin-table-dedup.js?v=1.50.767" defer></script>
 <!-- RICH-BLOCK-001 / HWIC: convert HOW I WOULD CONTRIBUTE (text_bullets) into rich_block —
      intro/closing as paragraphs, bullets as marker rows (mk:true). Idempotent. -->
-<script src="antcv-hwic-to-rich-block-760.js?v=1.51.64" defer></script>
+<script src="antcv-hwic-to-rich-block-760.js?v=1.51.6767-hwic-mk-pingpong" defer></script>
 <script src="antcv-bring-to-rich-block-761.js?v=1.51.5033-cc-headers-plain" defer></script>
 <script src="antcv-nordic-cl-order-971.js?v=1.51.5013-grab-zone-scroll-target" defer></script>
 <script src="antcv-core-wib-strict-row-layout-274.js?v=1.51.5033-cc-headers-plain" defer></script>

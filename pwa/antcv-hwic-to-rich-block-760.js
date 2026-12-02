@@ -14,7 +14,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.50.948-nordic-hwic-headline';
+  var VERSION = '1.51.6767-hwic-mk-pingpong';
   if (window.__antcvHwicToRichBlock760 === VERSION) return;
   window.__antcvHwicToRichBlock760 = VERSION;
 
@@ -156,11 +156,22 @@
           // jitter. The capped-":" case is now fixed at the root — HWIC-INTRO-COLON-KEEP-001 in
           // antcv-core-comp-compress.js re-attaches the ":" after the cap — so ":"-only is reliable.)
           var __t0 = bulletText(s.items[0]);
-          var firstIsLeadIn = /:\s*$/.test(__t0);
+          var colonLeadIn = /:\s*$/.test(__t0);
+          // HWIC-MK-PINGPONG-001 (2026-12-02): antcv-cl-text-cleanup.js ensureContribStructure
+          // (CL-V5-CONTRIB-3-CLOSE-001, owner 2026-07-29) also treats a first row whose bold
+          // lead names the section ("How I would contribute") as the intro and un-marks it, plus
+          // the last row when the section has the locked 5+ rows. This file re-marked both when
+          // the intro sentence ended in "." instead of ":", so the two sidecars flipped mk on
+          // every sections-updated, ~30 writes a second each, forever (the storm damper turned it
+          // into an endless 24 ms coalesced loop). Same intro test here; the closing follows the
+          // cleanup's 5-row rule for this case so a 4-row section keeps its third bullet.
+          var __r0 = s.items[0];
+          var leadIn = !colonLeadIn && !!__r0 && typeof __r0 === 'object' && /contribut/i.test(String(__r0.b || ''));
+          var firstIsLeadIn = colonLeadIn || leadIn;
           var changedA = false;
           var fixedA = s.items.map(function (r, i) {
             var isIntro = (i === 0 && firstIsLeadIn);
-            var isClosing = (i === n - 1 && firstIsLeadIn && n >= 2);
+            var isClosing = (i === n - 1 && (colonLeadIn ? n >= 2 : (leadIn && n >= 5)));
             var wantMk = !(isIntro || isClosing);
             // CONTRIBUTE-CHAROBJ-FIX-001 (owner 2026-06-24 "how I would contribute still empty"):
             // a STRING item that an earlier pass ran Object.assign({}, r) over became a CHAR-INDEXED

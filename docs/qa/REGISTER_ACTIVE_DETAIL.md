@@ -2673,7 +2673,9 @@ _reconcile 2026-10-18 (CI nightly, E1 stalest slot, HEAD `fe67552f`): CODE-PRESE
 
 > **Renumbered 2026-08-26: was row 41.** A document written before that date citing "row 41" may mean this row or SO-004. The ID is the key.
 
-_verified: 2026-11-29_
+_verified: 2026-12-02_
+
+**RE-VERIFIED 2026-12-02 (job-tracker nightly, Gabo-PC).** `check --apply`: 67 probed, `skipped 14 row(s) with a final outcome`, 64 LIVE, 0 archived, 3 GONE at strike 1/2 (Siemens 267 + 268 HTTP 404, WSA 275 HTTP 410). One 409, 72 verdicts replayed. Rev 420 → 422.
 
 **RE-VERIFIED 2026-11-29 (job-tracker nightly, Gabo-PC).** `check --apply`: 73 probed, `skipped 14 row(s) with a final outcome`, 72 LIVE, 1 archived: Black Swans Exist / VP of Development MedTech (jobbank HTTP 410; GONE strike 1 on 11-28, strike 2 on 11-29, separate days). NVIDIA `nvidia_2` LIVE (HTTP 200), strike reset to 0. Rev 419 → 420.
 
@@ -2949,7 +2951,9 @@ _2026-11-23 weekly demand-seed (cloud): split NOT re-measured; the Cloudflare-De
 
 ## Row 118 — JT-ARMED-ARTIFACT-NO-DRAIN-001
 
-_verified: 2026-11-29_
+_verified: 2026-12-02_
+
+**RE-VERIFIED 2026-12-02 (job-tracker nightly, Gabo-PC).** Rev 422: ARMED-with-app still `napatech` (app 2781, CLOSED row, flag stale); `health`: 61 pointers vs 95 cloud apps, 1 dead, `veo_technologies` → app 3500. Owner clears both flags.
 
 **RE-VERIFIED 2026-11-29 (job-tracker nightly, Gabo-PC).** Rev 420: ARMED-with-app still `napatech` (app 2781, CLOSED row, flag stale); `health`: 61 pointers vs 95 cloud apps, 1 dead, `veo_technologies` → app 3500. Owner clears both flags.
 
@@ -3112,7 +3116,9 @@ is adoption, not pricing. Proposed: replace the three Mistral ids with `mistral-
 
 ## Row 127 — JT-OWNER-PACKAGED-DEFAULT-ON-001
 
-_verified: 2026-11-29_
+_verified: 2026-12-02_
+
+**RE-VERIFIED 2026-12-02 (job-tracker nightly, Gabo-PC).** Same 3 OWNER-PACKAGED rows elected (186 WD, 207 RED Global, 227 LEGO Senior TPM); not generated. Seventeenth run with no generation.
 
 **RE-VERIFIED 2026-11-29 (job-tracker nightly, Gabo-PC).** Same 3 OWNER-PACKAGED rows elected (186 WD, 207 RED Global, 227 LEGO Senior TPM); not generated. Sixteenth run with no generation.
 

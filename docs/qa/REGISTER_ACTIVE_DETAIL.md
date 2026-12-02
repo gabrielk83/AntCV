@@ -659,7 +659,9 @@ _E1 sweep 2026-09-09 (CI nightly, Opus 4.8): shipped code INTACT against HEAD `3
 
 ## Row 27 — MAIN-RUNT-ORPHAN-SWEEP-001
 
-_verified: 2026-11-09_
+_verified: 2026-12-02_
+
+_E1 sweep 2026-12-02 (desktop nightly): re-confirmed. The four ORPHAN-PREFLIGHT-V3 sidecars are loaded once each in `index.html`; suite 2228/2228. Residual gate unchanged (real render / regen)._
 
 _E1 sweep 2026-11-09 (desktop nightly): re-confirmed. The four ORPHAN-PREFLIGHT-V3 sidecars are loaded once each in `index.html`; suite 2160/2160 on `be3462aa`. Residual gate unchanged (real render / regen)._
 
@@ -691,7 +693,9 @@ _E1 sweep 2026-09-09 (CI nightly, Opus 4.8): ORPHAN-PREFLIGHT-V3 sidecars INTACT
 
 ## Row 28 — NIL-GEN-ADAPTATION-001
 
-_verified: 2026-11-09_
+_verified: 2026-12-02_
+
+_E1 sweep 2026-12-02 (desktop nightly): re-confirmed. `antcv-profile-access-scrub.js` + `antcv-sidebar-relevance-cut.js` loaded once each; suite 2228/2228. GEN-LEVEL target still regen-gated._
 
 _E1 sweep 2026-11-09 (desktop nightly): re-confirmed. `antcv-profile-access-scrub.js` + `antcv-sidebar-relevance-cut.js` loaded once each; suite 2160/2160. GEN-LEVEL target still regen-gated._
 
@@ -723,7 +727,9 @@ _E1 sweep 2026-09-09 (CI nightly, Opus 4.8): belts INTACT + loaded — `antcv-pr
 
 ## Row 29 — NIL-TARGETED-STATE-STICK-001
 
-_verified: 2026-11-09_
+_verified: 2026-12-02_
+
+_E1 sweep 2026-12-02 (desktop nightly): re-confirmed. `META-DRIFT-GUARD-002` ×2 in `app.src.js`, `277-SEQUENCE-GUARD-001` ×5, `CL-HYDRATE-EXPORT-GATE-001` ×3. Leg C (live writer-hunt) still OPEN._
 
 _E1 sweep 2026-11-09 (desktop nightly): re-confirmed. `META-DRIFT-GUARD-002` ×2 in `app.src.js`, `277-SEQUENCE-GUARD-001` ×5 in the loaded `antcv-generate-cloud-sync-277.js`, `CL-HYDRATE-EXPORT-GATE-001` ×3 in `antcv-docx-client.js`. Leg C (live writer-hunt) still OPEN._
 
@@ -1892,7 +1898,9 @@ INSERTs** (sonnet-5 [2,10] + gpt-5.5 [5,30]; SQL in the 09-06 report § B).
 
 ## Row 96 — CV-HEADER-BOX-001
 
-_verified: 2026-11-09_
+_verified: 2026-12-02_
+
+_E1 sweep 2026-12-02 (desktop nightly): re-confirmed. `id="AntCVHeadBox"` ×1 and `headerBox:` ×1 in `workers/docx-worker/src/index.js`; live docx-worker `/health` `1.14.177-role-line-one`. Live / owner legs unchanged._
 
 _E1 sweep 2026-11-09 (desktop nightly): re-confirmed. `id="AntCVHeadBox"` ×1 and `headerBox:` ×1 in `workers/docx-worker/src/index.js`; live docx-worker `/health` `1.14.176-slogan-case`. Live / owner legs unchanged._
 
@@ -3205,7 +3213,9 @@ _prev verified 2026-11-02_
 
 ## Row 140 — JT-EC-RESULTS-DERIVE-001
 
-_verified: 2026-11-05_
+_verified: 2026-12-02_
+
+_E1 sweep 2026-12-02 (desktop nightly): re-confirmed. `earlier-career` guard ×1 in `antcv-docx-client.js`; `unit/earlier-career-no-derive.test.mjs` green; suite 2228/2228. Owner export eyeball still owed._
 
 _SHIPPED 2026-11-05 (desktop nightly, `1.51.5322-ec-no-derive`, commit `9c8f1980`): one guard in `applyOutcomesMode` before `deriveResultFromRole`: id `earlier-career` keeps every line as a bullet, no Results line; tiers 1-4 unchanged. New `unit/earlier-career-no-derive.test.mjs` (5 checks, red pre-fix on the earlier-career check; an ordinary role still derives). Suite 1915/1915, results parity diag OK; live sw.js CACHE + docx-client ?v = repo, served docx-client sha256 = repo. REMAINING: owner eyeball on a real export with an Earlier career block (app 3527 after regen), then CLOSE._
 
@@ -3385,7 +3395,9 @@ _OPEN (found by the desktop nightly, Gabo-PC, Opus 5.5, 2026-11-23; Band A tab i
 
 ## Row 152 — DIAG-FLEET-ROT-001
 
-_verified: 2026-11-29_
+_verified: 2026-12-02_
+
+_Desktop nightly 2026-12-02 (Gabo-PC, Opus 5.5, base `1fc4aaa3`): 2 more green, 46 of 74 left. `additional-partition` stale: ADDITIONAL-EXPLODE-001 (owner 06-18) splits ADDITIONAL INFORMATION into separate languages / interests / accessibility sections; ACADEMY-EMPTY-001 (owner 11-06) hides ACCESSIBILITY without a PI line and owner-fact rows in a foreign CV. Two fixtures (A hides, B shows); red with the academy kill switch. `contribute-edit-coalesce` stale + REAL: RICH-BLOCK-001 Phase C upgrades the seeded section to rich_block, so the check is now "rows intact after the burst"; damper re-sends counted. Real: hwic-760 and cl-text-cleanup flipped the intro/closing `mk` flag forever when the intro ended in "." (~60 sections-updated a second at rest). Fixed as HWIC-MK-PINGPONG-001, `1.51.6767-hwic-mk-pingpong` (ACTIVE_BUGS); new idle check 0/s with, 97/s without. Owner question: ACADEMY-EMPTY-001 hides any user's "hearing impaired" / "live captions" line as an owner fact._
 
 _Desktop nightly 2026-11-29 (Gabo-PC, Opus 5.5, base `0a66007d`): 2 more green, 48 of 74 left. `demo-toggle` stale: ACCOUNT MODE is collapsed by default since 1.50.861 (owner 06-24); the diag asserts the collapsed default, opens it, then clicks Demo (pre-expanded negative control red). `photo-positions` stale + REAL: the default margin layout (MARGIN-LAYOUT-001) has no band, header-left/right and band-overlap sit in the sidebar card; and the Copenhagen v2 sidebar inset did not re-derive on a live position switch, so a bridge picked live sat 7 px off the seam. Fixed in the product as CPH-BRIDGE-LIVE-001, `1.51.6747-cph-bridge-live` (ACTIVE_BUGS). The diag switches via the UI path (setter + `photoPosition` storage event) and asserts the bridge inset; red without the fix. Band layout only: header-right also sits over the sidebar midline (CPH-PHOTO-CENTER-001), owner question in the report._
 

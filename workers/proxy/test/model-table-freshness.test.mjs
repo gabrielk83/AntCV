@@ -161,7 +161,7 @@ test('gpt-6-astra prices at [10,50] instead of falling through to FALLBACK_RATE'
 });
 
 test('the gpt-5.6 line lifts off the shorter gpt-5 key in BOTH directions', () => {
-  assert.deepEqual(rateFor('gpt-5.6-sol'), [4.00, 20.00]);
+  assert.deepEqual(rateFor('gpt-5.6-sol'), [5.00, 30.00]);
   assert.deepEqual(rateFor('gpt-5.6-terra'), [2.00, 12.00]);
   // luna is the one that was OVER-priced by the gpt-5 fallback, not under.
   assert.deepEqual(rateFor('gpt-5.6-luna'), [0.20, 1.20]);
@@ -336,7 +336,7 @@ test('the Cyber tiers lift off the PINNED gpt-5.5 key and the shorter gpt-5 key'
   // The pins they sit above are undisturbed.
   assert.deepEqual(rateFor('gpt-5.5'), [5.00, 30.00]);
   assert.deepEqual(rateFor('gpt-5.5-pro'), [30.00, 180.00]);
-  assert.deepEqual(rateFor('gpt-5.6-sol'), [4.00, 20.00]);
+  assert.deepEqual(rateFor('gpt-5.6-sol'), [5.00, 30.00]);
 });
 
 test('the 2026-10-08 ids are priced but stay OUT of the default cascades', () => {
@@ -354,12 +354,12 @@ test('the 2026-10-08 ids are priced but stay OUT of the default cascades', () =>
 // Gemini 4 Argon is the new flagship on ai.google.dev at an INTRODUCTORY [2,10] (doubles to [4,20] on 2026-12-01):
 //   - "gemini-4-argon" -> no key -> FALLBACK_RATE [3,15]  (real [2,10], 1.5x OVER in and out)
 
-test('gemini-4-argon is priced at the introductory [2,10] instead of inheriting the [3,15] fallback', () => {
-  assert.deepEqual(rateFor('gemini-4-argon'), [2.00, 10.00]);
+test('gemini-4-argon is priced at its post-2026-12-01 [4,20] instead of inheriting the [3,15] fallback', () => {
+  assert.deepEqual(rateFor('gemini-4-argon'), [4.00, 20.00]);
   // Neighbours undisturbed.
   assert.deepEqual(rateFor('gemini-3.8-flash'), [0.75, 3.75]);
   assert.deepEqual(rateFor('gemini-2.5-flash'), [0.30, 2.50]);
-  assert.deepEqual(rateFor('gemini-2.5-pro'), [1.25, 10.00]);
+  assert.deepEqual(rateFor('gemini-2.5-pro'), [0.75, 3.75]);
 });
 
 test('gemini-4-argon carries its 2026-12-01 price-doubling note (re-verify after that date)', () => {
@@ -391,7 +391,7 @@ const VENDOR_CATALOGUE_2026_10_15 = [
   ['claude-sonnet-4', [3, 15]], ['claude-haiku-5-5', [0.10, 0.50]], ['claude-haiku-4-5', [1, 5]], ['claude-3-5-haiku', [0.80, 4]],
   // OpenAI — developers.openai.com/api/docs/pricing (standard tier, short context)
   ['gpt-6-astra', [10, 50]], ['gpt-6.1-sol', [2, 10]], ['gpt-6-luna', [0.10, 0.50]], ['gpt-6-sol', [2, 10]],
-  ['gpt-5.6-sol', [4, 20]], ['gpt-5.6-terra', [2, 12]], ['gpt-5.6-luna', [0.20, 1.20]],
+  ['gpt-5.6-sol', [5, 30]], ['gpt-5.6-terra', [2, 12]], ['gpt-5.6-luna', [0.20, 1.20]],
   ['gpt-5.5', [5, 30]], ['gpt-5.5-pro', [30, 180]], ['gpt-5.4', [2.50, 15]], ['gpt-5.4-mini', [0.75, 4.50]],
   ['gpt-5.4-nano', [0.20, 1.25]], ['gpt-5.4-pro', [30, 180]], ['gpt-5.2', [1.75, 14]], ['gpt-5.2-pro', [21, 168]],
   ['gpt-5.1', [1.25, 10]], ['gpt-5', [1.25, 10]], ['gpt-5-mini', [0.25, 2]], ['gpt-5-nano', [0.05, 0.40]], ['gpt-5-pro', [15, 120]],
@@ -413,12 +413,12 @@ const VENDOR_CATALOGUE_2026_10_15 = [
   ['mistral-code-fim-latest', [0.30, 0.90]], ['codestral-embed', [0.15, 0]], ['codestral-embed-2505', [0.15, 0]],
   ['zai-glm-5-3', [1.40, 4.40]], ['zai-glm-5', [1.40, 4.40]], ['zai-glm-latest', [1.40, 4.40]], ['zai-glm-5-2', [1.40, 4.40]], ['glm-5-2', [1.40, 4.40]],
   // Gemini — ai.google.dev/gemini-api/docs/pricing (paid tier, base text rate; promo prices as in effect 2026-10-15)
-  ['gemini-4-argon', [2, 10]], ['gemini-3.8-flash', [0.75, 3.75]], ['gemini-3.7-flash', [0.75, 3.75]], ['gemini-3.6-flash', [0.75, 3.75]],
+  ['gemini-4-argon', [4, 20]], ['gemini-3.8-flash', [0.75, 3.75]], ['gemini-3.7-flash', [0.75, 3.75]], ['gemini-3.6-flash', [0.75, 3.75]],
   ['gemini-3.8-live', [0.75, 4.50]], ['gemini-3.8-live-extended-thinking', [0.75, 4.50]], ['gemini-3.1-flash-live-preview', [0.75, 4.50]],
   ['gemini-3.5-flash', [1.50, 9]], ['gemini-3.5-flash-lite', [0.30, 2.50]], ['gemini-3.1-flash-lite', [0.25, 1.50]],
   ['gemini-omni-1.1-flash', [1.50, 9]], ['gemini-omni-flash-preview', [1.50, 9]],
   ['gemini-3.1-pro-preview', [2, 12]], ['gemini-3.1-pro-preview-customtools', [2, 12]], ['gemini-3-flash-preview', [0.50, 3]],
-  ['gemini-2.5-pro', [1.25, 10]], ['gemini-2.5-flash', [0.30, 2.50]], ['gemini-2.5-flash-lite', [0.10, 0.40]],
+  ['gemini-2.5-pro', [0.75, 3.75]], ['gemini-2.5-flash', [0.30, 2.50]], ['gemini-2.5-flash-lite', [0.10, 0.40]],
 ];
 
 test('every text id on the four vendor pricing pages resolves to its vendor rate (MODEL-TABLE-SWEEP-2026-10-001)', () => {
@@ -516,7 +516,7 @@ test('the 2026-11-05 ids are priced but stay OUT of the default cascades', () =>
 
 const VENDOR_CATALOGUE_2026_11_12 = [
   ['claude-fable-5-2', [8, 40]], ['claude-mythos-5-2', [8, 40]],
-  ['gpt-6-cyber', [20, 100]], ['gemini-4-carbon', [2, 10]],
+  ['gpt-6-cyber', [20, 100]], ['gemini-4-carbon', [4, 20]],
 ];
 
 test('the 2026-11-12 vendor additions resolve to their vendor rate', () => {
@@ -525,7 +525,7 @@ test('the 2026-11-12 vendor additions resolve to their vendor rate', () => {
   assert.deepEqual(rateFor('claude-fable-5-1'), [10, 50]);
   assert.deepEqual(rateFor('claude-fable-5'), [10, 50]);
   assert.deepEqual(rateFor('claude-mythos-5-1'), [10, 50]);
-  assert.deepEqual(rateFor('gemini-4-argon'), [2, 10]);
+  assert.deepEqual(rateFor('gemini-4-argon'), [4.00, 20.00]);
   assert.deepEqual(rateFor('gpt-5.6-cyber'), [12.5, 75]);
 });
 
@@ -558,8 +558,8 @@ test('the 2026-11-19 vendor additions resolve to their vendor rate', () => {
   assert.deepEqual(rateFor('gpt-6-astra-law'), [10, 50]);
   assert.deepEqual(rateFor('gpt-6-sol'), [2, 10]);
   assert.deepEqual(rateFor('gpt-6.1-sol'), [2, 10]);
-  assert.deepEqual(rateFor('gemini-4-argon'), [2, 10]);
-  assert.deepEqual(rateFor('gemini-4-carbon'), [2, 10]);
+  assert.deepEqual(rateFor('gemini-4-argon'), [4.00, 20.00]);
+  assert.deepEqual(rateFor('gemini-4-carbon'), [4.00, 20.00]);
 });
 
 test('the 2026-11-19 ids are priced but stay OUT of the default cascades', () => {
@@ -597,6 +597,35 @@ test('the 2026-11-25 new ids are priced but stay OUT of the default cascades', (
     if (id === 'mistral-large-latest') continue;
     for (const [prov, list] of Object.entries(PROVIDER_MODELS)) {
       assert.ok(!list.includes(id), `${id} entered the ${prov} cascade — adoption is an owner call`);
+    }
+  }
+});
+
+// 2026-12-02 desktop tune (RATES-2026-12-02-001). Dated vendor changes the 11-25 run listed, now landed:
+//   - "gpt-5.6-sol"     promo [4,20] ended 2026-11-30 -> standard [5,30] (was 1.25x / 1.5x UNDER)
+//   - "gemini-4-carbon" + "gemini-4-argon" introductory [2,10] ended 2026-12-01 -> [4,20] (was 2x UNDER)
+//   - "gemini-2.5-pro"  routes to gemini-3.8-flash since 2026-12-01 -> [0.75,3.75] (was [1.25,10]: 1.7x / 2.7x OVER)
+//   - "gemini-2.5-flash" routes to gemini-3.5-flash-lite since 2026-12-01 at the same [0.30,2.50]
+
+const VENDOR_CATALOGUE_2026_12_02 = [
+  ['gpt-5.6-sol', [5, 30]], ['gemini-4-carbon', [4, 20]], ['gemini-4-argon', [4, 20]],
+  ['gemini-2.5-pro', [0.75, 3.75]], ['gemini-2.5-flash', [0.30, 2.50]], ['gemini-3.5-flash-lite', [0.30, 2.50]],
+  ['gemini-3.8-flash', [0.75, 3.75]], ['gemini-4-neon', [3, 15]], ['gemini-4-hydrogen', [1.50, 7.50]],
+  ['mistral-large-latest', [0.70, 2.10]],
+];
+
+test('the 2026-12-02 vendor changes resolve to their vendor rate', () => {
+  for (const [id, rate] of VENDOR_CATALOGUE_2026_12_02) assert.deepEqual(rateFor(id), rate, id);
+  // Neighbours undisturbed (longest-key-wins).
+  assert.deepEqual(rateFor('gpt-5.6-terra'), [2, 12]);
+  assert.deepEqual(rateFor('gpt-5.6-luna'), [0.20, 1.20]);
+  assert.deepEqual(rateFor('gemini-2.5-flash-lite'), [0.10, 0.40]);
+});
+
+test('the 2026-12-02 re-priced ids stay OUT of the default cascades (pricing is not adoption)', () => {
+  for (const id of ['gpt-5.6-sol', 'gemini-4-carbon', 'gemini-4-argon']) {
+    for (const [prov, list] of Object.entries(PROVIDER_MODELS)) {
+      assert.ok(!list.includes(id), id + ' entered the ' + prov + ' cascade — adoption is an owner call');
     }
   }
 });

@@ -95,7 +95,7 @@ const RATES = {
   'gpt-5.5-cyber':       [12.50, 75.00], // 2026-10-08 MUST stay longer than 'gpt-5.5'
   'gpt-5.4-pro':         [30.00, 180.00], // 2026-09-29 MUST stay longer than 'gpt-5.4'
   'gpt-6-astra':         [10.00, 50.00],  // 2026-09-10 OpenAI flagship; not an AntCV pin
-  'gpt-5.6-sol':         [4.00, 20.00],  // 2026-09-10; PROMOTIONAL price — page note 2026-11-05 reads "available until November 30, 2026" (10-08 read "at least through November 21"); no post-promo number given — re-verify at the first tune after 2026-11-30
+  'gpt-5.6-sol':         [5.00, 30.00],  // RATES-2026-12-02-001: promo ended 2026-11-30; page 2026-12-02 standard [5,30] (promo was [4,20] from 2026-09-10)
   'gpt-5.6-terra':       [2.00, 12.00],  // 2026-09-10
   'gpt-5.6-luna':        [0.20, 1.20],  // 2026-09-10 cheapest of the 5.6 line; the 'gpt-5' fallback OVER-priced it 6.25x
   // GPT55-RATE-2026-09-001 (2026-09-10): gpt-5.5 is [5,30], NOT [30,60]. The [30,60] entry has been in the
@@ -218,8 +218,8 @@ const RATES = {
   // The id contains no existing key, so it fell to FALLBACK_RATE [3,15] = 1.5x OVER in and out (real [2,10]) and
   // rateForStrict() answered null. Not an AntCV pin; priced so a BYOK/override call meters correctly (1a-bis(iv)).
   // GEMINI4-CARBON-RATES-2026-11-001 (2026-11-12): 'gemini-4-carbon' is new, same rates as Argon; no key -> FALLBACK [3,15] = 1.5x OVER, strict null.
-  'gemini-4-carbon':     [2.00, 10.00],  // 2026-11-12 INTRODUCTORY price; DOUBLES to [4.00, 20.00] on 2026-12-01 with Argon
-  'gemini-4-argon':      [2.00, 10.00],  // 2026-10-15 INTRODUCTORY price; DOUBLES to [4.00, 20.00] on 2026-12-01 — re-verify at the first tune after that date
+  'gemini-4-carbon':     [4.00, 20.00],  // RATES-2026-12-02-001: introductory [2,10] (2026-11-12) ended 2026-12-01; page 2026-12-02 [4,20]
+  'gemini-4-argon':      [4.00, 20.00],  // RATES-2026-12-02-001: [4,20] since 2026-12-01 (was introductory [2,10]); deprecated, routes to gemini-4-carbon from 2026-12-15
   // GEMINI4-NEON-HYDROGEN-RATES-2026-11-001 (2026-11-19): two new Gemini 4 ids, no key -> FALLBACK [3,15], strict null
   // (Neon matched the fallback by coincidence; Hydrogen 2x OVER). No dated change on the page for either.
   'gemini-4-neon':       [3.00, 15.00],  // 2026-11-19
@@ -247,8 +247,8 @@ const RATES = {
   // (same [0.30,2.50], no rate change) and gemini-2.5-pro -> gemini-3.8-flash (billed [0.75,3.75]). Re-key 2.5-pro at the
   // first tune after 2026-12-01. The AntCV gemini pin changes MODEL, not price, on that date — owner call on quality.
   'gemini-2.5-flash-lite': [0.10, 0.40], // verified 2026-08-20 ai.google.dev/gemini-api/docs/pricing. MUST stay longer than the 2.5-flash key below - longest-key-wins is what keeps Flash-Lite off the Flash rate.
-  'gemini-2.5-flash':    [0.30,  2.50],   // verified 2026-08-20 ai.google.dev/gemini-api/docs/pricing. Was [0.10,0.40], which is Flash-LITE's rate - 3x under in, 6.25x under out. LLM-COST-GEMINI-RECONCILE-001.
-  'gemini-2.5-pro':      [1.25, 10.00],
+  'gemini-2.5-flash':    [0.30,  2.50],   // verified 2026-08-20; routes to gemini-3.5-flash-lite [0.30,2.50] since 2026-12-01 (same rate, re-verified 2026-12-02) ai.google.dev/gemini-api/docs/pricing. Was [0.10,0.40], which is Flash-LITE's rate - 3x under in, 6.25x under out. LLM-COST-GEMINI-RECONCILE-001.
+  'gemini-2.5-pro':      [0.75,  3.75],   // RATES-2026-12-02-001: routes to gemini-3.8-flash since 2026-12-01 (page 2026-11-25); billed at 3.8 Flash. Was [1.25,10]. 3.8 Flash doubles to [1.50,7.50] on 2027-01-01
   // MODEL-TABLE-SWEEP-2026-10-001 (2026-10-15): the remaining token-priced text/multimodal ids on
   // ai.google.dev/gemini-api/docs/pricing. All fell to FALLBACK [3,15]. Image, TTS, embedding, Veo/Lyria and the
   // robotics ER models are not keyed: they are priced per image / per character / per second, not per text token.

@@ -91,7 +91,7 @@ test('the ids shipped since the 09-06 pass are priced ahead of adoption (2026-09
   assert.deepEqual(rateForStrict('claude-mythos-5-1'), [10, 50]);  // MYTHOS-RATES-2026-09-001
   assert.deepEqual(rateForStrict('claude-mythos-5'), [10, 50]);
   assert.deepEqual(rateForStrict('gpt-6-astra'), [10, 50]);        // GPT56-ASTRA-RATES-2026-09-001
-  assert.deepEqual(rateForStrict('gpt-5.6-sol'), [4, 20]);
+  assert.deepEqual(rateForStrict('gpt-5.6-sol'), [5, 30]);   // promo [4,20] ended 2026-11-30 (RATES-2026-12-02-001)
   assert.deepEqual(rateForStrict('gpt-5.6-terra'), [2, 12]);
   assert.deepEqual(rateForStrict('gpt-5.6-luna'), [0.2, 1.2]);     // the one the 'gpt-5' key OVER-priced 6.25x
   assert.deepEqual(rateForStrict('gemini-3.8-flash'), [0.75, 3.75]); // GEMINI3-RATES-2026-09-001
@@ -143,7 +143,7 @@ test('the ids shipped since the 10-01 pass are priced ahead of adoption (2026-10
 
 test('the ids shipped since the 10-08 pass are priced ahead of adoption (2026-10-15 tune)', async () => {
   const { rateForStrict } = await import(pathToFileURL(MIRROR).href);
-  assert.deepEqual(rateForStrict('gemini-4-argon'), [2, 10]);         // GEMINI4-ARGON-RATES-2026-10-001 (was null / fallback [3,15]); doubles to [4,20] on 2026-12-01
+  assert.deepEqual(rateForStrict('gemini-4-argon'), [4.00, 20.00]);         // GEMINI4-ARGON-RATES-2026-10-001 (was null / fallback [3,15]); doubles to [4,20] on 2026-12-01
   assert.deepEqual(rateForStrict('gemini-3.8-flash'), [0.75, 3.75]);
   assert.deepEqual(rateForStrict('gemini-2.5-flash'), [0.3, 2.5]);
 });
@@ -187,7 +187,7 @@ const VENDOR_CATALOGUE_2026_10_15 = [
   ['claude-sonnet-4', [3, 15]], ['claude-haiku-5-5', [0.10, 0.50]], ['claude-haiku-4-5', [1, 5]], ['claude-3-5-haiku', [0.80, 4]],
   // OpenAI — developers.openai.com/api/docs/pricing (standard tier, short context)
   ['gpt-6-astra', [10, 50]], ['gpt-6.1-sol', [2, 10]], ['gpt-6-luna', [0.10, 0.50]], ['gpt-6-sol', [2, 10]],
-  ['gpt-5.6-sol', [4, 20]], ['gpt-5.6-terra', [2, 12]], ['gpt-5.6-luna', [0.20, 1.20]],
+  ['gpt-5.6-sol', [5, 30]], ['gpt-5.6-terra', [2, 12]], ['gpt-5.6-luna', [0.20, 1.20]],
   ['gpt-5.5', [5, 30]], ['gpt-5.5-pro', [30, 180]], ['gpt-5.4', [2.50, 15]], ['gpt-5.4-mini', [0.75, 4.50]],
   ['gpt-5.4-nano', [0.20, 1.25]], ['gpt-5.4-pro', [30, 180]], ['gpt-5.2', [1.75, 14]], ['gpt-5.2-pro', [21, 168]],
   ['gpt-5.1', [1.25, 10]], ['gpt-5', [1.25, 10]], ['gpt-5-mini', [0.25, 2]], ['gpt-5-nano', [0.05, 0.40]], ['gpt-5-pro', [15, 120]],
@@ -209,12 +209,12 @@ const VENDOR_CATALOGUE_2026_10_15 = [
   ['mistral-code-fim-latest', [0.30, 0.90]], ['codestral-embed', [0.15, 0]], ['codestral-embed-2505', [0.15, 0]],
   ['zai-glm-5-3', [1.40, 4.40]], ['zai-glm-5', [1.40, 4.40]], ['zai-glm-latest', [1.40, 4.40]], ['zai-glm-5-2', [1.40, 4.40]], ['glm-5-2', [1.40, 4.40]],
   // Gemini — ai.google.dev/gemini-api/docs/pricing (paid tier, base text rate; promo prices as in effect 2026-10-15)
-  ['gemini-4-argon', [2, 10]], ['gemini-3.8-flash', [0.75, 3.75]], ['gemini-3.7-flash', [0.75, 3.75]], ['gemini-3.6-flash', [0.75, 3.75]],
+  ['gemini-4-argon', [4, 20]], ['gemini-3.8-flash', [0.75, 3.75]], ['gemini-3.7-flash', [0.75, 3.75]], ['gemini-3.6-flash', [0.75, 3.75]],
   ['gemini-3.8-live', [0.75, 4.50]], ['gemini-3.8-live-extended-thinking', [0.75, 4.50]], ['gemini-3.1-flash-live-preview', [0.75, 4.50]],
   ['gemini-3.5-flash', [1.50, 9]], ['gemini-3.5-flash-lite', [0.30, 2.50]], ['gemini-3.1-flash-lite', [0.25, 1.50]],
   ['gemini-omni-1.1-flash', [1.50, 9]], ['gemini-omni-flash-preview', [1.50, 9]],
   ['gemini-3.1-pro-preview', [2, 12]], ['gemini-3.1-pro-preview-customtools', [2, 12]], ['gemini-3-flash-preview', [0.50, 3]],
-  ['gemini-2.5-pro', [1.25, 10]], ['gemini-2.5-flash', [0.30, 2.50]], ['gemini-2.5-flash-lite', [0.10, 0.40]],
+  ['gemini-2.5-pro', [0.75, 3.75]], ['gemini-2.5-flash', [0.30, 2.50]], ['gemini-2.5-flash-lite', [0.10, 0.40]],
 ];
 
 test('every text id on the four vendor pricing pages has a strict rate (MODEL-TABLE-SWEEP-2026-10-001)', async () => {
@@ -249,7 +249,7 @@ test('the 2026-11-12 vendor additions have a strict rate (2026-11-001 tickets)',
   assert.deepEqual(rateForStrict('claude-fable-5-2'), [8, 40]);    // was claude-fable-5 [10,50]
   assert.deepEqual(rateForStrict('claude-mythos-5-2'), [8, 40]);   // was claude-mythos-5 [10,50]
   assert.deepEqual(rateForStrict('gpt-6-cyber'), [20, 100]);       // was null / fallback [3,15]
-  assert.deepEqual(rateForStrict('gemini-4-carbon'), [2, 10]);     // was null / fallback [3,15]
+  assert.deepEqual(rateForStrict('gemini-4-carbon'), [4.00, 20.00]);     // was null / fallback [3,15]
   assert.deepEqual(rateForStrict('claude-fable-5-1'), [10, 50]);   // neighbour undisturbed
 });
 
@@ -272,4 +272,13 @@ test('the 2026-11-25 vendor changes have a strict rate (MISTRAL-LATEST-LARGE4-00
   assert.deepEqual(rateForStrict('gpt-6.2-sol-healthcare'), [2, 10]);
   assert.deepEqual(rateForStrict('gpt-6-astra-healthcare'), [10, 50]);
   assert.deepEqual(rateForStrict('gpt-6.1-sol-healthcare'), [2, 10]);
+});
+
+// 2026-12-02 desktop tune (RATES-2026-12-02-001): dated vendor changes landed. The relay copy must agree.
+test('the 2026-12-02 vendor changes resolve to their vendor rate in the relay mirror', async () => {
+  const { rateForStrict } = await import(pathToFileURL(MIRROR).href);
+  for (const [id, rate] of [['gpt-5.6-sol', [5, 30]], ['gemini-4-carbon', [4, 20]], ['gemini-4-argon', [4, 20]],
+    ['gemini-2.5-pro', [0.75, 3.75]], ['gemini-2.5-flash', [0.30, 2.50]], ['mistral-large-latest', [0.70, 2.10]]]) {
+    assert.deepEqual(rateForStrict(id), rate, id);
+  }
 });

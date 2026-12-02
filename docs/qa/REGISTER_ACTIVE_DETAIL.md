@@ -2907,7 +2907,9 @@ unattended fix. Kept ACTIVE.
 
 ## Row 115 — PWA-COST-METER-OPUS55-001
 
-_verified: 2026-11-25_
+_verified: 2026-12-02_
+
+**2026-12-02.** weekly tune: `C.claude` still [2,10], `q()` still pins opus-5-5; no claude call in 30 d.
 
 _2026-11-25 weekly tune: re-verified, not fixed. `C.claude` / `C.anthropic` still [2,10], `q()` still pins `claude-opus-5-5` [4,20]. 188 calls in 30 d, none on claude. Owner call unchanged._
 
@@ -3084,7 +3086,9 @@ _verified: 2026-11-30_
 
 ## Row 124 — CASCADE-RETIRED-IDS-2026-10-001
 
-_verified: 2026-11-25_
+_verified: 2026-12-02_
+
+**2026-12-02.** weekly tune: tails unchanged; Gemini 2.5 routing LANDED 12-01: `gemini-2.5-flash` head now served by 3.5 Flash-Lite at the same rate, `gemini-2.5-pro` re-keyed to 3.8 Flash [0.75,3.75].
 
 _2026-11-25 weekly tune: re-verified, tails unchanged. `/v1/models` lists none of `mistral-large-2411` / `-2407` / `mistral-medium-2312`. The Gemini 2.5 routing switch is 2026-12-01 (read verbatim); this was the last tune before it. Owner call._
 
@@ -3345,7 +3349,9 @@ _FIXED 2026-11-11 (job-tracker nightly, Gabo-PC, Opus 5.5, worktree-isolated; `s
 
 ## Row 147 — PROXY-POSTING-GUARD-UNDEPLOYED-001
 
-_verified: 2026-11-25_
+_verified: 2026-12-02_
+
+**2026-12-02.** weekly tune: cv-proxy + demo-proxy still on the 11-05 deployments; deploy would carry the 11-12, 11-19, 11-25 and 12-02 rate tables.
 
 **2026-11-25 (weekly tune, Gabo-PC, Opus 5.5):** `wrangler deployments list`: cv-proxy 2026-11-05T10:07Z, antcv-demo-proxy 2026-11-05T08:38Z. Still undeployed; cv-proxy `/health` `3.8.4-brand-ink-match`. A deploy would now carry the 11-12, 11-19 and 11-25 rate tables. Until then the demo cap meters `mistral-large-latest` at Large 3 [0.5,1.5], 1.4x under (row 157). Blocked: owner call.
 
@@ -3453,7 +3459,9 @@ _OPEN (found by the desktop nightly, Gabo-PC, Opus 5.5, 2026-11-24; owner call; 
 
 ## Row 157 — MISTRAL-LATEST-LARGE4-001
 
-_verified: 2026-11-25_
+_verified: 2026-12-02_
+
+**2026-12-02.** weekly tune: alias still Large 4 [0.70,2.10]; D1 INSERT NOT applied, still owed, now with a second row for gemini-2.5-pro in `COST_QUALITY_WEEKLY_2026-12-02.md` §2.
 
 _CODE SHIPPED 2026-11-25 (weekly cost-quality tune, Gabo-PC, Opus 5.5, worktree-isolated; commit `09d14274`, PWA `1.51.6685-mistral-large4`); two owner calls open._
 

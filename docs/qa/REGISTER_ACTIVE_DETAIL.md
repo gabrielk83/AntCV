@@ -3309,7 +3309,9 @@ _FIXED IN PR 2026-11-05 (side session, Gabo-PC, Opus 5.5, worktree-isolated; `sc
 
 ## Row 143 — DISCOVERY-MED-MUST-EXAMPLE-002
 
-_verified: 2026-11-09_
+_verified: 2026-12-02_
+
+_RE-VERIFIED 2026-12-02 (position-discovery): no example-list false skip and no missed must among tonight's 4 candidates; a different false-skip class (design-controls sentence) filed as row 162._
 
 _FIXED 2026-11-09 (desktop nightly, Gabo-PC, Opus 5.5, worktree-isolated; `scripts/job-tracker/discover-positions.py` + `test_discover_positions.py`; no `pwa/` asset, no version consumed)._
 
@@ -3492,3 +3494,16 @@ _FIXED 2026-11-28 (job-tracker nightly, Gabo-PC, Opus 5.5, worktree-isolated; `s
 **Live.** `check --only nvidia_2` (dry run) after the fix: `ERROR -> strike 1/2`, "redirected to a maintenance page https://static.community.workday.com/maintenance-page.html", nothing written. Tonight's applied strike 1 stays; it cannot advance while Workday is in maintenance, and the next LIVE resets it.
 
 **To close.** A sweep prints ERROR "redirected to a maintenance page" for a row and leaves its strike alone, or 14 days pass with no SUSPECT on a maintenance URL.
+
+## Row 162 — DISCOVERY-MED-MUST-DESIGNCONTROL-FP-001
+
+_verified: 2026-12-02_
+
+_NEW 2026-12-02 (position-discovery, Gabo-PC, Opus 5.5; no code change in this run)._
+
+**Found.** `discover-positions.py add` skipped Novo Nordisk / Senior Product Development Engineer (Drug Delivery Innovation), Hillerød, LinkedIn 4495169641, with "evidence gate: medical-device experience is a must ('A sound understanding of design controls, including requirements, design inputs and output')". The full sentence: "A sound understanding of design controls, including requirements, design inputs and outputs, traceability, verification and validation, design reviews and design changes, together with knowledge of relevant regulations and standards such as 21 CFR 820." `_MUST` matches the word "requirements" (a design-control item, not a must), `_MED_TERM` matches "21 CFR 820", `_EXP_WORD` matches "knowledge". The ad's actual experience line is soft: "several years of relevant product development experience, preferably within medical devices or another regulated industry".
+
+**Fix shape.** (a) `_MUST`: "requirement(s)" counts only as "is a requirement" / "requirement:" / "requirements include", not as a noun in a list of engineering activities; (b) when another sentence of the same ad carries the soft medical clause ("or another regulated industry"), a hard must elsewhere needs an explicit must word other than "requirement". Negative controls: the Novo sentence passes; "Medical device experience is a requirement" and row 143's controls still skip.
+
+**To close.** Script fix with checks red on today's source, and the Novo sentence passing in a live dry run.
+

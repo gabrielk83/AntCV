@@ -2681,7 +2681,10 @@ _reconcile 2026-10-18 (CI nightly, E1 stalest slot, HEAD `fe67552f`): CODE-PRESE
 
 > **Renumbered 2026-08-26: was row 41.** A document written before that date citing "row 41" may mean this row or SO-004. The ID is the key.
 
-_verified: 2026-12-02_
+_verified: 2026-12-03_
+
+**RE-VERIFIED 2026-12-03 (job-tracker nightly, Gabo-PC).** `check --apply`: 72 probed, `skipped 14 row(s) with a final outcome`, 67 LIVE, 2 archived: Danfoss / Program Manager, Incubation Data Center (LinkedIn CLOSED, first sight) and WSA / Solution Architect for Enterprise Enablement (row 275, HTTP 410, GONE strike 2/2 on 12-02 + 12-03). Siemens 267 + 268 read GONE (404) and were KEPT: the owner set both to Submitted. Axis / Imaging Engineer, Lund GONE strike 1/2. Rev 424 → 425.
+
 
 **RE-VERIFIED 2026-12-02 (job-tracker nightly, Gabo-PC).** `check --apply`: 67 probed, `skipped 14 row(s) with a final outcome`, 64 LIVE, 0 archived, 3 GONE at strike 1/2 (Siemens 267 + 268 HTTP 404, WSA 275 HTTP 410). One 409, 72 verdicts replayed. Rev 420 → 422.
 
@@ -2961,7 +2964,10 @@ _2026-11-23 weekly demand-seed (cloud): split NOT re-measured; the Cloudflare-De
 
 ## Row 118 — JT-ARMED-ARTIFACT-NO-DRAIN-001
 
-_verified: 2026-12-02_
+_verified: 2026-12-03_
+
+**RE-VERIFIED 2026-12-03 (job-tracker nightly, Gabo-PC).** Rev 425: ARMED-with-app still `napatech` (app 2781, CLOSED row, flag stale); `health`: 61 pointers vs 95 cloud apps, 1 dead, `veo_technologies` → app 3500. Owner clears both flags.
+
 
 **RE-VERIFIED 2026-12-02 (job-tracker nightly, Gabo-PC).** Rev 422: ARMED-with-app still `napatech` (app 2781, CLOSED row, flag stale); `health`: 61 pointers vs 95 cloud apps, 1 dead, `veo_technologies` → app 3500. Owner clears both flags.
 
@@ -3128,7 +3134,10 @@ is adoption, not pricing. Proposed: replace the three Mistral ids with `mistral-
 
 ## Row 127 — JT-OWNER-PACKAGED-DEFAULT-ON-001
 
-_verified: 2026-12-02_
+_verified: 2026-12-03_
+
+**RE-VERIFIED 2026-12-03 (job-tracker nightly, Gabo-PC).** Same 3 OWNER-PACKAGED rows elected (186 WD, 207 RED Global, 227 LEGO Senior TPM); not generated. Eighteenth run with no generation.
+
 
 **RE-VERIFIED 2026-12-02 (job-tracker nightly, Gabo-PC).** Same 3 OWNER-PACKAGED rows elected (186 WD, 207 RED Global, 227 LEGO Senior TPM); not generated. Seventeenth run with no generation.
 
@@ -3527,3 +3536,16 @@ _NEW 2026-12-02 (position-discovery, Gabo-PC, Opus 5.5; no code change in this r
 
 **To close.** Script fix with checks red on today's source, and the Novo sentence passing in a live dry run.
 
+## Row 163 — FOLLOWUP-FLAG-DATE-001
+
+_verified: 2026-12-03_
+
+_FIXED 2026-12-03 (job-tracker nightly, Gabo-PC, Opus 5.5, worktree-isolated; `scripts/job-tracker/followups.py` + `test_followups.py`; no `pwa/` asset, no version consumed)._
+
+**Found.** `followups.py due` on rev 425 printed both Siemens rows (267 `siemens_pm_ea_525564`, 268 `siemens_pm_rd_523884`) as "no readable submitted date - run stamp or set-submitted". Both are Submitted with no `followups` record, and each flag cell opens with "📤 Submitted (owner 2026-11-29)". The owner's date was on the row; the tool read only `followups[uk].submitted`. A first-seen `stamp` would have dated them to the stamp night, a later date than the real one, so the follow-up would come late.
+
+**Fix.** `flag_submitted_day(row)` reads `\bSubmitted \((?:owner )?(20\d\d-\d\d-\d\d)\)` from the flag cell (col 10). `due`: the flag date is used when there is no record or the record is a first-seen stamp (a lower bound), with `since_kind` "owner-flag"; a `set-submitted` owner date still wins; an undated flag is still a date problem. `stamp`: a row with no record gets the flag date with source "owner-flag", else today as first-seen; existing records are never rewritten.
+
+**Tests.** 15 new checks on the real `flag_submitted_day` / `due` / `stamp` (multi-line flag, optional "owner ", undated flag, word boundary, short row, not-yet-due, still-a-problem, beats first-seen, loses to owner, non-Submitted ignored, due on day 10, stamp scope, stamp source, first-seen kept). Pre-fix source: red (AttributeError). Sabotages by line: regex never matches, due branch off, flag loses to first-seen, stamp branch off, "owner " mandatory, `\b` dropped: all 6 red. Restored: PASS (29 checks); 37/37 job-tracker python files green. Live read-only `due`: the two Siemens lines are gone, Thales Denmark still due (25 d).
+
+**To close.** The first live `stamp` that writes an owner-flag date, or `due` on 2026-12-09 listing Siemens with `since_kind` owner-flag.

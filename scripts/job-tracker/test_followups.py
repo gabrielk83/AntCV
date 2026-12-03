@@ -103,6 +103,48 @@ finally:
 check("write: 409 -> re-read and re-apply, then one 200", (state["puts"], state["doc"]["followups"]["r1"]["submitted"]),
       (2, "2026-11-20"))
 
+# FOLLOWUP-FLAG-DATE-001 (2026-12-03): two Siemens rows sent by hand carried
+# "📤 Submitted (owner 2026-11-29)" in the flag cell and no followups record; `due`
+# listed both as "no readable submitted date".
+def frow(uk, flag, status="Submitted"):
+    r = row(uk, status)
+    r[fu.COL_FLAG] = flag
+    return r
+
+
+fdoc = {"rows": [frow("sie", "📤 Submitted (owner 2026-11-29). Latest files: CV v3 + CL v3\n📦 Package 1060"),
+                 frow("plain", "📤 Submitted (2026-11-01)."),
+                 frow("nodate", "📤 Submitted by hand, date unknown"),
+                 frow("seen", "📤 Submitted (owner 2026-11-02)."),
+                 frow("own", "📤 Submitted (owner 2026-11-02)."),
+                 frow("open", "Submitted (owner 2026-11-02)", status="CV/CL drafted"),
+                 frow("resub", "ReSubmitted (owner 2026-10-01)")],
+        "followups": {"seen": {"submitted": "2026-11-25", "submitted_source": "first-seen"},
+                      "own": {"submitted": "2026-11-20", "submitted_source": "owner"}}}
+check("flag date: read from a multi-line flag", fu.flag_submitted_day(fdoc["rows"][0]), D(2026, 11, 29))
+check("flag date: 'owner ' is optional", fu.flag_submitted_day(fdoc["rows"][1]), D(2026, 11, 1))
+check("flag date: no date -> None", fu.flag_submitted_day(fdoc["rows"][2]), None)
+check("flag date: ReSubmitted is not Submitted (word boundary)", fu.flag_submitted_day(fdoc["rows"][6]), None)
+check("flag date: a short row has no flag", fu.flag_submitted_day([1, "A", "B"]), None)
+fd = {r["uk"]: r for r in fu.due(fdoc, D(2026, 12, 3))}
+check("due: a flag-dated row 4 days old is not due and not a date problem", "sie" in fd, False)
+check("due: an undated flag is still reported as a date problem", fd["nodate"].get("date_problem", "")[:10], "no readabl")
+check("due: the flag date beats a first-seen stamp (11-02 not 11-25)",
+      (fd["seen"]["quiet_days"], fd["seen"]["since"], fd["seen"]["since_kind"]), (31, "2026-11-02", "owner-flag"))
+check("due: an owner date set by set-submitted beats the flag", (fd["own"]["since"], fd["own"]["since_kind"]),
+      ("2026-11-20", "owner"))
+check("due: a non-Submitted row is never listed, flag or not", "open" in fd, False)
+fd = {r["uk"]: r for r in fu.due(fdoc, D(2026, 12, 9))}
+check("due: the flag-dated row comes due 10 days after the owner's date", (fd["sie"]["quiet_days"], fd["sie"]["since_kind"]),
+      (10, "owner-flag"))
+got = fu.stamp(fdoc, D(2026, 12, 3))
+check("stamp: fills only rows with no record", sorted(got), ["nodate", "plain", "resub", "sie"])
+check("stamp: a flag date is stamped as owner-flag, not today", fdoc["followups"]["sie"],
+      {"submitted": "2026-11-29", "submitted_source": "owner-flag"})
+check("stamp: no flag date -> today, first-seen", fdoc["followups"]["nodate"],
+      {"submitted": "2026-12-03", "submitted_source": "first-seen"})
+check("stamp: an existing first-seen record is not rewritten", fdoc["followups"]["seen"]["submitted"], "2026-11-25")
+
 if fails:
     print("FAIL (%d):" % len(fails))
     for f in fails:

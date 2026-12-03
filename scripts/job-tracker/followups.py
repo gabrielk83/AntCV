@@ -28,6 +28,7 @@ import datetime
 import importlib.util
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -39,7 +40,11 @@ get_doc, put_doc = _dp.get_doc, _dp.put_doc
 SUBMITTED = "Submitted"
 QUIET_DAYS = 10
 MAX_FOLLOWUPS = 2
-COL_COMPANY, COL_ROLE, COL_STATUS, COL_UK = 1, 2, 8, 11
+COL_COMPANY, COL_ROLE, COL_STATUS, COL_FLAG, COL_UK = 1, 2, 8, 10, 11
+# FOLLOWUP-FLAG-DATE-001 (2026-12-03): the owner writes "Submitted (owner 2026-11-29)" in
+# the flag cell when a row is sent by hand. That is the owner's own date, better than a
+# first-seen stamp and far better than "no readable submitted date".
+_FLAG_SUBMITTED_RE = re.compile(r"\bSubmitted \((?:owner )?(20\d\d-\d\d-\d\d)\)")
 
 
 def _day(s):
@@ -47,6 +52,13 @@ def _day(s):
         return datetime.date.fromisoformat(str(s)[:10])
     except (TypeError, ValueError):
         return None
+
+
+def flag_submitted_day(row):
+    """The date in a "Submitted (owner YYYY-MM-DD)" flag line, or None."""
+    flag = str(row[COL_FLAG] if len(row) > COL_FLAG and row[COL_FLAG] is not None else "")
+    m = _FLAG_SUBMITTED_RE.search(flag)
+    return _day(m.group(1)) if m else None
 
 
 def _rows(doc):
@@ -62,7 +74,11 @@ def stamp(doc, today):
     for row in _rows(doc):
         uk = row[COL_UK]
         if str(row[COL_STATUS]).strip() == SUBMITTED and not (fu.get(uk) or {}).get("submitted"):
-            fu.setdefault(uk, {}).update(submitted=today.isoformat(), submitted_source="first-seen")
+            flag_day = flag_submitted_day(row)
+            if flag_day:
+                fu.setdefault(uk, {}).update(submitted=flag_day.isoformat(), submitted_source="owner-flag")
+            else:
+                fu.setdefault(uk, {}).update(submitted=today.isoformat(), submitted_source="first-seen")
             done.append(uk)
     return done
 
@@ -84,7 +100,11 @@ def due(doc, today, days=QUIET_DAYS):
         sent = [d for d in rec.get("sent") or [] if _day(d)]
         if len(sent) >= MAX_FOLLOWUPS:
             continue
-        since = _day(max(sent)) if sent else _day(rec.get("submitted"))
+        submitted, source = _day(rec.get("submitted")), rec.get("submitted_source", "?")
+        flag_day = flag_submitted_day(row)
+        if flag_day and (submitted is None or source == "first-seen"):
+            submitted, source = flag_day, "owner-flag"   # the owner's words beat a sweep's guess
+        since = _day(max(sent)) if sent else submitted
         base = {"uk": uk, "company": row[COL_COMPANY], "role": row[COL_ROLE], "sent": len(sent),
                 "posting": urls.get(uk, ""), "hiring_manager": (notes.get(uk) or {}).get("hm", "")
                 if isinstance(notes.get(uk), dict) else "",
@@ -95,7 +115,7 @@ def due(doc, today, days=QUIET_DAYS):
         quiet = (today - since).days
         if quiet >= days:
             out.append(dict(base, quiet_days=quiet, since=since.isoformat(),
-                            since_kind="follow-up" if sent else rec.get("submitted_source", "?"),
+                            since_kind="follow-up" if sent else source,
                             last_allowed=len(sent) + 1 == MAX_FOLLOWUPS))
     return sorted(out, key=lambda r: -r.get("quiet_days", 10 ** 6))
 

@@ -3190,7 +3190,11 @@ _verified: 2026-12-03_
 
 ## Row 130 — ANALYTICS-EXPORT-SLOW-001
 
-_verified: 2026-11-09_
+_verified: 2026-12-03_
+
+_E1 sweep 2026-12-03 (desktop nightly): unchanged. Serial `await kv.get(k.name)` at line 75 of both `workers/proxy/src/analytics-export.js` and `workers/demo-proxy/src/analytics-export.js`. Owner decision still owed._
+
+_prev verified 2026-11-09_
 
 _E1 sweep 2026-11-09 (desktop nightly): unchanged. `workers/proxy/src/analytics-export.js:75` still hydrates with a serial `await kv.get(k.name)`. Owner decision still owed._
 
@@ -3296,7 +3300,11 @@ The 10-30 desktop report saw the 10-29 failure as "cause not visible in the log"
 
 ## Row 141 — ACCOUNT-ERASE-COMPLETE-001
 
-_verified: 2026-11-09_
+_verified: 2026-12-03_
+
+_E1 sweep 2026-12-03 (desktop nightly): erase code on main; live relay `/health` `auth-41-jt-doc-size` = repo `RELAY_VERSION`. No live erase run. Owner close call._
+
+_prev verified 2026-11-09_
 
 _re-verified 2026-11-09 (desktop nightly): the erase code reached main via #388 (`USER_ERASE_STATEMENTS` / `eraseUserD1`, 10 refs in `workers/access-relay/src/index.js`); live relay `/health` reports `auth-40-application-snapshots`, equal to the repo, so the deployed relay carries it. No live erase was run (destructive). Owner close call._
 
@@ -3314,7 +3322,11 @@ _FIXED IN PR 2026-11-05 (side session, Gabo-PC, Opus 5.5, worktree-isolated; `wo
 
 ## Row 142 — META-LEAK-GATE-001
 
-_verified: 2026-11-09_
+_verified: 2026-12-03_
+
+_E1 sweep 2026-12-03 (desktop nightly): `scripts/job-tracker/test_meta_guard.py` ALL PASS. Owner close call._
+
+_prev verified 2026-11-09_
 
 _re-verified 2026-11-09 (desktop nightly): merged as #402 (META-LEAK-GATE-001) and #403 (META-RESIDUE-001); `test_meta_guard.py` ALL PASS on `be3462aa`. Owner close call._
 
@@ -3346,7 +3358,11 @@ _FIXED 2026-11-09 (desktop nightly, Gabo-PC, Opus 5.5, worktree-isolated; `scrip
 
 ## Row 144 — DEADLINE-ROW-NOTE-001
 
-_verified: 2026-11-11_
+_verified: 2026-12-03_
+
+_E1 sweep 2026-12-03 (desktop nightly): `scripts/job-tracker/test_check_postings.py` PASS. No sweep has archived a row on a row-note deadline since; row stays open._
+
+_prev verified 2026-11-11_
 
 _FIXED 2026-11-11 (job-tracker nightly, Gabo-PC, Opus 5.5, worktree-isolated; `scripts/job-tracker/check-postings.py` + `test_check_postings.py`; no `pwa/` asset, no version consumed)._
 
@@ -3410,7 +3426,11 @@ _OPEN (found by the desktop nightly, Gabo-PC, Opus 5.5, 2026-11-23; Band A tab i
 
 ## Row 152 — DIAG-FLEET-ROT-001
 
-_verified: 2026-12-02_
+_verified: 2026-12-03_
+
+_Desktop nightly 2026-12-03 (Gabo-PC, Opus 5.5, base `87419365`): 2 more green, 44 of 74 left. `orphan-preflight-real` stale: EXPORT-CONDENSE-001 / NO-ORPHAN-002 condense a runt (sec.item_condense / item_scale) and the diag measured the after state at full width; NO-ORPHAN-005 (owner 11-08) ships the old bind when the reword has no route (summary.fallbackBound). After measure now applies the condense; runts left = residue - fallbackBound. `orphan-preflight-sidebar` stale: SIDEBAR-PACKING reorders tokens (no NBSP), condense changes no value, capped sidebar rows go to the reword; checks now: residue <= capped, runts + condensed + packed >= 5, changed = bound + fallbackBound + packed, NBSP on every bound value. Observation: residue 4, fallbackBound 3, so one capped sidebar row with no bind candidate ships an orphan when no LLM route exists (by design). `cl-ratio-drag-persist` red, triaged: its CL `type:'table'` seed is upgraded to rich_block, so no handle renders; a "CL table: \"The role needs\" column width" roller still shows with no table (possible dead control). Needs a new fixture. `experience-npage` red, run only (maxPage 1, expMap {})._
+
+_prev verified 2026-12-02_
 
 _Desktop nightly 2026-12-02 (Gabo-PC, Opus 5.5, base `1fc4aaa3`): 2 more green, 46 of 74 left. `additional-partition` stale: ADDITIONAL-EXPLODE-001 (owner 06-18) splits ADDITIONAL INFORMATION into separate languages / interests / accessibility sections; ACADEMY-EMPTY-001 (owner 11-06) hides ACCESSIBILITY without a PI line and owner-fact rows in a foreign CV. Two fixtures (A hides, B shows); red with the academy kill switch. `contribute-edit-coalesce` stale + REAL: RICH-BLOCK-001 Phase C upgrades the seeded section to rich_block, so the check is now "rows intact after the burst"; damper re-sends counted. Real: hwic-760 and cl-text-cleanup flipped the intro/closing `mk` flag forever when the intro ended in "." (~60 sections-updated a second at rest). Fixed as HWIC-MK-PINGPONG-001, `1.51.6767-hwic-mk-pingpong` (ACTIVE_BUGS); new idle check 0/s with, 97/s without. Owner question: ACADEMY-EMPTY-001 hides any user's "hearing impaired" / "live captions" line as an owner fact._
 

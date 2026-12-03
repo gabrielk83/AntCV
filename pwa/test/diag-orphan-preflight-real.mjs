@@ -7,6 +7,10 @@
  *   2. the preflight's accounting is consistent (runts = bound + residue when
  *      the LLM is stubbed to no-op)
  *   3. every L2-bound target re-measures CLEAN (no runt at 0.40) with REAL fonts
+ * DIAG-FLEET-ROT-001 (2026-12-03): two later owner rules changed the bookkeeping, not the goal.
+ *   EXPORT-CONDENSE-001 / NO-ORPHAN-002 fix some runts by condensing (sec.item_condense / item_scale);
+ *   the after-measure now applies that condense. NO-ORPHAN-005 (owner 11-08) ships the old bind when the
+ *   reword has no route (summary.fallbackBound), so the runts left = residue - fallbackBound.
  * The owner's live CloudConvert PDF remains the final acceptance gate.
  * Run: node pwa/test/diag-orphan-preflight-real.mjs */
 import { chromium } from 'playwright';
@@ -69,9 +73,14 @@ const report = await page.evaluate(async () => {
   // re-collect: run() enumerates its own targets; the profile target's get()
   // closes over a paragraph array, so the PRE-run object goes stale after a fix
   const targetsAfter = api._collectTargets(payload, met);
+  const measure = (o) => api._domMeasureLines(o);
   const after = targetsAfter.map((t) => {
-    const lines = api._domMeasureLines({ html: t.prefixHtml + api._toDisplayHtml(t.get()), widthPx: t.widthPx, fontPx: t.fontPx, family: met.family, align: t.align });
-    return { kind: t.kind, nbsp: t.get().includes(' '), lines: lines.length, runt: api._isRuntLines(lines, t.widthPx) };
+    t.family = met.family;
+    const tw = t.sec && t.sec.item_condense && t.condensePath ? t.sec.item_condense[t.condensePath] : undefined;
+    const sc = t.sec && t.sec.item_scale && t.condensePath ? t.sec.item_scale[t.condensePath] : undefined;
+    const condensed = typeof tw === 'number' || typeof sc === 'number';
+    const lines = api._measureTarget(measure, t, t.get(), typeof tw === 'number' ? (tw / 20) * (4 / 3) : 0, typeof sc === 'number' ? sc : 100);
+    return { kind: t.kind, nbsp: t.get().includes('\u00a0'), condensed, lines: lines.length, runt: api._isRuntLines(lines, t.widthPx) };
   });
   return { met: { cellWpx: Math.round(met.cellWpx), bulletWpx: Math.round(met.bulletWpx), family: met.family }, before, sum, after };
 });
@@ -81,14 +90,15 @@ if (report.err) { console.log('FAIL:', report.err); process.exit(1); }
 console.log('export metrics:', JSON.stringify(report.met));
 report.before.forEach((b) => console.log('  before', b.kind, 'w' + b.widthPx, 'lines[' + b.lines.join(',') + ']', b.runt ? 'RUNT' : 'ok', '…' + b.text));
 console.log('summary:', JSON.stringify(report.sum));
-report.after.forEach((a) => console.log('  after ', a.kind, 'lines', a.lines, a.runt ? 'RUNT(residue)' : 'clean', a.nbsp ? '(NBSP-bound)' : ''));
+report.after.forEach((a) => console.log('  after ', a.kind, 'lines', a.lines, a.runt ? 'RUNT(residue)' : 'clean', a.nbsp ? '(NBSP-bound)' : '', a.condensed ? '(condensed)' : ''));
 
 const sane = report.before.every((b) => b.lines.length >= 1 && b.lines.every((w) => w > 0 && w <= b.widthPx + 2));
 const runtsDetected = report.sum.runts;
 const accounting = report.sum.runts === report.sum.bound + report.sum.residue && report.sum.rewritten === 0;
 const boundClean = report.after.filter((a) => a.nbsp).every((a) => !a.runt);
-const residueLeft = report.after.filter((a) => a.runt).length === report.sum.residue;
-console.log('sane widths', sane, '| runts detected', runtsDetected, '| accounting', accounting, '| bound targets clean', boundClean, '| residue accounted', residueLeft);
-const ok = sane && accounting && boundClean && residueLeft && runtsDetected >= 1;
+const residueLeft = report.after.filter((a) => a.runt).length === report.sum.residue - (report.sum.fallbackBound || 0);
+const condensedClean = report.after.filter((a) => a.condensed).length === (report.sum.condensed || 0) && report.after.filter((a) => a.condensed).every((a) => !a.runt);
+console.log('sane widths', sane, '| runts detected', runtsDetected, '| accounting', accounting, '| bound targets clean', boundClean, '| residue accounted', residueLeft, '| condensed clean', condensedClean);
+const ok = sane && accounting && boundClean && residueLeft && condensedClean && runtsDetected >= 1;
 console.log(ok ? 'ORPHAN-PREFLIGHT-REAL OK' : 'ORPHAN-PREFLIGHT-REAL FAIL');
 process.exit(ok ? 0 : 1);

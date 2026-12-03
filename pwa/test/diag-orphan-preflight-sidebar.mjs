@@ -10,6 +10,12 @@
  *   2. all 8 labeled values are collected as side_label targets
  *   3. most are detected as runts at real Calibri metrics (Carlito-compatible)
  *   4. every L2-bound value re-measures CLEAN; sidebar residue is 0 (never L3)
+ * DIAG-FLEET-ROT-001 (2026-12-03): later owner rules moved the bookkeeping. SIDEBAR-PACKING (rule 40)
+ * reorders comma tokens (a changed value with no NBSP); EXPORT-CONDENSE-001 / NO-ORPHAN-002 fix some runts
+ * by condensing (value unchanged, not counted in runts); NO-ORPHAN-005 (owner 2026-11-08, "cap binds")
+ * sends a sidebar row whose bind was capped to the reword, and ships its old bind when the reword has no
+ * route (summary.fallbackBound). So: residue only from capped rows, handled = runts + condensed + packed,
+ * changed values = bound + fallbackBound + packed, NBSP-glued values = bound + fallbackBound.
  * The owner's live CloudConvert PDF remains the final acceptance gate.
  * Run: node pwa/test/diag-orphan-preflight-sidebar.mjs */
 import { chromium } from 'playwright';
@@ -99,10 +105,13 @@ let fail = false;
 const expect = (cond, msg) => { if (!cond) { console.error('FAIL:', msg); fail = true; } else { console.log('OK:', msg); } };
 expect(report.sideFamily === 'Calibri', 'SIDEBAR-FONT-METRIC-001: sideFamily is the package BODY font (Calibri), not the Trebuchet heading font');
 expect(report.targets === 8, 'all 8 owner items collected as side_label targets');
-expect(report.summary.residue === 0, 'sidebar runts never become L3 residue');
+const S = report.summary;
+expect((S.residue || 0) <= (S.capped || 0), `sidebar rows reach the reword only when their bind was capped (residue ${S.residue}, capped ${S.capped || 0})`);
 expect(report.fetchCalls === 0, 'no LLM call for sidebar-only runts');
-expect(report.summary.runts >= 5, `most owner items detected as runts at real Calibri metrics (got ${report.summary.runts})`);
-expect(report.summary.bound === report.perItem.filter((p) => p.bound).length, 'bound accounting matches changed payload values');
-report.perItem.forEach((p) => { if (p.bound) expect(p.hasNbsp, `${p.label} bound value carries NBSP glue`); });
+const handled = (S.runts || 0) + (S.condensed || 0) + (S.packed || 0);
+expect(handled >= 5, `most owner items caught at real Calibri metrics (runts ${S.runts} + condensed ${S.condensed || 0} + packed ${S.packed || 0} = ${handled})`);
+const changed = report.perItem.filter((p) => p.bound).length;
+expect(changed === (S.bound || 0) + (S.fallbackBound || 0) + (S.packed || 0), `changed values (${changed}) = bound + fallbackBound + packed`);
+expect(report.perItem.filter((p) => p.bound && p.hasNbsp).length === (S.bound || 0) + (S.fallbackBound || 0), 'every bound / fallback-bound value carries NBSP glue');
 console.log(fail ? 'DIAG SIDEBAR PREFLIGHT: FAIL' : 'DIAG SIDEBAR PREFLIGHT: PASS');
 process.exit(fail ? 1 : 0);

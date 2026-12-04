@@ -251,7 +251,12 @@ _MED_TERM = re.compile(r"medical[- ]device|medtech|medico|medical industry|medic
                        r"iso 13485|iec 62304|\b(?:eu )?mdr\b|21 cfr 820|life[- ]science", re.I)
 _EXP_WORD = re.compile(r"experience|background|track record|knowledge|years|erfaring|baggrund|"
                        r"kendskab|\bår\b", re.I)
-_MUST = re.compile(r"required|requirement|\bmust\b|essential|mandatory|minimum|at least|"
+# DISCOVERY-MED-MUST-DESIGNCONTROL-FP-001: "requirement(s)" is a must only as "a requirement",
+# "Requirements:" or "requirements include / for the role", not as a noun in a list of design-control
+# activities ("design controls, including requirements, design inputs and outputs ... 21 CFR 820").
+_MUST = re.compile(r"required|\ban?\s+(?:hard\s+|firm\s+|strict\s+|key\s+)?requirement\b|"
+                   r"\brequirements?\s*(?::|include|for (?:the|this) (?:role|position|job))|"
+                   r"\bmust\b|essential|mandatory|minimum|at least|"
                    r"\d+\+?\s*years|necessary|\bkrav\b|skal have|forudsætning|nødvendig", re.I)
 _SOFT = re.compile(r"or (?:an)?other regulated|or (?:a )?similar(?:ly)? regulated|regulated industr|"
                    r"nice[- ]to[- ]have|advantage|a plus|\bbonus\b|preferabl|ideally|desir|might|"

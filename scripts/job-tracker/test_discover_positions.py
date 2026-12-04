@@ -376,6 +376,33 @@ check("negation control: language - Swedish requirement still FAILs",
       _lang("Flytande svenska i tal och skrift krävs."), "FAIL")
 check("negation control: language - fluent Danish still FLAGs", _lang("Du taler og skriver flydende dansk."), "FLAG")
 
+# ---- DISCOVERY-MED-MUST-DESIGNCONTROL-FP-001 (2026-12-04): "requirements" as a noun is not a must ---
+NOVO = ("A sound understanding of design controls, including requirements, design inputs and outputs, "
+        "traceability, verification and validation, design reviews and design changes, together with "
+        "knowledge of relevant regulations and standards such as 21 CFR 820.")
+check("design controls: the Novo Nordisk sentence (2026-12-02) is not a medical must", MM(NOVO), None)
+check("design controls: the Novo ad with its soft experience line is not a medical must",
+      MM("Several years of relevant product development experience, preferably within medical devices "
+         "or another regulated industry. " + NOVO), None)
+check("design controls: 'ISO 13485 requirements' as an activity is not a must",
+      MM("Experience with ISO 13485 requirements and design history files."), None)
+check("design controls: 'requirements management' in a medtech line is not a must",
+      MM("Knowledge of requirements management for medical devices."), None)
+check("design controls control: 'is a requirement' stays a must",
+      MM("Medical device experience is a requirement."), "Medical device experience is a requirement")
+check("design controls control: 'Requirements:' heading stays a must",
+      bool(MM("Requirements: 5 years of medical device experience")), True)
+check("design controls control: 'requirements include' stays a must",
+      bool(MM("Key requirements include medical device experience")), True)
+check("design controls control: 'a hard requirement' stays a must",
+      bool(MM("Medtech experience is a hard requirement")), True)
+check("design controls control: row 143 ISO example list still a must",
+      bool(MM("At least 5 years of medical device experience, such as ISO 13485 or IEC 62304 work, is required")), True)
+check("design controls: the evidence gate lets the Novo row through",
+      G(dict(PM, company="Novo Nordisk", role="Senior Product Development Engineer",
+             jd="Several years of relevant product development experience, preferably within medical devices "
+                "or another regulated industry. " + NOVO, fit="")), None)
+
 if fails:
     print("FAIL (%d):" % len(fails))
     for f in fails:

@@ -2681,7 +2681,9 @@ _reconcile 2026-10-18 (CI nightly, E1 stalest slot, HEAD `fe67552f`): CODE-PRESE
 
 > **Renumbered 2026-08-26: was row 41.** A document written before that date citing "row 41" may mean this row or SO-004. The ID is the key.
 
-_verified: 2026-12-03_
+_verified: 2026-12-04_
+
+**RE-VERIFIED 2026-12-04 (job-tracker nightly, Gabo-PC).** `check --apply`: 70 probed, `skipped 14 row(s) with a final outcome`, 67 LIVE, 1 archived: Axis Communications / Imaging Engineer, Lund (HTTP 404, GONE strike 2/2; strikes 12-03 and 12-04). Siemens 267 + 268 KEPT (HTTP 404, Submitted). Rev 425 → 426.
 
 **RE-VERIFIED 2026-12-03 (job-tracker nightly, Gabo-PC).** `check --apply`: 72 probed, `skipped 14 row(s) with a final outcome`, 67 LIVE, 2 archived: Danfoss / Program Manager, Incubation Data Center (LinkedIn CLOSED, first sight) and WSA / Solution Architect for Enterprise Enablement (row 275, HTTP 410, GONE strike 2/2 on 12-02 + 12-03). Siemens 267 + 268 read GONE (404) and were KEPT: the owner set both to Submitted. Axis / Imaging Engineer, Lund GONE strike 1/2. Rev 424 → 425.
 
@@ -2964,7 +2966,9 @@ _2026-11-23 weekly demand-seed (cloud): split NOT re-measured; the Cloudflare-De
 
 ## Row 118 — JT-ARMED-ARTIFACT-NO-DRAIN-001
 
-_verified: 2026-12-03_
+_verified: 2026-12-04_
+
+**RE-VERIFIED 2026-12-04 (job-tracker nightly, Gabo-PC).** Rev 426: ARMED-with-app still `napatech` (app 2781, CLOSED row, flag stale); `health`: 61 pointers vs 95 cloud apps, 1 dead, `veo_technologies` → app 3500. Owner clears both flags.
 
 **RE-VERIFIED 2026-12-03 (job-tracker nightly, Gabo-PC).** Rev 425: ARMED-with-app still `napatech` (app 2781, CLOSED row, flag stale); `health`: 61 pointers vs 95 cloud apps, 1 dead, `veo_technologies` → app 3500. Owner clears both flags.
 
@@ -3134,7 +3138,9 @@ is adoption, not pricing. Proposed: replace the three Mistral ids with `mistral-
 
 ## Row 127 — JT-OWNER-PACKAGED-DEFAULT-ON-001
 
-_verified: 2026-12-03_
+_verified: 2026-12-04_
+
+**RE-VERIFIED 2026-12-04 (job-tracker nightly, Gabo-PC).** Same 3 OWNER-PACKAGED rows elected (186 WD, 207 RED Global, 227 LEGO Senior TPM); not generated. Nineteenth run with no generation.
 
 **RE-VERIFIED 2026-12-03 (job-tracker nightly, Gabo-PC).** Same 3 OWNER-PACKAGED rows elected (186 WD, 207 RED Global, 227 LEGO Senior TPM); not generated. Eighteenth run with no generation.
 
@@ -3546,7 +3552,9 @@ _FIXED 2026-11-28 (job-tracker nightly, Gabo-PC, Opus 5.5, worktree-isolated; `s
 
 ## Row 162 — DISCOVERY-MED-MUST-DESIGNCONTROL-FP-001
 
-_verified: 2026-12-02_
+_verified: 2026-12-04_
+
+**FIXED 2026-12-04 (job-tracker nightly, Gabo-PC, Opus 5.5, worktree-isolated; `scripts/job-tracker/discover-positions.py` + `test_discover_positions.py`; no `pwa/` asset, no version consumed).** Fix shape (a): `_MUST` no longer matches the bare word "requirement(s)". It counts as a must only as "a/an [hard/firm/strict/key] requirement", "Requirements:" or "requirements include / for the role / position / job"; "required" and the other must words are unchanged. Shape (b) not needed: the Novo sentence passes on (a). `_LANG_MUST` (language gate) untouched. **Tests:** 10 new checks on the real `_medical_must` and the evidence gate: the Novo sentence, the Novo ad with its soft experience line, "ISO 13485 requirements and design history files", "requirements management for medical devices" all pass; controls "is a requirement", "Requirements: 5 years ...", "Key requirements include ...", "a hard requirement", row 143's ISO list stay a must. Pre-fix source: 5 red. Sabotages: bare "requirement" restored, "a requirement" arm off, "Requirements:/include" arm off, "include" word off: all 4 red. Restored: PASS (125 checks); 37/37 job-tracker python files green. **To close:** the next discovery run shows no design-controls false skip (the Novo row itself is not in the doc, so no live dry run tonight).
 
 _NEW 2026-12-02 (position-discovery, Gabo-PC, Opus 5.5; no code change in this run)._
 

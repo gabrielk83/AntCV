@@ -49690,6 +49690,12 @@ window.__antcvTxtSame =
                     ),
                   ),
                 "cl" === Lt &&
+                  // CL-ROLLER-DEAD-001 (2026-12-04 nightly): RICH-BLOCK-001 made every default CL
+                  // section a rich_block, which never reads clTableRatio, so the roller resized
+                  // nothing. Show it only when an "on" CL section is a 2-column table.
+                  ro &&
+                  Array.isArray(ro.cl) &&
+                  ro.cl.some((e) => e && e.on && "table" === e.type) &&
                   React.createElement(
                     "div",
                     {

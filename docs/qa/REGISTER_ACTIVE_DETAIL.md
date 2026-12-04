@@ -2691,6 +2691,8 @@ _reconcile 2026-10-18 (CI nightly, E1 stalest slot, HEAD `fe67552f`): CODE-PRESE
 
 _verified: 2026-12-04_
 
+**RE-VERIFIED 2026-12-04 (position-discovery, Gabo-PC).** `check --apply`: 69 probed, 14 final-outcome rows skipped, 67 LIVE, 0 archived; Siemens 267 + 268 KEPT (HTTP 404, Submitted); one 409 replayed; rev 425 → 427. Same-day second sweep, no double strike.
+
 **RE-VERIFIED 2026-12-04 (job-tracker nightly, Gabo-PC).** `check --apply`: 70 probed, `skipped 14 row(s) with a final outcome`, 67 LIVE, 1 archived: Axis Communications / Imaging Engineer, Lund (HTTP 404, GONE strike 2/2; strikes 12-03 and 12-04). Siemens 267 + 268 KEPT (HTTP 404, Submitted). Rev 425 → 426.
 
 **RE-VERIFIED 2026-12-03 (job-tracker nightly, Gabo-PC).** `check --apply`: 72 probed, `skipped 14 row(s) with a final outcome`, 67 LIVE, 2 archived: Danfoss / Program Manager, Incubation Data Center (LinkedIn CLOSED, first sight) and WSA / Solution Architect for Enterprise Enablement (row 275, HTTP 410, GONE strike 2/2 on 12-02 + 12-03). Siemens 267 + 268 read GONE (404) and were KEPT: the owner set both to Submitted. Axis / Imaging Engineer, Lund GONE strike 1/2. Rev 424 → 425.
@@ -3362,7 +3364,9 @@ _FIXED IN PR 2026-11-05 (side session, Gabo-PC, Opus 5.5, worktree-isolated; `sc
 
 ## Row 143 — DISCOVERY-MED-MUST-EXAMPLE-002
 
-_verified: 2026-12-02_
+_verified: 2026-12-04_
+
+_RE-VERIFIED 2026-12-04 (position-discovery): 5 candidates, WSA "medical devices is highly desirable" passed the gate; the 2 holds were the pay floor, not a med-must read._
 
 _RE-VERIFIED 2026-12-02 (position-discovery): no example-list false skip and no missed must among tonight's 4 candidates; a different false-skip class (design-controls sentence) filed as row 162._
 

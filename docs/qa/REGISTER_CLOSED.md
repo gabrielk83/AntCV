@@ -4,6 +4,12 @@ Finished rows and their evidence. Split out of `OPEN_REGISTER.md` on 2026-08-26.
 Nothing here needs a nightly slot; it is kept so a back-reference to an old row number still
 resolves. Row text is verbatim.
 
+## Row 164 — CL-ROLLER-DEAD-001 — CLOSED 2026-12-04 (desktop nightly, shipped `1.51.6807-cl-roller`, live-verified)
+
+_verified: 2026-12-04_
+
+**CLOSED 2026-12-04 (desktop nightly, Gabo-PC, Opus 5.5).** Found by row 152 (`cl-ratio-drag-persist` triage, 12-03). The top-bar CL roller ('CL table: "The role needs" column width') showed on every cover letter, but RICH-BLOCK-001 made every default CL section a rich_block and BRING-RICH-BLOCK-001 converts a 'bring' table back on sight; rich_block never reads `clTableRatio`, so the roller resized nothing. Fix: the roller renders only when an "on" CL section is `type:'table'` (a section the user set to the 2-column format), where it still drives the table. One surgical site in `pwa/app.js` (anchored on the roller title, `xo` = sections state), mirrored in `pwa/app.src.js` (`ro`). Evidence: `pwa/test/diag-cl-ratio-drag-persist.mjs` phase A red before (roller shown, bar mounted), green after; phase B green both times (drag 25 -> 38 %, held through a re-render). `run-tests pwa` 2229/0, boot-smoke clean, deploy run `47342983769` all jobs green, live `sw.js` CACHE and `app.js?v` = `1.51.6807-cl-roller`, bundle marker served, `browser-qa version-live,sidecars-live` 2/2.
+
 ## Row 158 — POSTING-FINAL-SKIP-001 — CLOSED 2026-11-28 (job-tracker nightly, evidence: the sweep printed "skipped 14 row(s) with a final outcome" and probed 75)
 
 _verified: 2026-11-28_

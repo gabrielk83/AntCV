@@ -761,7 +761,11 @@ _E1 sweep 2026-09-09 (CI nightly, Opus 4.8): closed legs CONFIRMED in current co
 
 ## Row 2 — LINKIFY-EXPORT-001
 
-_verified: 2026-11-11_
+_verified: 2026-12-04_
+
+_Desktop nightly 2026-12-04 (E1): `workers/docx-worker/test/main-column-ratio-width.test.mjs` 1/1 pass on main. Lock holds; residual per-line fidelity stays with row 25._
+
+_prev verified 2026-11-11_
 
 _re-verified 2026-11-11 (desktop nightly, E1 sweep, HEAD 42108afb): `sidebar_ratio` 2 refs in `workers/docx-worker/src/index.js`; `main-column-ratio-width.test.mjs` 1/1 PASS. Residual still folds into row 25 (real PDF). Kept ACTIVE._
 
@@ -1058,7 +1062,11 @@ device (owner/desktop-gated — no device in CI). Kept ACTIVE.
 
 ## Row 49 — SIDEBAR-GROUP-PAGE-BREAK-001
 
-_verified: 2026-11-11_
+_verified: 2026-12-04_
+
+_Desktop nightly 2026-12-04 (E1): still not started. No per-group sidebar split in `workers/docx-worker/src/index.js` (only the role group-break at ~27565). Needs its dedicated diagnostic-first session._
+
+_prev verified 2026-11-11_
 
 _re-verified 2026-11-11 (desktop nightly, E1 sweep, HEAD 42108afb): `CONT_SUFFIX` still section-level only (`workers/docx-worker/src/index.js:24705`), no group-level continuation. Three worker commits since 10-23 (NO-ORPHAN-004, ACADEMY-BALANCE-001, LINKEDIN-LINK-001) do not touch it. Still not started._
 
@@ -3252,7 +3260,11 @@ _SHIPPED 2026-11-05 (desktop nightly, `1.51.5322-ec-no-derive`, commit `9c8f1980
 
 ## Row 136 — CI-NIGHTLY-CREDIT-EXHAUSTED-001
 
-_verified: 2026-11-25_
+_verified: 2026-12-04_
+
+_Desktop nightly 2026-12-04 (Gabo-PC, Opus 5.5): CI run `47257196716` (12-04) failed in 43 s: `Credit balance is too low | is_error=true api_error_status=400`. Also 12-03 (`47003502045`) and 12-01 (`46724181328`). Day 37. Blocked: owner key top-up._
+
+_prev verified 2026-11-25_
 
 _Desktop nightly 2026-11-25 (Gabo-PC, Opus 5.5, base `fc12d446`): CI run `45602955404` (11-25) failed in 37 s: `Credit balance is too low | is_error=true api_error_status=400`. Day 28. Blocked: owner key top-up._
 
@@ -3432,7 +3444,11 @@ _OPEN (found by the desktop nightly, Gabo-PC, Opus 5.5, 2026-11-23; Band A tab i
 
 ## Row 152 — DIAG-FLEET-ROT-001
 
-_verified: 2026-12-03_
+_verified: 2026-12-04_
+
+_Desktop nightly 2026-12-04 (Gabo-PC, Opus 5.5, base `9b400341`): `cl-ratio-drag-persist` green, 43 of 74 left. Its 'bring' table seed was dead (BRING-RICH-BLOCK-001 converts it to rich_block), and the run exposed a real product leftover: the CL column-width roller showed with no CL table. Fixed as CL-ROLLER-DEAD-001 (`1.51.6807-cl-roller`, row 164). The diag now runs phase A (default rich_block CL: roller hidden, editor mounted) and phase B (CL table 'focus': roller + handle, drag 25 -> 38 %, held through a forced re-render). Red before the fix, green after._
+
+_prev verified 2026-12-03_
 
 _Desktop nightly 2026-12-03 (Gabo-PC, Opus 5.5, base `87419365`): 2 more green, 44 of 74 left. `orphan-preflight-real` stale: EXPORT-CONDENSE-001 / NO-ORPHAN-002 condense a runt (sec.item_condense / item_scale) and the diag measured the after state at full width; NO-ORPHAN-005 (owner 11-08) ships the old bind when the reword has no route (summary.fallbackBound). After measure now applies the condense; runts left = residue - fallbackBound. `orphan-preflight-sidebar` stale: SIDEBAR-PACKING reorders tokens (no NBSP), condense changes no value, capped sidebar rows go to the reword; checks now: residue <= capped, runts + condensed + packed >= 5, changed = bound + fallbackBound + packed, NBSP on every bound value. Observation: residue 4, fallbackBound 3, so one capped sidebar row with no bind candidate ships an orphan when no LLM route exists (by design). `cl-ratio-drag-persist` red, triaged: its CL `type:'table'` seed is upgraded to rich_block, so no handle renders; a "CL table: \"The role needs\" column width" roller still shows with no table (possible dead control). Needs a new fixture. `experience-npage` red, run only (maxPage 1, expMap {})._
 

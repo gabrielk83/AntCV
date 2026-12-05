@@ -2978,7 +2978,7 @@ _2026-11-23 weekly demand-seed (cloud): split NOT re-measured; the Cloudflare-De
 
 ## Row 118 — JT-ARMED-ARTIFACT-NO-DRAIN-001
 
-_verified: 2026-12-04_
+_verified: 2026-12-05_
 
 **RE-VERIFIED 2026-12-04 (job-tracker nightly, Gabo-PC).** Rev 426: ARMED-with-app still `napatech` (app 2781, CLOSED row, flag stale); `health`: 61 pointers vs 95 cloud apps, 1 dead, `veo_technologies` → app 3500. Owner clears both flags.
 
@@ -3152,7 +3152,7 @@ is adoption, not pricing. Proposed: replace the three Mistral ids with `mistral-
 
 ## Row 127 — JT-OWNER-PACKAGED-DEFAULT-ON-001
 
-_verified: 2026-12-04_
+_verified: 2026-12-05_
 
 **RE-VERIFIED 2026-12-04 (job-tracker nightly, Gabo-PC).** Same 3 OWNER-PACKAGED rows elected (186 WD, 207 RED Global, 227 LEGO Senior TPM); not generated. Nineteenth run with no generation.
 
@@ -3601,3 +3601,19 @@ _FIXED 2026-12-03 (job-tracker nightly, Gabo-PC, Opus 5.5, worktree-isolated; `s
 **Tests.** 15 new checks on the real `flag_submitted_day` / `due` / `stamp` (multi-line flag, optional "owner ", undated flag, word boundary, short row, not-yet-due, still-a-problem, beats first-seen, loses to owner, non-Submitted ignored, due on day 10, stamp scope, stamp source, first-seen kept). Pre-fix source: red (AttributeError). Sabotages by line: regex never matches, due branch off, flag loses to first-seen, stamp branch off, "owner " mandatory, `\b` dropped: all 6 red. Restored: PASS (29 checks); 37/37 job-tracker python files green. Live read-only `due`: the two Siemens lines are gone, Thales Denmark still due (25 d).
 
 **To close.** The first live `stamp` that writes an owner-flag date, or `due` on 2026-12-09 listing Siemens with `since_kind` owner-flag.
+
+## Row 165 — JOBSRC-FREEHIRE-APPLYURL-001
+
+_verified: 2026-12-05_
+
+_FIXED 2026-12-05 (job-tracker nightly, Gabo-PC, Opus 5.5, worktree-isolated; `scripts/job-tracker/job_sources.py` + `test_job_sources.py`; no `pwa/` asset, no version consumed)._
+
+**Found.** The 12-04 position-discovery run logged freehire at 1 row on two runs in a row (905 on 11-27) and left it uninvestigated (owner ask 3). Live probe 12-05 (`q=engineer`, `countries=dk`, `posted_within_days=14`): HTTP 200, 50 rows, `url` empty on 50 of 50, `apply_url` set on 50 of 50 as `https://freehire.me/api/v1/go/<slug>?src=web` (302 to the employer page, e.g. jobs.danfoss.com). `parse_freehire` skipped any row without `url`, so the source returned nothing. The health check did not flag it: the yield was 1, not 0, and the junk scan only sees parsed rows.
+
+**Fix.** When `url` is empty, `parse_freehire` takes `apply_url`. A freehire go link is cut to `https://freehire.me/api/v1/go/<slug>` (`_FREEHIRE_GO`, drops `src=web`) so one ad keeps one stable link; any other `apply_url` goes through `_strip_tracking` like a normal url. A real `url` still wins.
+
+**Tests.** 7 new checks on the real `parse_freehire` with row shapes from the live payload: url "" kept, url None kept, go link loses `src=web`, www host kept, direct employer apply_url kept with utm stripped, real url wins, no-link row dropped, closed go row dropped, company/location/via/posted still read, the go pattern refuses a look-alike host. Pre-fix source: red (IndexError). Sabotages by line: fallback off (571), `src` kept (574), non-go apply_url dropped (574): all 3 red. Restored: PASS (95 checks); 37/37 job-tracker python files green. Live through the real `search_freehire`: engineer 50, optics 12, projektleder 50.
+
+**Residual.** A go link is not the employer URL, so a freehire row does not dedupe by URL against the same ad from jobnet or jobindex; the discovery vet still matches on company + title. Resolving each redirect would cost one request per row (about 900 a run); not done.
+
+**To close.** A position-discovery run whose fetcher line shows freehire back in the hundreds.

@@ -542,6 +542,10 @@ def search_jobnet(q: str, limit: int = 50) -> list:
 FREEHIRE_SEARCH = "https://freehire.me/api/v1/jobs/search"
 FREEHIRE_DAYS = 14
 _TRACKING_QS = re.compile(r"^(utm_[a-z]+|ref|source)$", re.I)
+# JOBSRC-FREEHIRE-APPLYURL-001 (2026-12-05): freehire now sends url "" on every row and
+# the link only in apply_url, its own redirector /api/v1/go/<slug>?src=web (302 to the
+# employer page). Without a fallback every row was dropped: 905 rows on 11-27, 1 on 12-04.
+_FREEHIRE_GO = re.compile(r"^https?://(?:www\.)?freehire\.me/api/v1/go/[^?#]+", re.I)
 # freehire hands jobnet ads over in the retired job.jobnet.dk/CV/FindWork/Details/<id>
 # form; the same ad from search_jobnet reads jobnet.dk/find-job/<id>.
 _OLD_JOBNET = re.compile(r"^https?://job\.jobnet\.dk/CV/FindWork/Details/([0-9a-f-]{36})", re.I)
@@ -564,6 +568,10 @@ def parse_freehire(payload) -> list:
         if j.get("closed_at"):
             continue
         title, url = _text(j.get("title") or ""), (j.get("url") or "").strip()
+        if not url:
+            url = (j.get("apply_url") or "").strip()
+            go = _FREEHIRE_GO.match(url)
+            url = go.group(0) if go else url
         if not title or not url:
             continue
         out.append({

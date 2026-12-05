@@ -240,6 +240,39 @@ js.fetch = _fetch
 check("freehire: Denmark only, 14-day window", ("countries=dk" in seen["url"],
       "posted_within_days=14" in seen["url"]), (True, True))
 
+# JOBSRC-FREEHIRE-APPLYURL-001 (2026-12-05): the live API now sends url "" on every row,
+# the link only in apply_url (freehire's own /api/v1/go/<slug>?src=web redirector).
+# Row shapes copied from the 12-05 live payload (q=engineer, countries=dk).
+FREEHIRE_APPLY = {"meta": {}, "data": [
+    {"title": "Engineer, Quality", "company": "Danfoss", "location": "Nordborg, DK", "url": "",
+     "apply_url": "https://freehire.me/api/v1/go/engineer-quality-danfoss-phya2a6s?src=web",
+     "source": "greenhouse", "posted_at": "2026-12-03T08:00:00Z", "closed_at": None},
+    {"title": "Software Engineer", "company": "WPP", "location": "Denmark", "url": None,
+     "apply_url": "https://www.freehire.me/api/v1/go/software-engineer-wpp-w5klwib7", "closed_at": None},
+    {"title": "Direct apply", "company": "Y", "url": "",
+     "apply_url": "https://jobs.example/y/7?utm_source=freehire.me&id=7", "closed_at": None},
+    {"title": "Both set", "company": "Z", "url": "https://jobs.example/z/9",
+     "apply_url": "https://freehire.me/api/v1/go/both-set-z-aaaa?src=web", "closed_at": None},
+    {"title": "No link at all", "company": "Q", "url": "", "apply_url": "", "closed_at": None},
+    {"title": "Closed go row", "company": "C", "url": "",
+     "apply_url": "https://freehire.me/api/v1/go/closed-c-bbbb?src=web", "closed_at": "2026-12-01T00:00:00Z"}]}
+fa = js.parse_freehire(json.dumps(FREEHIRE_APPLY))
+check("freehire apply_url: rows with url '' kept via apply_url (was 0 of 4)",
+      [x["title"] for x in fa], ["Engineer, Quality", "Software Engineer", "Direct apply", "Both set"])
+check("freehire apply_url: the go redirector loses src=web (one stable link per ad)",
+      fa[0]["url"], "https://freehire.me/api/v1/go/engineer-quality-danfoss-phya2a6s")
+check("freehire apply_url: url None handled, www host kept as sent",
+      fa[1]["url"], "https://www.freehire.me/api/v1/go/software-engineer-wpp-w5klwib7")
+check("freehire apply_url: a direct employer apply_url is kept, tracking stripped",
+      fa[2]["url"], "https://jobs.example/y/7?id=7")
+check("freehire apply_url: a real url still wins over apply_url",
+      fa[3]["url"], "https://jobs.example/z/9")
+check("freehire apply_url: company, location, via and posted day still read",
+      (fa[0]["company"], fa[0]["location"], fa[0]["via"], fa[0]["posted"]),
+      ("Danfoss", "Nordborg, DK", "greenhouse", "2026-12-03"))
+check("freehire apply_url: the go pattern does not match another host",
+      js._FREEHIRE_GO.match("https://freehire.me.evil.example/api/v1/go/x") is None, True)
+
 # ---- jobdanmark ----------------------------------------------------------------
 JOBDANMARK = {"currentPage": 1, "totalItems": 1, "items": [
     {"title": "Platform engineer til Statens IT", "companyName": "Statens It",

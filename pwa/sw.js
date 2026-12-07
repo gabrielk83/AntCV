@@ -1,4 +1,4 @@
-const CACHE = 'antcv-1.51.6807-cl-roller';
+const CACHE = 'antcv-1.51.6847-profile-opener';
 const SHELL = [
   './manifest.json',
   './antcv-debug-logger.js',

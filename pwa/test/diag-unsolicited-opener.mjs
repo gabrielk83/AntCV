@@ -31,7 +31,7 @@ async function run(withJd){
   }, { secs: mkSections(), jd: withJd ? 'Seeking an electro-optics systems engineer for automotive LiDAR program.' : '' });
   await page.goto(`http://127.0.0.1:${port}/index.html`,{waitUntil:'load',timeout:30000});
   await page.waitForTimeout(5000);
-  const content = await page.evaluate(()=>{ try { const b=JSON.parse(localStorage.getItem('sections')||'{}'); const p=(b.cv||[]).find(s=>s.id==='profile'); return p?p.content:''; } catch(_){ return 'ERR'; } });
+  const content = await page.evaluate(()=>{ try { const b=JSON.parse(localStorage.getItem('sections')||'{}'); const p=(b.cv||[]).find(s=>s.id==='profile'); if(!p) return ''; if (typeof p.content==='string' && p.content.trim()) return p.content; return (Array.isArray(p.items)?p.items:[]).map(it=>it&&typeof it==='object'?String(it.t||''):String(it||'')).filter(Boolean).join(' '); } catch(_){ return 'ERR'; } });
   await browser.close();
   return content;
 }

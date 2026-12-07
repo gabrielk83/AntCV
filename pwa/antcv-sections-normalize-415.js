@@ -15,7 +15,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.6571-role-line-one';
+  var VERSION = '1.51.6847-profile-opener';
   if (window.__antcvSectionsNormalize === VERSION) return;
   window.__antcvSectionsNormalize = VERSION;
 
@@ -1025,15 +1025,35 @@
     try { hasJd = String(localStorage.getItem('antcv:lastJdText') || '').trim().length > 0; } catch (_) {}
     if (hasJd) return null;
     var changed = false;
-    var out = cv.map(function (s) {
-      if (!s || s.id !== 'profile' || typeof s.content !== 'string') return s;
-      var c = s.content;
+    function rewrite(c) {
       var m = c.match(/^(\s*)([\s\S]*?)(\bwith\s+\d+\+?\s+years\b)/i);
-      if (!m || !BANNED_OPENER.test(m[2])) return s;
-      var rewritten = m[1] + 'Product and project professional ' + m[3] + c.slice(m[0].length);
-      if (rewritten === c) return s;
+      if (!m || !BANNED_OPENER.test(m[2])) return c;
+      return m[1] + 'Product and project professional ' + m[3] + c.slice(m[0].length);
+    }
+    var out = cv.map(function (s) {
+      if (!s || s.id !== 'profile') return s;
+      if (typeof s.content === 'string' && s.content.trim()) {
+        var rc = rewrite(s.content);
+        if (rc === s.content) return s;
+        changed = true;
+        return Object.assign({}, s, { content: rc });
+      }
+      // PROFILE-OPENER-RICHBLOCK-001 (2026-12-07): RICH-BLOCK-001 made PROFILE a rich_block,
+      // so the opener lives in the first body row (items[i].t), not in content. Rewrite only
+      // that first non-empty, non-group row; leads, groups and later rows stay as stored.
+      if (!Array.isArray(s.items)) return s;
+      var idx = -1;
+      for (var i = 0; i < s.items.length; i++) {
+        var it = s.items[i];
+        if (it && typeof it === 'object' && !it.grp && typeof it.t === 'string' && it.t.trim()) { idx = i; break; }
+      }
+      if (idx < 0) return s;
+      var rt = rewrite(s.items[idx].t);
+      if (rt === s.items[idx].t) return s;
       changed = true;
-      return Object.assign({}, s, { content: rewritten });
+      var items = s.items.slice();
+      items[idx] = Object.assign({}, items[idx], { t: rt });
+      return Object.assign({}, s, { items: items });
     });
     return changed ? out : null;
   }

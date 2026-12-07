@@ -4,6 +4,16 @@ Finished rows and their evidence. Split out of `OPEN_REGISTER.md` on 2026-08-26.
 Nothing here needs a nightly slot; it is kept so a back-reference to an old row number still
 resolves. Row text is verbatim.
 
+## Row 167 — PROFILE-OPENER-RICHBLOCK-001 — CLOSED 2026-12-07 (desktop nightly, shipped `1.51.6847-profile-opener`, live-verified)
+
+_verified: 2026-12-07_
+
+**CLOSED 2026-12-07 (desktop nightly, Gabo-PC, Opus 5.5).** Found by row 152 (`diag-unsolicited-opener` triage). PROFILE-UNSOLICITED-GENERIC-001 (owner, repeated; 1.50.503) rewrites a no-JD profile that leads with a niche identity ("Electro-optics and hardware-software product architect with 15+ years ...") to "Product and project professional with 15+ years ...". `neutralizeUnsolicitedOpener` in `antcv-sections-normalize-415.js` returned early unless `s.content` was a string. RICH-BLOCK-001 made PROFILE a rich_block (the text sits in `items[].t`), so the guard has not fired on any profile since then.
+
+**Fix.** A rich_block branch rewrites the first non-empty, non-group body row with the same rule; the text shape is unchanged; leads, groups and later rows stay as stored; a JD still leaves the profile alone; idempotent.
+
+**Evidence.** `diag-unsolicited-opener` (read fixed to content or items[].t): no-JD rewrite FAIL on the old file, 4/4 OK after. `unit/profile-opener-richblock.test.mjs` runs the real function from the sidecar: 4/4, 2 red on the old file. `run-tests pwa` 2233/0 (2229 + 4). Boot-smoke clean. Live: see the run-log entry for 2026-12-07.
+
 ## Row 165 — JOBSRC-FREEHIRE-APPLYURL-001 — CLOSED 2026-12-07 (position-discovery, evidence: fetcher freehire 1,623 rows over 44 queries)
 
 _verified: 2026-12-07_

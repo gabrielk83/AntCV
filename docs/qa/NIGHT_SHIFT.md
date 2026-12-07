@@ -41,7 +41,6 @@ range. A claim older than its heartbeat + 6h with no activity may be reaped by a
 {"id":"sh_mw3hijam_7jnk","started":"2026-11-05T11:51:01.722Z","host":"Gabo-PC","worktree":"ecstatic-heisenberg-9cfa6d","branch":"claude/ecstatic-heisenberg-9cfa6d","range":"1.51.5665-1.51.5684","task":"MARGIN-LAYOUT-001: header card inside the sidebar (house margin format), no band","beat":"2026-11-05T11:51:01.779Z"}
 {"id":"sh_mwj5osyd_cd5f","started":"2026-11-16T11:04:17.591Z","host":"Gabo-PC","worktree":"amazing-montalcini-00f35e","branch":"claude/amazing-montalcini-00f35e","range":"1.51.6585-1.51.6604","task":"ASKAI-INSIGHT-001","beat":"2026-11-16T11:04:17.632Z"}
 {"id":"sh_mxa7qitk_g64t","started":"2026-12-05T09:31:23.773Z","host":"Gabo-PC","worktree":"routine-antcv-nightly-mxa7pxk7","branch":"HEAD","range":"1.51.6827-1.51.6846","task":"antcv-nightly 2026-12-05","beat":"2026-12-05T09:31:23.827Z"}
-{"id":"sh_mxd4fj27_ibu2","started":"2026-12-07T10:22:10.551Z","host":"Gabo-PC","worktree":"routine-antcv-nightly-mxd29pqq","branch":"HEAD","range":"1.51.6847-1.51.6866","task":"antcv-nightly 2026-12-07","beat":"2026-12-07T10:22:10.622Z"}
 <!-- SHIFT:END -->
 
 _No active claims when the block above is empty. Each line is

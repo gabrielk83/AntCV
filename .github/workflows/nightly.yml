@@ -24,7 +24,7 @@ name: AntCV nightly (cloud)
 
 on:
   schedule:
-    - cron: "20 2 * * *" # 02:20 UTC daily (~04:20 CEST) — cloud, so time-of-day is free of the app-open constraint
+    - cron: "20 2 * * 2,5" # 02:20 UTC Tue + Fri (owner 2026-12-07: twice a week, was daily) — cloud, so time-of-day is free of the app-open constraint
   workflow_dispatch:
     inputs:
       allow_deploy:

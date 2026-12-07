@@ -514,6 +514,44 @@ js.SOURCES, js.ACCOUNT_SOURCES = _src, _acc
 check("careerhound: 'all' skips the account source when no session file exists",
       json.loads(buf.getvalue())["errors"], [])
 
+# JOBSRC-CROSS-DEDUP-001: row shapes from the live 2026-12-07 `hardware engineer` search.
+_W = "Weibel Scientific A/S"
+_T = "Senior Electronics Hardware Engineer"
+_GO = "https://freehire.me/api/v1/go/senior-electronics-hardware-engineer-weibel-scientific-a-s-"
+_fh = [{"source": "freehire", "company": _W, "title": _T, "url": _GO + s, "deadline": ""}
+       for s in ("fluedngw", "sp3mbr5u", "od7tk2zn")]
+_ji = {"source": "jobindex", "company": "Weibel Scientific", "title": _T,
+       "url": "https://www.jobindex.dk/vis-job/h1", "deadline": ""}
+_ji2 = dict(_ji, company=_W, title="Senior Electronics Hardware-Engineer")
+_other = {"source": "freehire", "company": _W, "title": "Hardware Engineer", "url": _GO + "x", "deadline": ""}
+_noco = [{"source": "thehub", "company": "", "title": _T, "url": "u%d" % i, "deadline": ""} for i in (1, 2)]
+got = js.collapse_duplicates(_fh)
+check("dedup: three freehire mirrors of one ad -> one row", len(got), 1)
+check("dedup: the first freehire copy is the one kept", got[0]["url"], _GO + "fluedngw")
+got = js.collapse_duplicates(_fh + [_ji2])
+check("dedup: a later direct-board row replaces the freehire go link", (len(got), got[0]["source"]), (1, "jobindex"))
+got = js.collapse_duplicates([_ji2] + _fh)
+check("dedup: a direct-board row is not replaced by a later freehire copy", (len(got), got[0]["source"]), (1, "jobindex"))
+check("dedup: the kept row holds its place in the order",
+      [(r["title"], r["source"]) for r in js.collapse_duplicates([_other] + _fh + [_ji2])],
+      [("Hardware Engineer", "freehire"), (_ji2["title"], "jobindex")])
+check("dedup: punctuation and case do not split a key ('Hardware-Engineer')",
+      js._dedup_key(_ji2) == js._dedup_key(_fh[0]), True)
+check("dedup: 'Weibel Scientific' and 'Weibel Scientific A/S' stay apart (same rule as discovery)",
+      len(js.collapse_duplicates([_ji] + _fh)), 2)
+check("dedup: rows with no company are never collapsed", len(js.collapse_duplicates(_noco)), 2)
+check("dedup: two direct-board rows with one key -> first wins",
+      js.collapse_duplicates([_ji2, dict(_ji2, source="jobnet", url="n")])[0]["source"], "jobindex")
+_src = js.SOURCES
+js.SOURCES = {"jobindex": lambda q, n: [_ji2], "freehire": lambda q, n: list(_fh)}
+buf = io.StringIO()
+with redirect_stdout(buf):
+    js.cmd_search(type("A", (), {"source": "all", "q": "hw", "limit": 50, "json": True})())
+js.SOURCES = _src
+_out = json.loads(buf.getvalue())
+check("dedup: `search --json` returns one row and counts 3 collapsed",
+      (len(_out["rows"]), _out["rows"][0]["source"], _out["dropped_duplicate"]), (1, "jobindex", 3))
+
 if fails:
     print("FAIL (%d):" % len(fails))
     for f in fails:

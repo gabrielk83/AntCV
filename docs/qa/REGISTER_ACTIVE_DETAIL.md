@@ -2691,6 +2691,10 @@ _reconcile 2026-10-18 (CI nightly, E1 stalest slot, HEAD `fe67552f`): CODE-PRESE
 
 _verified: 2026-12-07_
 
+**RE-VERIFIED 2026-12-07 (job-tracker nightly, Gabo-PC).** `check --apply`: 70 checked, 14 final-outcome rows skipped, 61 LIVE, 6 ERROR (host DNS `getaddrinfo failed`, strike 0/2), Thales Denmark CLOSED + Siemens 267/268 GONE all KEPT (Submitted). The PUT met a 409 (the same-morning discovery sweep had written 431, archiving NVIDIA JR2017507 at strike 2/2) and re-applied 71 verdicts without re-probing: rev 429 → 432. Run time about 75 minutes, mostly DNS stalls.
+
+
+
 **RE-VERIFIED 2026-12-07 (position-discovery, Gabo-PC).** `check --apply`: 71 checked, 14 final-outcome rows skipped, 58 LIVE, 1 archived (NVIDIA JR2017507, SUSPECT strike 2/2); Thales Denmark CLOSED and Siemens 267 + 268 GONE all KEPT as Submitted; 9 WALLED (LinkedIn 429); rev 429 → 430.
 
 **RE-VERIFIED 2026-12-04 (position-discovery, Gabo-PC).** `check --apply`: 69 probed, 14 final-outcome rows skipped, 67 LIVE, 0 archived; Siemens 267 + 268 KEPT (HTTP 404, Submitted); one 409 replayed; rev 425 → 427. Same-day second sweep, no double strike.
@@ -2982,7 +2986,11 @@ _2026-11-23 weekly demand-seed (cloud): split NOT re-measured; the Cloudflare-De
 
 ## Row 118 — JT-ARMED-ARTIFACT-NO-DRAIN-001
 
-_verified: 2026-12-05_
+_verified: 2026-12-07_
+
+**RE-VERIFIED 2026-12-07 (job-tracker nightly, Gabo-PC).** Rev 432: ARMED-with-app still `napatech` (app 2781, CLOSED row, flag stale); `health`: 61 pointers vs 95 cloud apps, 1 dead, `veo_technologies` → app 3500.
+
+
 
 **RE-VERIFIED 2026-12-04 (job-tracker nightly, Gabo-PC).** Rev 426: ARMED-with-app still `napatech` (app 2781, CLOSED row, flag stale); `health`: 61 pointers vs 95 cloud apps, 1 dead, `veo_technologies` → app 3500. Owner clears both flags.
 
@@ -3158,7 +3166,11 @@ is adoption, not pricing. Proposed: replace the three Mistral ids with `mistral-
 
 ## Row 127 — JT-OWNER-PACKAGED-DEFAULT-ON-001
 
-_verified: 2026-12-05_
+_verified: 2026-12-07_
+
+**RE-VERIFIED 2026-12-07 (job-tracker nightly, Gabo-PC).** Same 3 OWNER-PACKAGED rows elected (186 WD, 207 RED Global, 227 LEGO Senior TPM); not generated. Twenty-first run with no generation.
+
+
 
 **RE-VERIFIED 2026-12-04 (job-tracker nightly, Gabo-PC).** Same 3 OWNER-PACKAGED rows elected (186 WD, 207 RED Global, 227 LEGO Senior TPM); not generated. Nineteenth run with no generation.
 
@@ -3608,3 +3620,20 @@ _FIXED 2026-12-03 (job-tracker nightly, Gabo-PC, Opus 5.5, worktree-isolated; `s
 
 **To close.** The first live `stamp` that writes an owner-flag date, or `due` on 2026-12-09 listing Siemens with `since_kind` owner-flag.
 
+---
+
+## Row 166 — JOBSRC-CROSS-DEDUP-001
+
+_verified: 2026-12-07_
+
+_FIXED 2026-12-07 (job-tracker nightly, Gabo-PC, Opus 5.5, worktree-isolated; `scripts/job-tracker/job_sources.py` + `test_job_sources.py`; no `pwa/` asset, no version consumed)._
+
+**Found.** Checking the row 165 residual. freehire aggregates jobnet, jobindex and jobbank and gives each copy its own go link, so one ad came back several times in `search --source all`. Live 12-07, `q=hardware engineer`: Weibel Scientific A/S / Senior Electronics Hardware Engineer three times from freehire alone (`via` jobnet, jobindex, jobbankdk), plus the direct board rows. `discover-positions.py` dedupes on company|role only at append time, so the vet step read every copy.
+
+**Fix.** `cmd_search` passes the live rows through `collapse_duplicates`: key = normalised company + "|" + normalised title (the same rule as discovery's `_norm_cr`, so nothing that discovery would keep apart is merged); first row wins, a direct-board row replaces a freehire go link, a row with no company is never collapsed. JSON output gains `dropped_duplicate`; the text summary prints the count.
+
+**Tests.** 10 new checks with the live row shapes: three mirrors → one, first kept, later direct row replaces freehire, earlier direct row not replaced, order kept, "Hardware-Engineer" = "Hardware Engineer", "Weibel Scientific" ≠ "Weibel Scientific A/S" (as in discovery), no-company rows kept, two direct rows → first wins, `search --json` returns 1 row + `dropped_duplicate` 3. Pre-fix: red (AttributeError). Sabotages: prefer-direct off, no-company guard off, title normaliser off, `cmd_search` wiring off: all red. Restored PASS (105 checks); 37/37 job-tracker python files green. Live: 199 → 182 rows, 17 collapsed.
+
+**Residual.** Company spellings that differ ("Weibel Scientific" vs "Weibel Scientific A/S") still pass as two rows, same as discovery's key.
+
+**To close.** A position-discovery run whose fetcher line shows `dropped_duplicate` > 0 and no proposal lost.

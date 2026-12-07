@@ -822,6 +822,35 @@ def log_yield(path, name, q, n, err):
         pass                                                   # the log never fails a search
 
 
+# JOBSRC-CROSS-DEDUP-001 (job-tracker nightly 2026-12-07). freehire mirrors jobnet,
+# jobindex and jobbank, each copy under its own go link, so one ad came back up to four
+# times in an `all` search (Weibel Senior Electronics Hardware Engineer: three freehire
+# rows plus the direct ones). discover-positions.py dedupes on company|role only when it
+# appends, so the vet step still read every copy. Same key rule as its _norm_cr; a row
+# with no company is never collapsed. A direct-board row beats a freehire go link.
+def _dedup_key(r):
+    def n(s):
+        return re.sub(r"[^a-z0-9]+", "", (s or "").lower())
+    c = n(r.get("company"))
+    return (c + "|" + n(r.get("title"))) if c else None
+
+
+def collapse_duplicates(rows):
+    out, at = [], {}
+    for r in rows:
+        k = _dedup_key(r)
+        if k is None:
+            out.append(r)
+            continue
+        i = at.get(k)
+        if i is None:
+            at[k] = len(out)
+            out.append(r)
+        elif out[i].get("source") == "freehire" and r.get("source") != "freehire":
+            out[i] = r
+    return out
+
+
 def cmd_search(args):
     names = list(SOURCES) if args.source == "all" else [args.source]
     if args.source == "all":
@@ -845,16 +874,20 @@ def cmd_search(args):
         if d and d < today:
             continue
         live.append(r)
+    expired = len(rows) - len(live)
+    uniq = collapse_duplicates(live)
+    dupes, live = len(live) - len(uniq), uniq
     if args.json:
-        print(json.dumps({"rows": live, "dropped_expired": len(rows) - len(live),
+        print(json.dumps({"rows": live, "dropped_expired": expired,
+                          "dropped_duplicate": dupes,
                           "errors": errs}, ensure_ascii=False, indent=1))
         return
     for r in live:
         bits = [r["title"] or "(no title)", r["company"], r["location"]]
         print(" | ".join(b for b in bits if b))
         print("    " + r["url"] + (("   frist " + r["deadline"]) if r["deadline"] else ""))
-    print("\n%d live ad(s); %d dropped (deadline passed)" % (live and len(live) or 0,
-                                                             len(rows) - len(live)))
+    print("\n%d live ad(s); %d dropped (deadline passed); %d duplicate(s) collapsed"
+          % (len(live), expired, dupes))
     for e in errs:
         print("ERROR " + e)
     if errs and not live:

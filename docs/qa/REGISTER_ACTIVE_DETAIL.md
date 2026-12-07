@@ -2948,7 +2948,9 @@ _2026-10-08 weekly tune: re-verified, not fixed. `C.claude` / `C.anthropic` stil
 
 ## Row 117 — CLUSTER-GLOBAL-SINGLE-JD-DOMINANCE-001
 
-_verified: 2026-12-05_
+_verified: 2026-12-07_
+
+**2026-12-07 (weekly demand-seed, cloud routine, Cloudflare connector SELECT after the relay push):** split unchanged. `weight_sum ≥ 1`: `photonics_eng` 20/20, `pm_process` 20/20, `executive` 15/20, `research_phd` 14/20, `consulting` 11/20; other five 0/20. `weight_sum ≤ 0.4` research rows: data_analytics, engineering_software, finance, medical_secretary, people_soft 20 each; consulting 4, research_phd 4, executive 2, pm_process 0, photonics_eng 0. Owner design decision still owed.
 
 **2026-12-05 (weekly demand-seed, desktop Gabo-PC, duplicate-run cross-check, read-only wrangler SELECT after the 11-30 push):** split re-measured with `weight_sum ≥ 1`, unchanged since 11-22: `photonics_eng` 20/20 (max jd_count 11), `pm_process` 20/20 (max 7), `executive` 15/20 (max 1), `research_phd` 14/20 (max 2), `consulting` 11/20 (max 1); other five 0/20. Counting `jd_count > 0` instead reads 20/20 on all five, because retained floor-weight rows keep a jd_count; keep the `weight_sum` rule. Owner design decision still owed.
 
@@ -3082,7 +3084,9 @@ storage-layer cleanup, no user impact while the render mitigation holds.
 
 ## Row 125 — MEDSEC-CLUSTER-001
 
-_verified: 2026-12-05_
+_verified: 2026-12-07_
+
+**2026-12-07 (weekly demand-seed, cloud routine): cluster re-confirmed on a small DK-only sample; SE leg blocked again.** `jobsearch.api.jobtechdev.se` CONNECT 403 from the cloud egress (seventh cloud week), so the 12-05 Region Skåne boilerplate check behind the coding (r19) promotion candidate could not run; coding stays r19. Jobindex RSS `q=lægesekretær`: 20 items, 15 secretary-type hosted titles. Jobindex answered 429 after the 5th `/jobannonce/h<id>` body (1.2 s delay), then refused connections; retries at 6 s and 12 s spacing failed, so the leg stopped there. DK n=5, all general practice (Vallensbæk Strand, Roskilde, Svenstrup, Kolding, h1719940): reception 5, team 5, admin 5, booking 5, service 4, independent 4, pathway 4, experience 4, pressure 4, structure 4, education 3, EPR 1, language 1, IT 1, clinic-assistant 1, journal 0, flex 0, confidential 0, referral 0, coding 0. No rank moves. Education r4 pin and clinic-assistant r20 hold. D1 `medical_secretary` 20 rows, ranks 1..20, 0 JD rows. Next run: slower Jobindex pacing (≥ 5 s) from the start.
 
 **2026-12-05 (weekly demand-seed, desktop Gabo-PC): no research pass (duplicate-run hit on the 11-30 cloud artefact); SE Skåne leg run read-only as a context sample.** JobTech `q=medicinsk sekreterare` offsets 0/100: 140 hits, 15 in Skåne län (14 Region Skåne, 1 Lund University). First SE n > 0 since 10-25. Loose regex counts n=15: coding / classification 15, reception 15, teamwork 15, administration 15, journal / dictation 13, terminology 13, independent 12, experience 11, service 11, EPR 10, pace 9, education 8, booking 8, IT 5, Swedish stated 4, confidentiality 1. Coding sits r19; DK GP sample 11-30 counted it 0/12; pooled 15/27. Next full run: check Region Skåne boilerplate (14/15 one employer) before promoting. D1 `medical_secretary` 20 rows, ranks 1..20, 0 JD rows.
 

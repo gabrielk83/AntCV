@@ -2689,7 +2689,9 @@ _reconcile 2026-10-18 (CI nightly, E1 stalest slot, HEAD `fe67552f`): CODE-PRESE
 
 > **Renumbered 2026-08-26: was row 41.** A document written before that date citing "row 41" may mean this row or SO-004. The ID is the key.
 
-_verified: 2026-12-04_
+_verified: 2026-12-07_
+
+**RE-VERIFIED 2026-12-07 (position-discovery, Gabo-PC).** `check --apply`: 71 checked, 14 final-outcome rows skipped, 58 LIVE, 1 archived (NVIDIA JR2017507, SUSPECT strike 2/2); Thales Denmark CLOSED and Siemens 267 + 268 GONE all KEPT as Submitted; 9 WALLED (LinkedIn 429); rev 429 → 430.
 
 **RE-VERIFIED 2026-12-04 (position-discovery, Gabo-PC).** `check --apply`: 69 probed, 14 final-outcome rows skipped, 67 LIVE, 0 archived; Siemens 267 + 268 KEPT (HTTP 404, Submitted); one 409 replayed; rev 425 → 427. Same-day second sweep, no double strike.
 
@@ -3606,18 +3608,3 @@ _FIXED 2026-12-03 (job-tracker nightly, Gabo-PC, Opus 5.5, worktree-isolated; `s
 
 **To close.** The first live `stamp` that writes an owner-flag date, or `due` on 2026-12-09 listing Siemens with `since_kind` owner-flag.
 
-## Row 165 — JOBSRC-FREEHIRE-APPLYURL-001
-
-_verified: 2026-12-05_
-
-_FIXED 2026-12-05 (job-tracker nightly, Gabo-PC, Opus 5.5, worktree-isolated; `scripts/job-tracker/job_sources.py` + `test_job_sources.py`; no `pwa/` asset, no version consumed)._
-
-**Found.** The 12-04 position-discovery run logged freehire at 1 row on two runs in a row (905 on 11-27) and left it uninvestigated (owner ask 3). Live probe 12-05 (`q=engineer`, `countries=dk`, `posted_within_days=14`): HTTP 200, 50 rows, `url` empty on 50 of 50, `apply_url` set on 50 of 50 as `https://freehire.me/api/v1/go/<slug>?src=web` (302 to the employer page, e.g. jobs.danfoss.com). `parse_freehire` skipped any row without `url`, so the source returned nothing. The health check did not flag it: the yield was 1, not 0, and the junk scan only sees parsed rows.
-
-**Fix.** When `url` is empty, `parse_freehire` takes `apply_url`. A freehire go link is cut to `https://freehire.me/api/v1/go/<slug>` (`_FREEHIRE_GO`, drops `src=web`) so one ad keeps one stable link; any other `apply_url` goes through `_strip_tracking` like a normal url. A real `url` still wins.
-
-**Tests.** 7 new checks on the real `parse_freehire` with row shapes from the live payload: url "" kept, url None kept, go link loses `src=web`, www host kept, direct employer apply_url kept with utm stripped, real url wins, no-link row dropped, closed go row dropped, company/location/via/posted still read, the go pattern refuses a look-alike host. Pre-fix source: red (IndexError). Sabotages by line: fallback off (571), `src` kept (574), non-go apply_url dropped (574): all 3 red. Restored: PASS (95 checks); 37/37 job-tracker python files green. Live through the real `search_freehire`: engineer 50, optics 12, projektleder 50.
-
-**Residual.** A go link is not the employer URL, so a freehire row does not dedupe by URL against the same ad from jobnet or jobindex; the discovery vet still matches on company + title. Resolving each redirect would cost one request per row (about 900 a run); not done.
-
-**To close.** A position-discovery run whose fetcher line shows freehire back in the hundreds.

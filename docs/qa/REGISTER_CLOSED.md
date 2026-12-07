@@ -4,6 +4,24 @@ Finished rows and their evidence. Split out of `OPEN_REGISTER.md` on 2026-08-26.
 Nothing here needs a nightly slot; it is kept so a back-reference to an old row number still
 resolves. Row text is verbatim.
 
+## Row 165 — JOBSRC-FREEHIRE-APPLYURL-001 — CLOSED 2026-12-07 (position-discovery, evidence: fetcher freehire 1,623 rows over 44 queries)
+
+_verified: 2026-12-07_
+
+**CLOSED 2026-12-07 (position-discovery, Gabo-PC).** The close condition is met: `job_sources.py --source all` over 44 queries returned freehire 1,623 rows (1 on 12-02 and 12-04), 0 source errors. Residual (go links do not dedupe by URL) unchanged; the discovery vet matched on company + title.
+
+_FIXED 2026-12-05 (job-tracker nightly, Gabo-PC, Opus 5.5, worktree-isolated; `scripts/job-tracker/job_sources.py` + `test_job_sources.py`; no `pwa/` asset, no version consumed)._
+
+**Found.** The 12-04 position-discovery run logged freehire at 1 row on two runs in a row (905 on 11-27) and left it uninvestigated (owner ask 3). Live probe 12-05 (`q=engineer`, `countries=dk`, `posted_within_days=14`): HTTP 200, 50 rows, `url` empty on 50 of 50, `apply_url` set on 50 of 50 as `https://freehire.me/api/v1/go/<slug>?src=web` (302 to the employer page, e.g. jobs.danfoss.com). `parse_freehire` skipped any row without `url`, so the source returned nothing. The health check did not flag it: the yield was 1, not 0, and the junk scan only sees parsed rows.
+
+**Fix.** When `url` is empty, `parse_freehire` takes `apply_url`. A freehire go link is cut to `https://freehire.me/api/v1/go/<slug>` (`_FREEHIRE_GO`, drops `src=web`) so one ad keeps one stable link; any other `apply_url` goes through `_strip_tracking` like a normal url. A real `url` still wins.
+
+**Tests.** 7 new checks on the real `parse_freehire` with row shapes from the live payload: url "" kept, url None kept, go link loses `src=web`, www host kept, direct employer apply_url kept with utm stripped, real url wins, no-link row dropped, closed go row dropped, company/location/via/posted still read, the go pattern refuses a look-alike host. Pre-fix source: red (IndexError). Sabotages by line: fallback off (571), `src` kept (574), non-go apply_url dropped (574): all 3 red. Restored: PASS (95 checks); 37/37 job-tracker python files green. Live through the real `search_freehire`: engineer 50, optics 12, projektleder 50.
+
+**Residual.** A go link is not the employer URL, so a freehire row does not dedupe by URL against the same ad from jobnet or jobindex; the discovery vet still matches on company + title. Resolving each redirect would cost one request per row (about 900 a run); not done.
+
+**To close.** A position-discovery run whose fetcher line shows freehire back in the hundreds.
+
 ## Row 164 — CL-ROLLER-DEAD-001 — CLOSED 2026-12-04 (desktop nightly, shipped `1.51.6807-cl-roller`, live-verified)
 
 _verified: 2026-12-04_

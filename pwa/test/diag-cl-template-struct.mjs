@@ -2,6 +2,13 @@
  * Boot the real PWA with NO toneRegister and EMPTY cl sections (the fresh/demo
  * state) on doc='cl'; the me() floor must provide the PROPER docx-matching CL
  * skeleton, not the legacy pre-Nordic shape the owner screenshotted.
+ *
+ * Row 152 (2026-12-07): the skeleton is checked in STORED sections.cl, not in rendered text.
+ * CV-PLACEHOLDER-DROP-001 (owner 2026-07, mirrors the worker renderRichBlock) drops every
+ * rich_block row whose body is still a full [..] placeholder, and every empty-body row of a
+ * headlineOff section, so why / bring / who / foundation rows never reach the preview while
+ * they hold template text. CL-V5-STRUCT-001 replaced the 'Need from JD' rows with role_view
+ * employer priorities; the why lead reads 'Why this company and position' (owner reword).
  * Run: node pwa/test/diag-cl-template-struct.mjs */
 import { chromium } from 'playwright';
 import http from 'node:http';
@@ -37,27 +44,52 @@ const snap = await page.evaluate(() => {
   const txt = (document.body.innerText || '').replace(/\s+/g, ' ');
   const secs = (() => { try { return JSON.parse(localStorage.getItem('sections') || '{}'); } catch (_) { return {}; } })();
   const cl = Array.isArray(secs.cl) ? secs.cl : [];
+  const by = (id) => cl.find((s) => s && s.id === id) || {};
+  const items = (id) => (Array.isArray(by(id).items) ? by(id).items : []);
+  const lead = (id) => String((items(id)[0] || {}).b || '');
+  const mkRows = (id) => items(id).filter((it) => it && it.mk).length;
+  const clJson = JSON.stringify(cl);
   return {
     order: cl.map((s) => s && s.id).join(','),
-    bringType: (cl.find((s) => s && s.id === 'bring') || {}).type,
-    contributeType: (cl.find((s) => s && s.id === 'contribute') || {}).type,
-    properGreeting: txt.includes('Dear [Hiring Team / Name],'),
-    hasApplyingLine: txt.includes('I am applying for [Role title] at [Company]'),
-    hasWhy: txt.includes('Why this company and role'),
-    hasWhoLead: txt.includes('Who I am:') || txt.includes('Who I am'),
-    hasNeedRows: txt.includes('[Need from JD/company'),
-    hasContributeLead: txt.includes('loses time, clarity, trust, or traceability'),
-    hasGoal: /Goal:?\s*\[Outcome based on the role\/company needs/.test(txt),
-    legacyGreeting: txt.includes('Dear [Hiring Manager],'),
-    legacyFocusRows: txt.includes('[Focus area 1]') && txt.includes('[Strategic expertise'),
-    legacySpecificThing: txt.includes('[Specific thing you would do 1]'),
+    types: ['opening', 'why', 'role_view', 'bring', 'contribute', 'who', 'foundation'].map((id) => id + ':' + by(id).type).join(' '),
+    greetingStored: by('greeting').content,
+    whyLead: lead('why'),
+    roleViewLead: lead('role_view'),
+    roleViewPriorities: mkRows('role_view'),
+    bringLead: lead('bring'), bringRows: mkRows('bring'),
+    contributeLead: lead('contribute'), contributeRows: mkRows('contribute'),
+    contributeGoal: items('contribute').some((it) => it && it.b === 'Goal'),
+    whoLead: lead('who'),
+    // preview: the greeting and the filled role_view lead render; placeholder-only rows do not
+    previewGreeting: txt.includes('Dear [Hiring Team / Name],'),
+    previewRoleView: txt.includes('How I see the role'),
+    previewNoInstructionRow: !txt.includes('[NO-JD RULE') && !txt.includes('[EVIDENCE:'),
+    legacyGreeting: clJson.includes('Dear [Hiring Manager],') || txt.includes('Dear [Hiring Manager],'),
+    legacyFocusRows: clJson.includes('[Focus area 1]') || clJson.includes('[Strategic expertise'),
+    legacySpecificThing: clJson.includes('[Specific thing you would do 1]'),
   };
 });
 console.log(JSON.stringify(snap, null, 1));
 if (errs.length) console.log('PAGEERRORS:', errs.slice(0, 4).join(' | '));
-const ok = snap.properGreeting && snap.hasApplyingLine && snap.hasWhy && snap.hasNeedRows &&
-  snap.hasContributeLead && snap.hasGoal && snap.bringType === 'rich_block' && snap.contributeType === 'rich_block' &&
-  !snap.legacyGreeting && !snap.legacyFocusRows && !snap.legacySpecificThing && errs.length === 0;
+const V5 = ['greeting', 'opening', 'why', 'role_view', 'bring', 'contribute', 'who', 'closure'];
+const ids = snap.order.split(',');
+const orderOk = V5.every((id) => ids.includes(id)) && V5.every((id, i) => i === 0 || ids.indexOf(V5[i - 1]) < ids.indexOf(id));
+const checks = {
+  'v5 order greeting-opening-why-role_view-bring-contribute-who-closure': orderOk,
+  'lead-in parts are rich_block': !/:(?!rich_block)\S+/.test(snap.types),
+  'greeting stored as the proper one': snap.greetingStored === 'Dear [Hiring Team / Name],',
+  'why lead = Why this company and position': snap.whyLead === 'Why this company and position',
+  'role_view lead + 3 employer priorities': snap.roleViewLead === 'How I see the role' && snap.roleViewPriorities >= 3,
+  'bring lead + 3 evidence rows': snap.bringLead === 'What I bring' && snap.bringRows >= 3,
+  'contribute lead + 3 rows + Goal': snap.contributeLead === 'How I will contribute' && snap.contributeRows >= 3 && snap.contributeGoal,
+  'who lead': snap.whoLead === 'Who I am',
+  'preview greeting + role_view render': snap.previewGreeting && snap.previewRoleView,
+  'preview drops placeholder-only rows (CV-PLACEHOLDER-DROP-001)': snap.previewNoInstructionRow,
+  'no legacy pre-Nordic skeleton': !snap.legacyGreeting && !snap.legacyFocusRows && !snap.legacySpecificThing,
+  'no page errors': errs.length === 0,
+};
+for (const [k, v] of Object.entries(checks)) console.log((v ? 'OK   ' : 'FAIL ') + k);
+const ok = Object.values(checks).every(Boolean);
 console.log(ok ? 'CL-TEMPLATE-STRUCT OK' : 'CL-TEMPLATE-STRUCT FAIL');
 await browser.close(); await new Promise((r) => server.close(r));
 process.exit(ok ? 0 : 1);

@@ -1018,7 +1018,11 @@ _verified: 2026-10-05_
 
 ## Row 47 — MOBILE-TOPBAR-SAFEAREA-001
 
-_verified: 2026-11-11_
+_verified: 2026-12-19_
+
+_re-verified 2026-12-19 (desktop nightly, E1 sweep, base 638277b7): safe-area padding 1 ref each in `app.src.js` + `app.js`; `antcv-topbar-tools-347.js` loaded once; `antcv-mobile-export-fab.js` not loaded. Blocked: real phone._
+
+_prev verified 2026-11-11_
 
 _re-verified 2026-11-11 (desktop nightly, E1 sweep, HEAD 42108afb): safe-area padding 1 ref each in `app.src.js` + `app.js`; `antcv-topbar-tools-347.js` loaded once; `antcv-mobile-export-fab.js` absent. Blocked: real phone._
 
@@ -1102,7 +1106,11 @@ patch. Kept ACTIVE (scoped, not started).
 
 ## Row 50 — UPLOAD-SCREEN-TOP-CLIP-001
 
-_verified: 2026-11-11_
+_verified: 2026-12-19_
+
+_re-verified 2026-12-19 (desktop nightly, E1 sweep, base 638277b7): `upload-screen-top-clip.test.mjs` green. Blocked: owner live re-verify._
+
+_prev verified 2026-11-11_
 
 _re-verified 2026-11-11 (desktop nightly, E1 sweep, HEAD 42108afb): `upload-screen-top-clip.test.mjs` 4/4 PASS. Blocked: owner live re-verify._
 
@@ -1138,7 +1146,11 @@ Kept ACTIVE.
 
 ## Row 51 — PREVIEW-SCROLL-JITTER-001
 
-_verified: 2026-11-11_
+_verified: 2026-12-19_
+
+_re-verified 2026-12-19 (desktop nightly, E1 sweep, base 638277b7): `preview-scroll-jitter.test.mjs` green. Blocked: owner live re-verify._
+
+_prev verified 2026-11-11_
 
 _re-verified 2026-11-11 (desktop nightly, E1 sweep, HEAD 42108afb): `preview-scroll-jitter.test.mjs` 3/3 PASS. Blocked: owner live re-verify._
 
@@ -3300,7 +3312,11 @@ _SHIPPED 2026-11-05 (desktop nightly, `1.51.5322-ec-no-derive`, commit `9c8f1980
 
 ## Row 136 — CI-NIGHTLY-CREDIT-EXHAUSTED-001
 
-_verified: 2026-12-04_
+_verified: 2026-12-19_
+
+_Desktop nightly 2026-12-19 (Gabo-PC, Opus 5.5): CI runs 12-07, 12-08, 12-11, 12-15, 12-18 all failed; `50255380100` (12-18): `Credit balance is too low | is_error=true api_error_status=400`. Blocked: owner key top-up._
+
+_prev verified 2026-12-04_
 
 _Desktop nightly 2026-12-04 (Gabo-PC, Opus 5.5): CI run `47257196716` (12-04) failed in 43 s: `Credit balance is too low | is_error=true api_error_status=400`. Also 12-03 (`47003502045`) and 12-01 (`46724181328`). Day 37. Blocked: owner key top-up._
 
@@ -3472,7 +3488,11 @@ _OPEN (found by the desktop nightly, Gabo-PC, Opus 5.5, 2026-11-23; Band A tab i
 
 ## Row 152 — DIAG-FLEET-ROT-001
 
-_verified: 2026-12-07_
+_verified: 2026-12-19_
+
+_Desktop nightly 2026-12-19 (Gabo-PC, Opus 5.5, base `638277b7`): 1 more green, 39 of 74 left. `analysis-panel-fit` stale: since ANALYSIS-PERSIST-ROW-001 the 344 merge takes its row from `AntcvJdScope.getCurrentAppId()` (numeric) and exits with no row; the diag stubbed only /api/active. Now seeds the scope (merge expected) plus a negative control without it (no merge). The other 34 untriaged names re-run at `fcf91509`: all 34 exit 1, none self-healed (fail lines in NIGHTLY_2026-12-19_DESKTOP_REPORT.md). `full-doc-health` (CL preview missing BRING_X) and `hwic-to-rich-block` (heading missing) look like the CV-PLACEHOLDER-DROP-001 class; not proven._
+
+_prev verified 2026-12-07_
 
 _Desktop nightly 2026-12-07 (Gabo-PC, Opus 5.5, base `0aeeb1d2`): 3 more green, 40 of 74 left. `wizard-lang-two-table` passes with no edit (fixed by earlier work). `cl-template-struct` stale: it read the rendered letter for 'Why this company and role', '[Need from JD' rows and the contribute lead; CV-PLACEHOLDER-DROP-001 (owner 2026-07, mirrors the worker renderRichBlock) drops every placeholder-only rich_block row from the preview (bisect: rows absent with every sidecar blocked, so app.js itself), CL-V5-STRUCT-001 replaced the need rows with role_view priorities, and the why lead reads 'Why this company and position'. Now checks stored sections.cl (v5 order, leads, row counts, no legacy strings) plus greeting / role_view in the preview; red on a seeded legacy letter. `unsolicited-opener` stale + REAL: it crashed reading profile.content (PROFILE is a rich_block since RICH-BLOCK-001); with the read fixed, the no-JD rewrite failed, because neutralizeUnsolicitedOpener in 415 only read s.content. Fixed as PROFILE-OPENER-RICHBLOCK-001 (`1.51.6847-profile-opener`, row 167). Untriaged candidates (no diag edit and no mention since 11-23, 35 names): analysis-panel-fit, application-qa, cjlr-table, cl-format-panel, copenhagen-blue-preview, cw-canon, doc-chatbot, export-analysis-button, export-preview-inline-sheets, export-preview-pages, foundation-to-rich-block, full-doc-health, group-name-sidecar, hwic-to-rich-block, language-ui-merge, languages-card-personal, outcomes-results, owner-batch-0612, owner-evening-0612, pageflow-options, personal-merge6-e2e, photo-bridge, preview-chatbot, preview-refresh, pub-preview, results-laminate-preview, results-preview-lamination, richblock-section-controls, role-decomp, salmon-empty-region, section-rule-ink-preview, sidebar-preview-break, sidebar-promote-margin, sidecar-perf-944-verify, visual-pkg-relabel. Some may already pass._
 

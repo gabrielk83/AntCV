@@ -4,6 +4,44 @@ Finished rows and their evidence. Split out of `OPEN_REGISTER.md` on 2026-08-26.
 Nothing here needs a nightly slot; it is kept so a back-reference to an old row number still
 resolves. Row text is verbatim.
 
+## Row 163 — FOLLOWUP-FLAG-DATE-001 — CLOSED 2026-12-19 (job-tracker nightly, evidence: `due` lists both Siemens rows with `since_kind` owner-flag)
+
+_verified: 2026-12-19_
+
+**CLOSED 2026-12-19 (job-tracker nightly, Gabo-PC).** The close condition is met: `followups.py due --json` on rev 442 lists Siemens 267 (`siemens_pm_ea_525564`) and 268 (`siemens_pm_rd_523884`) at 20 d with `since_kind` "owner-flag", read from "Submitted (owner 2026-11-29)" in the flag cell. The three other due rows read first-seen.
+
+_prev verified 2026-12-03_
+
+_FIXED 2026-12-03 (job-tracker nightly, Gabo-PC, Opus 5.5, worktree-isolated; `scripts/job-tracker/followups.py` + `test_followups.py`; no `pwa/` asset, no version consumed)._
+
+**Found.** `followups.py due` on rev 425 printed both Siemens rows (267 `siemens_pm_ea_525564`, 268 `siemens_pm_rd_523884`) as "no readable submitted date - run stamp or set-submitted". Both are Submitted with no `followups` record, and each flag cell opens with "📤 Submitted (owner 2026-11-29)". The owner's date was on the row; the tool read only `followups[uk].submitted`. A first-seen `stamp` would have dated them to the stamp night, a later date than the real one, so the follow-up would come late.
+
+**Fix.** `flag_submitted_day(row)` reads `\bSubmitted \((?:owner )?(20\d\d-\d\d-\d\d)\)` from the flag cell (col 10). `due`: the flag date is used when there is no record or the record is a first-seen stamp (a lower bound), with `since_kind` "owner-flag"; a `set-submitted` owner date still wins; an undated flag is still a date problem. `stamp`: a row with no record gets the flag date with source "owner-flag", else today as first-seen; existing records are never rewritten.
+
+**Tests.** 15 new checks on the real `flag_submitted_day` / `due` / `stamp` (multi-line flag, optional "owner ", undated flag, word boundary, short row, not-yet-due, still-a-problem, beats first-seen, loses to owner, non-Submitted ignored, due on day 10, stamp scope, stamp source, first-seen kept). Pre-fix source: red (AttributeError). Sabotages by line: regex never matches, due branch off, flag loses to first-seen, stamp branch off, "owner " mandatory, `\b` dropped: all 6 red. Restored: PASS (29 checks); 37/37 job-tracker python files green. Live read-only `due`: the two Siemens lines are gone, Thales Denmark still due (25 d).
+
+**To close.** The first live `stamp` that writes an owner-flag date, or `due` on 2026-12-09 listing Siemens with `since_kind` owner-flag.
+
+## Row 144 — DEADLINE-ROW-NOTE-001 — CLOSED 2026-12-19 (job-tracker nightly, evidence: Demant PM Diagnostics archived EXPIRED on its row-note deadline)
+
+_verified: 2026-12-19_
+
+**CLOSED 2026-12-19 (job-tracker nightly, Gabo-PC).** The close condition is met: the step 1b sweep printed `[EXPIRED] Demant / Project Manager, product development (software focus), Demant Diagnostics -> ARCHIVED (stated deadline 2026-12-14 has passed (row note))`, rev 441 → 442.
+
+_prev verified 2026-12-03_
+
+_E1 sweep 2026-12-03 (desktop nightly): `scripts/job-tracker/test_check_postings.py` PASS. No sweep has archived a row on a row-note deadline since; row stays open._
+
+_prev verified 2026-11-11_
+
+_FIXED 2026-11-11 (job-tracker nightly, Gabo-PC, Opus 5.5, worktree-isolated; `scripts/job-tracker/check-postings.py` + `test_check_postings.py`; no `pwa/` asset, no version consumed)._
+
+**Found.** Step 1b archived FMI / Teknisk projektleder til Forsvarets data- og AI-projekter (row 184) on 11-11 because jobindex said "annoncen er udløbet". Its deadline was 2026-11-09, so the 11-09 sweep should have archived it (DEADLINE-RELEVANCE-001: today counts as passed). The stored posting text (`jd[forsvarsministeriets_2]`, 6000 chars) has no deadline line; the date lived only in the row note (col 6, written by discovery: "Deadline 2026-11-09, start 2027-01-01"). Three rows in the live doc carry a row-note deadline (163, 184 archived; 240 future, 2027-01-06).
+
+**Fix.** `probe_rows` reads the row note with the same `deadlines.find_deadline` only when the posting text states no deadline; the posting text wins when both have one. The engaged guard (`is_engaged`) still applies. The verdict detail names the source ("row note" / "posting text").
+
+**Tests.** 5 new checks in `test_check_postings.py` driving the real `probe_rows` with a fake probe: FMI-shaped row archived with no network probe; future row-note deadline left to the probe; posting-text future deadline beats a past row-note deadline; engaged row never archived. Pre-fix (HEAD `check-postings.py`): 2 FAIL. Sabotage line 523 (`jd_deadline = None`): red. Sabotage line 522 (`if True:`, row note always wins): red. Restored byte-identical, PASS. `test_deadlines.py` 14/14, `run-tests.mjs` ALL PASS. Tonight's live doc: no row changes verdict (the only open row-note deadline is in 2027). Close after a sweep archives a row on its row-note deadline.
+
 ## Row 167 — PROFILE-OPENER-RICHBLOCK-001 — CLOSED 2026-12-07 (desktop nightly, shipped `1.51.6847-profile-opener`, live-verified)
 
 _verified: 2026-12-07_

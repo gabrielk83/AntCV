@@ -428,7 +428,19 @@ def eligible_rows(doc, only=None, force=False):
             })
     return out
 
-def unqueued_ready_rows(doc):
+_OWNER_PACKAGED_STATUS = r"cv/cl drafted|drafted|submitted|applied|interview|offer"
+
+def owner_packaged_hit(row):
+    """(status_hit, package_hit) for a tracker row: a drafted / submitted /
+    applied / interview / offer status, or a package line (U+1F4E6) in the flag
+    column. Shared by owner_packaged_rows and the ready-list split
+    (JT-READY-LIST-PACKAGED-001)."""
+    status = str(row[8] if len(row) > 8 else "")
+    flag = str(row[10] if len(row) > 10 else "")
+    return (bool(re.search(_OWNER_PACKAGED_STATUS, status, re.I)),
+            "\U0001F4E6" in flag)
+
+def unqueued_ready_rows(doc, packaged=False):
     """Rows that WOULD generate except that `queue[uk]` is an explicit False:
     a real JD, no artifact yet, but the owner's clock flag is off.
 
@@ -457,8 +469,18 @@ def unqueued_ready_rows(doc):
             continue
         if jd_content_len(jd.get(uk)) <= 200:
             continue
+        # JT-READY-LIST-PACKAGED-001 (2026-12-19): once the owner clears the
+        # clock flag on a hand-packaged row (queue False), it fell into this
+        # list as "no application yet": 10 of 42 rows on rev 440+ were
+        # Submitted / CV drafted with a package line. Arming one would draft a
+        # duplicate. packaged=False returns real leads only; packaged=True
+        # returns the hand-packaged rows for their own block.
+        st_hit, pkg_hit = owner_packaged_hit(row)
+        if bool(st_hit or pkg_hit) != bool(packaged):
+            continue
         out.append({"uk": uk, "rank": row[0], "company": row[1], "role": row[2],
-                    "tier": gen.get(uk) or "quick", "jd_len": jd_content_len(jd.get(uk))})
+                    "tier": gen.get(uk) or "quick", "jd_len": jd_content_len(jd.get(uk)),
+                    "status": str(row[8] if len(row) > 8 else "")})
     out.sort(key=lambda r: r["rank"])
     return out
 
@@ -466,6 +488,7 @@ def print_unqueued_summary(doc):
     """One legible block so an unarmed backlog can never go unnoticed again."""
     pend = unqueued_ready_rows(doc)
     if not pend:
+        print_unqueued_packaged_summary(doc)
         return
     print("")
     print(f"NOT QUEUED but ready ({len(pend)}) - real JD, no application yet, "
@@ -474,6 +497,20 @@ def print_unqueued_summary(doc):
     for r in pend:
         print(f"   {r['uk']:32} {r['tier']:6} rank {r['rank']:>3}  "
               f"{str(r['company'])[:26]} / {str(r['role'])[:30]}  ({r['jd_len']} jd)")
+    print_unqueued_packaged_summary(doc)
+
+def print_unqueued_packaged_summary(doc):
+    """JT-READY-LIST-PACKAGED-001: hand-packaged rows with the clock flag off."""
+    pk = unqueued_ready_rows(doc, packaged=True)
+    if not pk:
+        return
+    print("")
+    print(f"NOT QUEUED, owner-packaged ({len(pk)}) - clock flag off, no generated "
+          "application, but the tracker says the owner drafted or sent it by hand. "
+          "Arming one drafts a duplicate:")
+    for r in pk:
+        print(f"   {r['uk']:32} rank {r['rank']:>3}  {str(r['company'])[:26]} / "
+              f"{str(r['role'])[:30]}  (status {r['status']})")
 
 def armed_with_app_rows(doc):
     """JT-ARMED-ARTIFACT-NO-DRAIN-001 (2026-10-06): rows the owner ARMED (queue[uk]
@@ -517,8 +554,6 @@ def print_armed_summary(doc):
         print(f"   {r['uk']:32} rank {r['rank']:>3}  {str(r['company'])[:26]} / "
               f"{str(r['role'])[:30]}  app {r['app']}  ({tag})")
 
-_OWNER_PACKAGED_STATUS = r"cv/cl drafted|drafted|submitted|applied|interview|offer"
-
 def owner_packaged_rows(doc):
     """JT-OWNER-PACKAGED-DEFAULT-ON-001 (2026-10-19): DEFAULT-ON rows (no queue
     entry, no artifact, not closed) that the owner already packaged or sent by
@@ -529,7 +564,6 @@ def owner_packaged_rows(doc):
     rev 304: 3Shape Optics Engineer (rank 185) and WD R&D Engineer (rank 186),
     both "Submitted" with packages 1043 / 1044. REPORT-ONLY until the owner
     answers row 127 (b): eligibility is unchanged, the nightly names them."""
-    import re as _re
     rows = doc.get("rows") or []
     jd = doc.get("jd") or {}; queue = doc.get("queue") or {}
     arts = doc.get("artifacts") or {}
@@ -544,9 +578,7 @@ def owner_packaged_rows(doc):
         if jd_content_len(jd.get(uk)) <= 200:
             continue
         status = str(row[8] if len(row) > 8 else "")
-        flag = str(row[10] if len(row) > 10 else "")
-        hit_status = bool(_re.search(_OWNER_PACKAGED_STATUS, status, _re.I))
-        hit_pkg = "\U0001F4E6" in flag
+        hit_status, hit_pkg = owner_packaged_hit(row)
         if not (hit_status or hit_pkg):
             continue
         out.append({"uk": uk, "rank": row[0], "company": row[1], "role": row[2],

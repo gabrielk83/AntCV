@@ -2689,7 +2689,11 @@ _reconcile 2026-10-18 (CI nightly, E1 stalest slot, HEAD `fe67552f`): CODE-PRESE
 
 > **Renumbered 2026-08-26: was row 41.** A document written before that date citing "row 41" may mean this row or SO-004. The ID is the key.
 
-_verified: 2026-12-07_
+_verified: 2026-12-19_
+
+_RE-VERIFIED 2026-12-19 (job-tracker nightly): 60 probed, 14 final rows skipped, 8 archived (6 CLOSED first sight, Demant EXPIRED on its row-note deadline, Veo Product Compliance GONE strike 2/2); Thales, WD, Siemens 267/268, Trackman Hardware Project Lead KEPT as engaged; Hamamatsu Production Test Development SUSPECT strike 1/2; doc rev 441 → 442._
+
+_prev verified 2026-12-07_
 
 **RE-VERIFIED 2026-12-07 (job-tracker nightly, Gabo-PC).** `check --apply`: 70 checked, 14 final-outcome rows skipped, 61 LIVE, 6 ERROR (host DNS `getaddrinfo failed`, strike 0/2), Thales Denmark CLOSED + Siemens 267/268 GONE all KEPT (Submitted). The PUT met a 409 (the same-morning discovery sweep had written 431, archiving NVIDIA JR2017507 at strike 2/2) and re-applied 71 verdicts without re-probing: rev 429 → 432. Run time about 75 minutes, mostly DNS stalls.
 
@@ -2986,7 +2990,11 @@ _2026-11-23 weekly demand-seed (cloud): split NOT re-measured; the Cloudflare-De
 
 ## Row 118 — JT-ARMED-ARTIFACT-NO-DRAIN-001
 
-_verified: 2026-12-07_
+_verified: 2026-12-19_
+
+_RE-VERIFIED 2026-12-19 (job-tracker nightly): the owner cleared the stale flags; napatech and veo_technologies now `queue=False`, `list` prints no ARMED block. `health` still names veo_technologies → app 3500 (CLOSED row) as the one dead pointer. REMAINING: owner decision on (b) / (c)._
+
+_prev verified 2026-12-07_
 
 **RE-VERIFIED 2026-12-07 (job-tracker nightly, Gabo-PC).** Rev 432: ARMED-with-app still `napatech` (app 2781, CLOSED row, flag stale); `health`: 61 pointers vs 95 cloud apps, 1 dead, `veo_technologies` → app 3500.
 
@@ -3166,7 +3174,11 @@ is adoption, not pricing. Proposed: replace the three Mistral ids with `mistral-
 
 ## Row 127 — JT-OWNER-PACKAGED-DEFAULT-ON-001
 
-_verified: 2026-12-07_
+_verified: 2026-12-19_
+
+_RE-VERIFIED 2026-12-19 (job-tracker nightly): the owner cleared the flags: WD 186 and RED Global 207 now `queue=False`, LEGO 227 archived; `list` prints no OWNER-PACKAGED default-on block. The unarmed hand-packaged rows now print in their own ready-list block (row 168). REMAINING: answer (b); EMPLOYED MODE already generates only armed rows._
+
+_prev verified 2026-12-07_
 
 **RE-VERIFIED 2026-12-07 (job-tracker nightly, Gabo-PC).** Same 3 OWNER-PACKAGED rows elected (186 WD, 207 RED Global, 227 LEGO Senior TPM); not generated. Twenty-first run with no generation.
 
@@ -3400,22 +3412,6 @@ _FIXED 2026-11-09 (desktop nightly, Gabo-PC, Opus 5.5, worktree-isolated; `scrip
 
 **Tests.** 4 new checks, red on `5f96a813` (4 FAIL), 102/102 PASS after. The row 137 checks (Subra, Hamamatsu, real must + example, single-item list, envelope floor, envelope's salary band) stay green. Close after the next position-discovery run shows no false skip and no missed medical must.
 
-## Row 144 — DEADLINE-ROW-NOTE-001
-
-_verified: 2026-12-03_
-
-_E1 sweep 2026-12-03 (desktop nightly): `scripts/job-tracker/test_check_postings.py` PASS. No sweep has archived a row on a row-note deadline since; row stays open._
-
-_prev verified 2026-11-11_
-
-_FIXED 2026-11-11 (job-tracker nightly, Gabo-PC, Opus 5.5, worktree-isolated; `scripts/job-tracker/check-postings.py` + `test_check_postings.py`; no `pwa/` asset, no version consumed)._
-
-**Found.** Step 1b archived FMI / Teknisk projektleder til Forsvarets data- og AI-projekter (row 184) on 11-11 because jobindex said "annoncen er udløbet". Its deadline was 2026-11-09, so the 11-09 sweep should have archived it (DEADLINE-RELEVANCE-001: today counts as passed). The stored posting text (`jd[forsvarsministeriets_2]`, 6000 chars) has no deadline line; the date lived only in the row note (col 6, written by discovery: "Deadline 2026-11-09, start 2027-01-01"). Three rows in the live doc carry a row-note deadline (163, 184 archived; 240 future, 2027-01-06).
-
-**Fix.** `probe_rows` reads the row note with the same `deadlines.find_deadline` only when the posting text states no deadline; the posting text wins when both have one. The engaged guard (`is_engaged`) still applies. The verdict detail names the source ("row note" / "posting text").
-
-**Tests.** 5 new checks in `test_check_postings.py` driving the real `probe_rows` with a fake probe: FMI-shaped row archived with no network probe; future row-note deadline left to the probe; posting-text future deadline beats a past row-note deadline; engaged row never archived. Pre-fix (HEAD `check-postings.py`): 2 FAIL. Sabotage line 523 (`jd_deadline = None`): red. Sabotage line 522 (`if True:`, row note always wins): red. Restored byte-identical, PASS. `test_deadlines.py` 14/14, `run-tests.mjs` ALL PASS. Tonight's live doc: no row changes verdict (the only open row-note deadline is in 2027). Close after a sweep archives a row on its row-note deadline.
-
 ## Row 147 — PROXY-POSTING-GUARD-UNDEPLOYED-001
 
 _verified: 2026-12-02_
@@ -3610,22 +3606,6 @@ _NEW 2026-12-02 (position-discovery, Gabo-PC, Opus 5.5; no code change in this r
 
 **To close.** Script fix with checks red on today's source, and the Novo sentence passing in a live dry run.
 
-## Row 163 — FOLLOWUP-FLAG-DATE-001
-
-_verified: 2026-12-03_
-
-_FIXED 2026-12-03 (job-tracker nightly, Gabo-PC, Opus 5.5, worktree-isolated; `scripts/job-tracker/followups.py` + `test_followups.py`; no `pwa/` asset, no version consumed)._
-
-**Found.** `followups.py due` on rev 425 printed both Siemens rows (267 `siemens_pm_ea_525564`, 268 `siemens_pm_rd_523884`) as "no readable submitted date - run stamp or set-submitted". Both are Submitted with no `followups` record, and each flag cell opens with "📤 Submitted (owner 2026-11-29)". The owner's date was on the row; the tool read only `followups[uk].submitted`. A first-seen `stamp` would have dated them to the stamp night, a later date than the real one, so the follow-up would come late.
-
-**Fix.** `flag_submitted_day(row)` reads `\bSubmitted \((?:owner )?(20\d\d-\d\d-\d\d)\)` from the flag cell (col 10). `due`: the flag date is used when there is no record or the record is a first-seen stamp (a lower bound), with `since_kind` "owner-flag"; a `set-submitted` owner date still wins; an undated flag is still a date problem. `stamp`: a row with no record gets the flag date with source "owner-flag", else today as first-seen; existing records are never rewritten.
-
-**Tests.** 15 new checks on the real `flag_submitted_day` / `due` / `stamp` (multi-line flag, optional "owner ", undated flag, word boundary, short row, not-yet-due, still-a-problem, beats first-seen, loses to owner, non-Submitted ignored, due on day 10, stamp scope, stamp source, first-seen kept). Pre-fix source: red (AttributeError). Sabotages by line: regex never matches, due branch off, flag loses to first-seen, stamp branch off, "owner " mandatory, `\b` dropped: all 6 red. Restored: PASS (29 checks); 37/37 job-tracker python files green. Live read-only `due`: the two Siemens lines are gone, Thales Denmark still due (25 d).
-
-**To close.** The first live `stamp` that writes an owner-flag date, or `due` on 2026-12-09 listing Siemens with `since_kind` owner-flag.
-
----
-
 ## Row 166 — JOBSRC-CROSS-DEDUP-001
 
 _verified: 2026-12-07_
@@ -3641,3 +3621,19 @@ _FIXED 2026-12-07 (job-tracker nightly, Gabo-PC, Opus 5.5, worktree-isolated; `s
 **Residual.** Company spellings that differ ("Weibel Scientific" vs "Weibel Scientific A/S") still pass as two rows, same as discovery's key.
 
 **To close.** A position-discovery run whose fetcher line shows `dropped_duplicate` > 0 and no proposal lost.
+## Row 168 — JT-READY-LIST-PACKAGED-001
+
+_verified: 2026-12-19_
+
+_FIXED 2026-12-19 (job-tracker nightly, Gabo-PC, Opus 5.5, worktree-isolated; `scripts/job-tracker/gen-runner.py` + `test_ready_list_packaged.py`; no `pwa/` asset, no version consumed)._
+
+**Found.** The owner cleared the clock flag on the hand-packaged rows named by rows 118 and 127. With `queue=False` and no artifact, `unqueued_ready_rows` listed them under "NOT QUEUED but ready ... real JD, no application yet ... flip the clock in the tracker to include one". Rev 441: 10 of 42 listed rows were Submitted / CV drafted / CV/CL drafted with a 📦 package line (Thales Denmark, WD 186, Weibel 6, RED Global 207, Siemens 267 + 268, Veo Platform, WSA x2, Axis). Arming one from that list drafts a duplicate of a package the owner already sent.
+
+**Fix.** `owner_packaged_hit(row)` returns (status hit, package hit) on the same regex and 📦 test `owner_packaged_rows` used; that function now calls it. `unqueued_ready_rows(doc, packaged=False)` keeps real leads only; `packaged=True` returns the hand-packaged rows (with status). `print_unqueued_summary` prints them in a second block, "NOT QUEUED, owner-packaged (n) ... Arming one drafts a duplicate", also when there are no real leads. Eligibility unchanged (report-only).
+
+**Tests.** `test_ready_list_packaged.py`, 22 checks on the real functions: live 12-19 shape split, status carried, each signal alone, closed / default-on / has-application excluded from both lists, `owner_packaged_rows` unchanged, both headers, ready block clean, packaged block alone, silent when empty. Pre-fix source: red (TypeError, no `packaged`). Sabotages by line: split off 8/22, package marker off 2/22, block call off 2/22, early-return call off 1/22; restored 22/22. 38/38 job-tracker python files PASS (`test_owner_packaged` 19, `test_closed_row_gate` 43, `test_jd_archive` unchanged). Live `list` rev 442: ready 25, owner-packaged 10.
+
+**To close.** The next nightly `list` prints the owner-packaged block and no Submitted / drafted row in the ready block.
+
+---
+

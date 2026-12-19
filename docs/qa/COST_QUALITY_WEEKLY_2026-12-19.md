@@ -100,8 +100,9 @@ routines run at lower settings, so an idle in-app cascade is expected. The tune 
 ## 4. Deploy
 
 - **PWA:** no change.
-- **access-relay:** `model-rates.js` changed (telemetry recompute table). Deploy via `deploy.yml target=access-relay`
-  after the push; result in the run-log entry.
+- **access-relay: DEPLOYED.** Only `5ff6182e` (this run) sits on `workers/access-relay` since the 12-02 deploy of `bbbe40da`.
+  `deploy.yml target=access-relay mode=deploy confirm=access-relay` run **50536781442** success; new version `b00f3c02`
+  2026-12-19T20:37Z; `/health` 200 `auth-41-jt-doc-size`. (A first dispatch, run 50536655831, omitted `confirm` and was refused by the gate.)
 - **proxy + demo-proxy: OWED, owner call (row 147).** cv-proxy 2026-11-05T10:07Z, antcv-demo-proxy 2026-11-05T08:38Z.
   A deploy also ships POSTING-GUARD-001. The undeployed demo cap now runs five rate tables behind (11-12, 11-19, 11-25,
   12-02, 12-19).

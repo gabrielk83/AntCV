@@ -2932,7 +2932,9 @@ unattended fix. Kept ACTIVE.
 
 ## Row 115 — PWA-COST-METER-OPUS55-001
 
-_verified: 2026-12-02_
+_verified: 2026-12-19_
+
+**2026-12-19.** monthly tune: `C.claude` still [2,10], `q()` still pins opus-5-5; no claude call since 11-08.
 
 **2026-12-02.** weekly tune: `C.claude` still [2,10], `q()` still pins opus-5-5; no claude call in 30 d.
 
@@ -3132,7 +3134,9 @@ _verified: 2026-12-07_
 
 ## Row 124 — CASCADE-RETIRED-IDS-2026-10-001
 
-_verified: 2026-12-02_
+_verified: 2026-12-19_
+
+**2026-12-19.** monthly tune: `PROVIDER_MODELS` tails unchanged; `gemini-4-argon` off the vendor page (routes to Carbon since 12-15), key kept; naming `gemini-3.5-flash-lite` still an owner call.
 
 **2026-12-02.** weekly tune: tails unchanged; Gemini 2.5 routing LANDED 12-01: `gemini-2.5-flash` head now served by 3.5 Flash-Lite at the same rate, `gemini-2.5-pro` re-keyed to 3.8 Flash [0.75,3.75].
 
@@ -3414,7 +3418,9 @@ _FIXED 2026-11-09 (desktop nightly, Gabo-PC, Opus 5.5, worktree-isolated; `scrip
 
 ## Row 147 — PROXY-POSTING-GUARD-UNDEPLOYED-001
 
-_verified: 2026-12-02_
+_verified: 2026-12-19_
+
+**2026-12-19.** monthly tune: `wrangler deployments list` cv-proxy 11-05T10:07Z, antcv-demo-proxy 11-05T08:38Z; still undeployed; a deploy would carry five rate tables (11-12, 11-19, 11-25, 12-02, 12-19).
 
 **2026-12-02.** weekly tune: cv-proxy + demo-proxy still on the 11-05 deployments; deploy would carry the 11-12, 11-19, 11-25 and 12-02 rate tables.
 
@@ -3536,7 +3542,9 @@ _OPEN (found by the desktop nightly, Gabo-PC, Opus 5.5, 2026-11-24; owner call; 
 
 ## Row 157 — MISTRAL-LATEST-LARGE4-001
 
-_verified: 2026-12-02_
+_verified: 2026-12-19_
+
+**2026-12-19.** monthly tune: `/v1/models` alias still Large 4 [0.70,2.10]; D1 INSERT still NOT applied, SQL repeated in `COST_QUALITY_WEEKLY_2026-12-19.md` §2.
 
 **2026-12-02.** weekly tune: alias still Large 4 [0.70,2.10]; D1 INSERT NOT applied, still owed, now with a second row for gemini-2.5-pro in `COST_QUALITY_WEEKLY_2026-12-02.md` §2.
 

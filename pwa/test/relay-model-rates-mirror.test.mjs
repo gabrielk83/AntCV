@@ -282,3 +282,13 @@ test('the 2026-12-02 vendor changes resolve to their vendor rate in the relay mi
     assert.deepEqual(rateForStrict(id), rate, id);
   }
 });
+
+// 2026-12-19 desktop tune (RATES-2026-12-19-001): new vendor ids keyed. The relay copy must agree.
+test('the 2026-12-19 new vendor ids resolve to their vendor rate in the relay mirror', async () => {
+  const { rateForStrict } = await import(pathToFileURL(MIRROR).href);
+  for (const [id, rate] of [['gpt-6.3-astra', [8, 40]], ['gpt-6.3-astra-healthcare', [8, 40]], ['gemini-helium', [1.50, 7.50]],
+    ['mistral-5-nano', [0.105, 0.30]], ['mistral-5-0-nano', [0.105, 0.30]], ['mistral-5-flash', [0.21, 0.60]],
+    ['mistral-5-0-flash', [0.21, 0.60]]]) {
+    assert.deepEqual(rateForStrict(id), rate, id);
+  }
+});

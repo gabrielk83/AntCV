@@ -198,6 +198,10 @@ const RATES = {
   // bills the same [8,40] and resolves through the 'gpt-6.2-astra' key (longest-key-wins).
   'gpt-6.2-astra':       [8.00, 40.00],  // 2026-11-19 prompts >272k bill [16,60]; also covers gpt-6.2-astra-law
   'gpt-6.2-sol':         [2.00, 10.00],  // 2026-11-19 prompts >272k bill [4,15]
+  // RATES-2026-12-19-001 (2026-12-19): GPT-6.3 Astra is new. 'gpt-6.3-astra' contains no key ('gpt-6-astra' and 'gpt-6.2-astra'
+  // are not substrings) -> FALLBACK [3,15], strict null = 2.7x UNDER in and out. 'gpt-6.3-astra-healthcare' bills the same [8,40]
+  // and resolves through this key (longest-key-wins).
+  'gpt-6.3-astra':       [8.00, 40.00],  // 2026-12-19 prompts >272k bill [16,60]; also covers gpt-6.3-astra-healthcare
   // 2026-11-25: the four -healthcare configurations (gpt-6.2-astra / gpt-6.2-sol / gpt-6-astra / gpt-6.1-sol) bill their base
   // model's rate and resolve through its key; no key of their own. Promo "at least through December 31, 2026".
   // Mistral
@@ -221,6 +225,13 @@ const RATES = {
   // 'mistral-large-4' (11-05 it was still 'mistral-large-2512'; not probed 11-12 or 11-19). It is the AntCV mistral pin, and
   // the 'mistral-large' key handed it Large 3's [0.5,1.5] = 1.4x UNDER in and out. MUST stay longer than 'mistral-large'.
   'mistral-large-latest': [0.70, 2.10],   // 2026-11-25 alias of Mistral Large 4. LIVE PIN: re-probe /v1/models every tune.
+  // RATES-2026-12-19-001 (2026-12-19): Mistral 5 Nano / Flash are new on docs.mistral.ai/inference/pricing and in GET /v1/models
+  // (ids 'mistral-5-nano' / 'mistral-5-flash', aliases '-5-0-'). No key matched -> FALLBACK [3,15], strict null = 29x / 14x OVER
+  // on Nano and Flash input. The '-5-0-' forms are not substrings of the short ids, so both forms are keyed.
+  'mistral-5-nano':      [0.105, 0.30],  // 2026-12-19
+  'mistral-5-0-nano':    [0.105, 0.30],  // 2026-12-19 alias form
+  'mistral-5-flash':     [0.21,  0.60],  // 2026-12-19
+  'mistral-5-0-flash':   [0.21,  0.60],  // 2026-12-19 alias form
   'mistral-large':       [0.50,  1.50],   // Mistral Large 3, verified 2026-08-20 mistral.ai/pricing/api. Was [2,6] (Large 2 era) - 4x over. Still prices mistral-large-2512; the live `mistral-large-latest` has its own key since 2026-11-25. LLM-COST-MISTRAL-RATE-001.
   // MODEL-TABLE-SWEEP-2026-10-001 (2026-10-15): the rest of docs.mistral.ai/inference/pricing, with the id forms taken from
   // a read-only GET /v1/models on 2026-10-15 (54 ids). Findings: 'ministral-*' contains no 'mistral' key (FALLBACK, 20-30x OVER);
@@ -261,6 +272,9 @@ const RATES = {
   // (Neon matched the fallback by coincidence; Hydrogen 2x OVER). No dated change on the page for either.
   'gemini-4-neon':       [3.00, 15.00],  // 2026-11-19
   'gemini-4-hydrogen':   [1.50,  7.50],  // 2026-11-19
+  // RATES-2026-12-19-001 (2026-12-19): 'gemini-helium' is new; no key -> FALLBACK [3,15], strict null = 2x OVER. Gemini Decision 1/2
+  // (Decisions API, input-only, zero output tokens) and Nano Banana 3 (image) are excluded by rule, like the other non-chat models.
+  'gemini-helium':       [1.50,  7.50],  // 2026-12-19
   // GEMINI3-RATES-2026-09-001 (2026-09-10): the Gemini 3 line is on ai.google.dev/gemini-api/docs/pricing and
   // had no keys — neither id contains an existing key, so both fell to FALLBACK_RATE [3,15]: 4x OVER-price on
   // 3.8-flash and 2x OVER on 3.5-flash. An OVER-price demotes the provider in the weekly tune, so a missing

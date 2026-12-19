@@ -629,3 +629,33 @@ test('the 2026-12-02 re-priced ids stay OUT of the default cascades (pricing is 
     }
   }
 });
+
+// 2026-12-19 desktop tune (RATES-2026-12-19-001). New token-priced text ids on the vendor pages / GET /v1/models:
+//   - "gpt-6.3-astra" [8,40] (+ -healthcare config, same rate) — was FALLBACK [3,15], 2.7x UNDER
+//   - "gemini-helium" [1.50,7.50] — was FALLBACK [3,15], 2x OVER
+//   - "mistral-5-nano" [0.105,0.30], "mistral-5-flash" [0.21,0.60] (+ the "-5-0-" alias forms) — were FALLBACK [3,15]
+// Excluded by rule: Gemini Decision 1/2 (Decisions API, input-only), Nano Banana 3 (image).
+
+const VENDOR_CATALOGUE_2026_12_19 = [
+  ['gpt-6.3-astra', [8, 40]], ['gpt-6.3-astra-healthcare', [8, 40]], ['gemini-helium', [1.50, 7.50]],
+  ['mistral-5-nano', [0.105, 0.30]], ['mistral-5-0-nano', [0.105, 0.30]],
+  ['mistral-5-flash', [0.21, 0.60]], ['mistral-5-0-flash', [0.21, 0.60]],
+  ['mistral-large-latest', [0.70, 2.10]], ['gpt-5.5', [5, 30]], ['gpt-5.4-mini', [0.75, 4.5]],
+];
+
+test('the 2026-12-19 new vendor ids resolve to their vendor rate', () => {
+  for (const [id, rate] of VENDOR_CATALOGUE_2026_12_19) assert.deepEqual(rateFor(id), rate, id);
+  // Neighbours undisturbed (longest-key-wins).
+  assert.deepEqual(rateFor('gpt-6.2-astra'), [8, 40]);
+  assert.deepEqual(rateFor('gpt-6-astra'), [10, 50]);
+  assert.deepEqual(rateFor('gemini-4-hydrogen'), [1.50, 7.50]);
+  assert.deepEqual(rateFor('mistral-large-2512'), [0.5, 1.5]);
+});
+
+test('the 2026-12-19 new ids stay OUT of the default cascades (pricing is not adoption)', () => {
+  for (const [id] of VENDOR_CATALOGUE_2026_12_19.slice(0, 7)) {
+    for (const [prov, list] of Object.entries(PROVIDER_MODELS)) {
+      assert.ok(!list.includes(id), id + ' entered the ' + prov + ' cascade — adoption is an owner call');
+    }
+  }
+});

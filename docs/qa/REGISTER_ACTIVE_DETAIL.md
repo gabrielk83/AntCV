@@ -2701,7 +2701,9 @@ _reconcile 2026-10-18 (CI nightly, E1 stalest slot, HEAD `fe67552f`): CODE-PRESE
 
 > **Renumbered 2026-08-26: was row 41.** A document written before that date citing "row 41" may mean this row or SO-004. The ID is the key.
 
-_verified: 2026-12-19_
+_verified: 2026-12-20_
+
+_RE-VERIFIED 2026-12-20 (position-discovery): 52 checked, 14 final rows skipped, 3 archived (Demant Technical Product Owner + DTU Nanolab PHODESIK EXPIRED on a 20 Dec deadline; Hamamatsu Production Test Development SUSPECT strike 2/2 on a separate day); Trackman Hardware Project Lead, Thales, WD, Siemens 267/268 KEPT as engaged; doc rev 442 → 443._
 
 _RE-VERIFIED 2026-12-19 (job-tracker nightly): 60 probed, 14 final rows skipped, 8 archived (6 CLOSED first sight, Demant EXPIRED on its row-note deadline, Veo Product Compliance GONE strike 2/2); Thales, WD, Siemens 267/268, Trackman Hardware Project Lead KEPT as engaged; Hamamatsu Production Test Development SUSPECT strike 1/2; doc rev 441 → 442._
 

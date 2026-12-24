@@ -13,7 +13,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.50.412';
+  var VERSION = '1.51.6907';
   if (window.__antcvPreviewChatbot === VERSION) return;
   window.__antcvPreviewChatbot = VERSION;
 
@@ -23,7 +23,11 @@
   // stage 2: turns = [{instruction, rewrite, reason, rules[]}] — the multi-
   // turn refinement chain over ONE selection; sid/stype = the owning
   // section (drives the per-section budget in the prompt).
-  var state = { sel: '', rect: null, busy: false, undo: null, lastRewrite: null, turns: [], sid: null, stype: null };
+  var state = { sel: '', rect: null, busy: false, undo: null, lastRewrite: null, turns: [], sid: null, stype: null, ctx: '', nth: 0 };
+
+  // CHATBOT-APPLY-SCOPE-001: section fields that hold layout or identity, not prose.
+  // Same line in antcv-preview-chatbot-405.js and antcv-doc-chatbot-440.js.
+  var STRUCT_KEY = /^(?:id|sid|key|kind|type|loc|lang|mode|category|stage|hidden|pubFields|src|url|href|color|font|style|masterSite|generated_at|align.*|item_.*|_.*)$|(?:Ids?|Align|Color|Rule|Width|Ratio|Size|Style|Mode)$/;
 
   // ─── stage 2: section-aware budgets ──────────────────────────────
   function sectionOf(node) {
@@ -53,6 +57,68 @@
     if (stype === 'table') return 'SECTION BUDGET: this is a table cell — the rewrite MUST stay very short (~55 characters max).';
     if (stype === 'experience') return 'SECTION BUDGET: this is an experience bullet/title — one line (~95 characters max for bullets).';
     return 'SECTION BUDGET: keep roughly the same length as the selection unless the instruction says otherwise.';
+  }
+
+  // CHATBOT-APPLY-SCOPE-001: which stored string the selection sits in. ctx = the text of
+  // the selected line; nth = how many times the selected text occurs before it there.
+  function countOf(hay, needle) { return needle ? hay.split(needle).length - 1 : 0; }
+  function selectionPlace(range, node) {
+    var out = { ctx: '', nth: 0 };
+    try {
+      var host = node.closest && node.closest('[data-antcv-editable-text]');
+      if (!host) return out;
+      out.ctx = clean(host.textContent);
+      var pre = document.createRange();
+      pre.selectNodeContents(host);
+      pre.setEnd(range.startContainer, range.startOffset);
+      out.nth = countOf(clean(pre.toString()), clean(range.toString()));
+    } catch (_) {}
+    return out;
+  }
+  // The stored strings under `root` that contain `target` (prose fields only).
+  function textHits(root, target) {
+    var hits = [];
+    (function walk(node) {
+      if (!node || typeof node !== 'object') return;
+      Object.keys(node).forEach(function (k) {
+        if (!Array.isArray(node) && STRUCT_KEY.test(k)) return;
+        var v = node[k];
+        if (typeof v === 'string') { if (clean(v).indexOf(target) >= 0) hits.push({ parent: node, key: k }); }
+        else walk(v);
+      });
+    })(root);
+    return hits;
+  }
+  // The preview may bind words with a no-break space or render ** marks as bold.
+  function plain(s) { return clean(String(s == null ? '' : s).replace(/\u00a0/g, ' ').replace(/\*\*/g, '')); }
+  // The one string the selection came from, or null. The selected line's own text decides;
+  // without a line match, a hit counts only when it is the only one.
+  function locateSelection(bundle, doc, sid, target, ctx) {
+    if (!target) return null;
+    var arr = Array.isArray(bundle && bundle[doc]) ? bundle[doc] : [];
+    var line = plain(ctx);
+    var pick = function (hits) {
+      if (hits.length < 2) return hits[0] || null;
+      if (!line) return null;
+      var exact = hits.filter(function (h) { return plain(h.parent[h.key]) === line; });
+      if (exact.length) return exact[0];
+      var near = hits.filter(function (h) { var v = plain(h.parent[h.key]); return v.indexOf(line) >= 0 || line.indexOf(v) >= 0; });
+      return near.length === 1 ? near[0] : null;
+    };
+    var sec = sid ? arr.find(function (x) { return x && x.id === sid; }) : null;
+    var own = sec ? textHits(sec, target) : [];
+    return own.length ? pick(own) : pick(textHits(arr, target));
+  }
+  // Replace the nth occurrence of `target` in `val`, whitespace-tolerant.
+  function replaceNth(val, target, nth, rewrite) {
+    var pat = target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '[\\s\\u00a0]+');
+    var total = (val.match(new RegExp(pat, 'g')) || []).length;
+    if (!total) return null;
+    var want = Math.min(nth || 0, total - 1), i = -1;
+    return val.replace(new RegExp(pat, 'g'), function (m) { i++; return i === want ? rewrite : m; });
+  }
+  function activeDoc() {
+    try { return JSON.parse(localStorage.getItem('doc') || '"cv"') === 'cl' ? 'cl' : 'cv'; } catch (_) { return 'cv'; }
   }
 
   function clean(s) { return String(s == null ? '' : s).replace(/[\t\n\r ]+/g, ' ').trim(); }
@@ -141,6 +207,9 @@
         state.turns = [];
         state.sid = sectionOf(node);
         state.stype = sectionType(state.sid);
+        var place = selectionPlace(sel.getRangeAt(0), node);
+        state.ctx = place.ctx;
+        state.nth = place.nth;
         showPill(state.rect);
       } catch (_) {}
     }, 10);
@@ -320,30 +389,10 @@
       var snapshot = raw;
       var bundle = JSON.parse(raw);
       var target = clean(state.sel);
-      var replaced = { done: false };
-      var visit = function (obj, key) {
-        if (replaced.done) return;
-        var v = obj[key];
-        if (typeof v === 'string') {
-          var idx = clean(v).indexOf(target);
-          if (idx >= 0) {
-            // replace on the RAW string: find the raw occurrence by a
-            // whitespace-tolerant regex built from the cleaned target.
-            var pat = target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '[\\s\\u00a0]+');
-            var re = new RegExp(pat);
-            if (re.test(v)) { obj[key] = v.replace(re, rewrite); replaced.done = true; }
-          }
-        } else if (Array.isArray(v)) {
-          for (var i = 0; i < v.length; i++) visit(v, i);
-        } else if (v && typeof v === 'object') {
-          for (var k in v) visit(v, k);
-        }
-      };
-      for (var doc of ['cv', 'cl']) {
-        if (Array.isArray(bundle[doc])) visit(bundle, doc);
-        if (replaced.done) break;
-      }
-      if (!replaced.done) { setStatus('Could not locate the selected text in the stored document — edit it in the editor panel instead.', true); return; }
+      var hit = locateSelection(bundle, activeDoc(), state.sid, target, state.ctx);
+      var next = hit ? replaceNth(hit.parent[hit.key], target, state.nth, rewrite) : null;
+      if (next == null) { setStatus('Could not locate the selected text in the stored document — edit it in the editor panel instead.', true); return; }
+      hit.parent[hit.key] = next;
       localStorage.setItem('sections', JSON.stringify(bundle));
       state.undo = snapshot;
       try { window.dispatchEvent(new CustomEvent('antcv:sections-updated', { detail: { source: 'preview-chatbot-405' } })); } catch (_) {}
@@ -381,6 +430,6 @@
     removePill();
   });
 
-  window.AntcvPreviewChatbot = { version: VERSION, open: openPanel, ask: ask, _state: state };
+  window.AntcvPreviewChatbot = { version: VERSION, open: openPanel, ask: ask, _state: state, _locateSelection: locateSelection, _replaceNth: replaceNth };
   try { console.debug('[preview-chatbot] stage 1 installed v' + VERSION); } catch (_) {}
 })();

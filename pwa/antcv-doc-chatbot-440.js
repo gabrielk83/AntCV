@@ -51,7 +51,10 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.6585';
+  var VERSION = '1.51.6907';
+  // CHATBOT-APPLY-SCOPE-001: section fields that hold layout or identity, not prose.
+  // Same line in antcv-preview-chatbot-405.js and antcv-doc-chatbot-440.js.
+  var STRUCT_KEY = /^(?:id|sid|key|kind|type|loc|lang|mode|category|stage|hidden|pubFields|src|url|href|color|font|style|masterSite|generated_at|align.*|item_.*|_.*)$|(?:Ids?|Align|Color|Rule|Width|Ratio|Size|Style|Mode)$/;
   if (window.__antcvDocChatbot440 === VERSION) return;
   window.__antcvDocChatbot440 = VERSION;
 
@@ -495,7 +498,7 @@
       if (hit || node == null) return;
       if (typeof node === 'string') { if (node.indexOf(find) >= 0) hit = true; return; }
       if (Array.isArray(node)) { for (var i = 0; i < node.length && !hit; i++) walk(node[i]); return; }
-      if (typeof node === 'object') for (var k in node) { if (Object.prototype.hasOwnProperty.call(node, k)) walk(node[k]); if (hit) return; }
+      if (typeof node === 'object') for (var k in node) { if (Object.prototype.hasOwnProperty.call(node, k) && !STRUCT_KEY.test(k)) walk(node[k]); if (hit) return; }
     })(sec);
     return hit;
   }
@@ -548,18 +551,32 @@
   function safeEdit(e) { return !!(e && e.found && e.verified && !(e.newNumbers && e.newNumbers.length)); }
 
   // ─── apply (schema-agnostic find/replace in the sections store) ─────────────
+  // Returns {path, old, now} of the edited string, or null. An empty `find` never matches.
   function locateAndReplace(sec, find, replace) {
     var hit = null;
-    (function walk(node) {
-      if (hit || node == null) return;
-      if (Array.isArray(node)) { for (var i = 0; i < node.length && !hit; i++) { if (typeof node[i] === 'string') consider(node, i, node[i]); else walk(node[i]); } return; }
-      if (typeof node === 'object') { for (var k in node) { if (!Object.prototype.hasOwnProperty.call(node, k)) continue; var v = node[k]; if (typeof v === 'string') consider(node, k, v); else walk(v); if (hit) return; } }
-    })(sec);
-    function consider(parent, key, val) { if (!hit && val.indexOf(find) >= 0) hit = { parent: parent, key: key, val: val }; }
+    if (!find) return null;
+    (function walk(node, path) {
+      if (hit || !node || typeof node !== 'object') return;
+      var keys = Object.keys(node);
+      for (var i = 0; i < keys.length && !hit; i++) {
+        var k = keys[i], v = node[k];
+        if (!Array.isArray(node) && STRUCT_KEY.test(k)) continue;
+        if (typeof v === 'string') { if (v.indexOf(find) >= 0) hit = { parent: node, key: k, path: path.concat(k) }; }
+        else walk(v, path.concat(k));
+      }
+    })(sec, []);
     if (!hit) return null;
-    var old = hit.val;
-    hit.parent[hit.key] = old.replace(find, replace);
-    return old;
+    var old = hit.parent[hit.key], now = old.replace(find, function () { return replace; });
+    hit.parent[hit.key] = now;
+    return { path: hit.path, old: old, now: now };
+  }
+  // Undo: put the old string back where it was edited. A string changed since then is
+  // searched by the replacement text; a deletion leaves nothing to search for.
+  function restoreText(sec, done, edit) {
+    var node = sec, last = done.path.length - 1;
+    for (var i = 0; i < last && node; i++) node = node[done.path[i]];
+    if (node && node[done.path[last]] === done.now) { node[done.path[last]] = done.old; return true; }
+    return !!locateAndReplace(sec, edit.replace, edit.find);
   }
   // ASKAI-INSIGHT-001: edit.doc ('cv'|'cl') picks the document, so an edit to the
   // document that is not on screen lands in its own array. app.js's sections-updated
@@ -569,15 +586,15 @@
     var doc = edit && (edit.doc === 'cl' || edit.doc === 'cv') ? edit.doc : activeDoc();
     var sec = findSection(all, doc, edit.sid);
     if (!sec) return null;
-    var old = locateAndReplace(sec, edit.find, edit.replace);
-    if (old == null) return null;
+    var done = locateAndReplace(sec, edit.find, edit.replace);
+    if (!done) return null;
     try { localStorage.setItem('sections', JSON.stringify(all)); } catch (_) { return null; }
     try { window.dispatchEvent(new CustomEvent('antcv:sections-updated', { detail: { source: 'doc-chatbot', doc: doc } })); } catch (_) {}
     return function undo() {
       var a2 = readJSON('sections'); if (!a2) return false;
       var s2 = findSection(a2, doc, edit.sid);
       if (!s2) return false;
-      if (locateAndReplace(s2, edit.replace, edit.find) == null) return false;
+      if (!restoreText(s2, done, edit)) return false;
       try { localStorage.setItem('sections', JSON.stringify(a2)); } catch (_) { return false; }
       try { window.dispatchEvent(new CustomEvent('antcv:sections-updated', { detail: { source: 'doc-chatbot-undo', doc: doc } })); } catch (_) {}
       return true;

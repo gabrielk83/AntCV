@@ -1,6 +1,7 @@
 /* DIAGNOSTIC — CW-CANON-001 (owner 2026-06-16). The two Copenhagen Wolves variants
  * ("(foreningsarbejde)" + "(Volunteer)") are the same job → merge to ONE with the
- * canonical compressed title, company "Pan Idræt Rugby", and "Copenhagen Wolves RFC"
+ * canonical compressed title, company "Pan Idræt" (CW-CANON-002, owner 2026-06-19: no
+ * "Rugby", no assistant-coach part in the headline), and "Copenhagen Wolves RFC"
  * in the content. Distinct roles (e.g. Innoviz) must NOT be touched. */
 import { chromium } from 'playwright';
 import http from 'node:http';
@@ -55,8 +56,8 @@ console.log(JSON.stringify(r));
 console.log('app errors:', errs.length, errs.slice(0,3).join(' | '));
 const checks = [
   ['the two CW variants merge to ONE role', r.cwCount === 1 && r.total === 2],
-  ['canonical compressed title kept', r.cwTitle === 'Team Operations Manager & Assi. Coach (foreningsarbejde)'],
-  ['company is "Pan Idræt Rugby"', r.cwCompany === 'Pan Idræt Rugby'],
+  ['canonical compressed title kept', r.cwTitle === 'Team Operations Manager (foreningsarbejde)'],
+  ['company is "Pan Idræt"', r.cwCompany === 'Pan Idræt'],
   ['"Copenhagen Wolves RFC" is in the content (a bullet)', r.cwHasRfcBullet],
   ['the distinct Kanzen role is untouched', r.kanzenIntact],
   ['no app errors', errs.length === 0],

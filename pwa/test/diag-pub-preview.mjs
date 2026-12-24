@@ -1,5 +1,7 @@
 /* DIAGNOSTIC — PUB-CHAIN-001 preview parity. A non-academic CV preview shows
- * publication title + year only (the academic path is the unchanged original). */
+ * publication title + year only in a plain list_italic section. PUBLICATIONS-MAIN-001 (owner
+ * 2026-06-22): the sidebar `publications` section migrates to a main-column richPub `pubs`
+ * section, which shows the full citation. */
 import { chromium } from 'playwright';
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
@@ -34,12 +36,14 @@ const txt = await page.evaluate(()=>{
   const p = document.querySelector('.antcv-preview-paper') || document.querySelector('.antcv-document-sidebar') || document.getElementById('root');
   return (p ? (p.innerText||'') : '').replace(/\s+/g,' ').trim();
 });
+const pubs = await page.evaluate(()=>{ const cv=JSON.parse(localStorage.getItem('sections')).cv; const p=cv.find(s=>s.id==='pubs'); return p&&{richPub:p.richPub, old:cv.some(s=>s.id==='publications')}; });
 await browser.close(); await new Promise(x=>server.close(x));
 const checks=[]; const check=(n,ok,d)=>{checks.push(ok);console.log(`${n}: ${ok?'OK':'FAIL'}${ok?'':' '+(d||'')}`)};
 console.log('non-academic preview text:', JSON.stringify(txt.slice(0,400)));
 check('non-academic: title shown', /SWCNT-FET sensors/.test(txt));
 check('non-academic: year shown', /2018/.test(txt));
-check('non-academic: chain DROPPED (no Journal/Elsevier)', !/Journal of Nanotechnology|Elsevier/.test(txt));
+check('migrated to the richPub section', pubs && pubs.richPub===true && !pubs.old, JSON.stringify(pubs));
+check('richPub: full citation shown', /Journal of Nanotechnology/.test(txt) && /Elsevier/.test(txt));
 check('no page errors', errs.length===0, errs.slice(0,2).join(' | '));
 const ok=checks.every(Boolean);
 console.log(ok?'PUB-PREVIEW OK':'PUB-PREVIEW FAIL');

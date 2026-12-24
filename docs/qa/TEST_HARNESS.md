@@ -79,3 +79,10 @@ npm test || exit 1
 # browser QA is opt-in on push (needs a deployed target):
 # npm run qa:browser || exit 1
 ```
+
+## 3. Browser diags in the cloud routine (CLOUD-DIAG-CDN-001)
+
+`index.html` loads React from unpkg.com, which the cloud sandbox blocks, so `boot-smoke` and
+`pwa/test/diag-*.mjs` failed there with "React is not defined". `scripts/cloud-cdn-preload.mjs`
+serves the same packages from an npm install (the npm registry is reachable). Setup commands are
+in its header. Test tooling only. Run diags 3-4 at a time; the 36 run on 2026-12-24 took 2.5 minutes.

@@ -4,6 +4,11 @@ Full-project view for the nightly run, not just today's batch. AntCV ships throu
 
 ---
 
+## Cloud routine 2026-12-24
+
+- CHATBOT-APPLY-SCOPE-001: FIXED ON A BRANCH `1.51.6907-chatbot-scope` (PR open, not live). Register row 169.
+- EXPORT-PUB-CITATION-001: OPEN, owner call. Register row 170.
+
 ## OWNER LIVE REVIEW — Unsolicited (Product/Project Expert) app (2026-06-22, Chrome MCP on antcv.pages.dev)
 
 Owner walked the live unsolicited app. Six items; #4 FIXED+VERIFIED in prod, the rest triaged below.

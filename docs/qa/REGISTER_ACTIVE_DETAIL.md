@@ -3622,7 +3622,9 @@ _CODE SHIPPED 2026-11-25 (weekly cost-quality tune, Gabo-PC, Opus 5.5, worktree-
 
 ## Row 159 — DOCX-LETTER-DIAGRAM-UNDEPLOYED-001
 
-_verified: 2026-11-27_
+_verified: 2026-12-24_
+
+**2026-12-24:** docx-worker `1.14.179-pub-title-year` DEPLOYED 2026-12-24 (owner request, run 51682400725, version a615a0f3); the code Cloudflare serves was fetched and run against `diag-letter-diagram` (all pass). To close: one real letter export shows the drawn diagram.
 
 _OPEN (found by the desktop nightly, Gabo-PC, Opus 5.5, 2026-11-27, live attest); owner call._
 
@@ -3695,7 +3697,7 @@ _MERGED 2026-12-24 (owner, PR #411, `1.51.6947-chatbot-scope`; deploy run green;
 
 _verified: 2026-12-24_
 
-_FIXED on a branch 2026-12-24 (PUB-TITLE-YEAR-001; PWA `1.51.6967-pub-title-year`, docx-worker `1.14.179-pub-title-year` NOT deployed)._
+_SHIPPED 2026-12-24 (PUB-TITLE-YEAR-001; PWA `1.51.6967-pub-title-year` #412; docx-worker `1.14.179-pub-title-year` DEPLOYED 2026-12-24 (owner request, run 51682400725, version a615a0f3); the code Cloudflare serves was fetched and run against `pub-title-year`, 8/8)._
 
 **Owner decision 2026-12-24:** "fit the preview to the system export; so title and year only". Supersedes the full citation of PUBLICATIONS-MAIN-001 (2026-06-22).
 
@@ -3703,7 +3705,7 @@ _FIXED on a branch 2026-12-24 (PUB-TITLE-YEAR-001; PWA `1.51.6967-pub-title-year
 
 **Tests.** `unit/pub-title-year.test.mjs` 8/8 compares the preview rule with the real `/generate` output; `diag-pub-preview` red on the old build, green after (click, edit, reload, Danish heading, academic style).
 
-**To close.** PR merged, docx-worker deployed, one real export shows title + year. Until the worker is deployed, exports still print the full citation while the preview shows title + year.
+**To close.** One real export shows title + year.
 
 **Found.** The preview shows the full citation for the main-column `pubs` section (`richPub`, PUBLICATIONS-MAIN-001, owner 2026-06-22). The docx-worker has no `richPub` handling: `renderSimpleList` still applies PUB-CHAIN-001 (owner 2026-06-18, title + year) and splits at the first em dash, en dash or COLON (`splitPublicationCitation`). Measured on repo `1.14.178` with `/generate`:
 

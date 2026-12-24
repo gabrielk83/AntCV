@@ -3681,7 +3681,7 @@ _FIXED 2026-12-07 (job-tracker nightly, Gabo-PC, Opus 5.5, worktree-isolated; `s
 
 _verified: 2026-12-24_
 
-_FIXED on a branch 2026-12-24 (cloud routine; `1.51.6947-chatbot-scope`; NOT live until the PR merges)._
+_MERGED 2026-12-24 (owner, PR #411, `1.51.6947-chatbot-scope`; deploy run green; live-verify owed to a desktop run)._
 
 **Found.** Row 152 triage. The preview AI edit (`antcv-preview-chatbot-405.js`) replaced the FIRST match in the whole bundle, CV before CL, every string field included. Reproduced in Chromium with real selections: (a) selecting the word "main" wrote the rewrite into the first section's `loc`; (b) a phrase that also sat in an earlier section changed the earlier one; (c) an edit in the letter changed the CV and left the letter as it was. The Ask AI panel (`antcv-doc-chatbot-440.js`) was scoped to its section but walked `id` / `loc` / `type` too, and Undo of a deletion searched for an empty string, which matched the section `id`.
 
@@ -3689,13 +3689,21 @@ _FIXED on a branch 2026-12-24 (cloud routine; `1.51.6947-chatbot-scope`; NOT liv
 
 **Tests.** `pwa/test/unit/chatbot-apply-scope.test.mjs` 10/10; `pwa/test/diag-chatbot-apply-scope.mjs` 4 checks red on `4598abe`, all green after.
 
-**To close.** PR merged, live `?v` = `1.51.6947-chatbot-scope`, one owner AI edit on a real letter lands in the letter.
+**To close.** Live `?v` = `1.51.6947-chatbot-scope` confirmed on the desktop, one owner AI edit on a real letter lands in the letter.
 
 ## Row 170 — EXPORT-PUB-CITATION-001
 
 _verified: 2026-12-24_
 
-_OPEN (found by the cloud routine 2026-12-24; no code change; owner call + docx-worker deploy)._
+_FIXED on a branch 2026-12-24 (PUB-TITLE-YEAR-001; PWA `1.51.6967-pub-title-year`, docx-worker `1.14.179-pub-title-year` NOT deployed)._
+
+**Owner decision 2026-12-24:** "fit the preview to the system export; so title and year only". Supersedes the full citation of PUBLICATIONS-MAIN-001 (2026-06-22).
+
+**Fix.** Preview: `AntcvPubLine` (`pwa/antcv-publications-editor.js`), used by the `list_italic` render in `app.js`. Export: `splitPublicationCitation` splits at a spaced dash (hyphen included), never at a colon; pubs sections are recognised by id, so Spanish and Chinese headings follow the rule. Both print "Title - Year". research-formal keeps the full citation in both (PUB-CHAIN-001). The preview line is click-to-edit and used to save its visible text, so a shortened line would have deleted authors, journal and pages on the first click: an untouched line no longer writes, and an edit is merged into the stored citation.
+
+**Tests.** `unit/pub-title-year.test.mjs` 8/8 compares the preview rule with the real `/generate` output; `diag-pub-preview` red on the old build, green after (click, edit, reload, Danish heading, academic style).
+
+**To close.** PR merged, docx-worker deployed, one real export shows title + year. Until the worker is deployed, exports still print the full citation while the preview shows title + year.
 
 **Found.** The preview shows the full citation for the main-column `pubs` section (`richPub`, PUBLICATIONS-MAIN-001, owner 2026-06-22). The docx-worker has no `richPub` handling: `renderSimpleList` still applies PUB-CHAIN-001 (owner 2026-06-18, title + year) and splits at the first em dash, en dash or COLON (`splitPublicationCitation`). Measured on repo `1.14.178` with `/generate`:
 
@@ -3706,10 +3714,6 @@ _OPEN (found by the cloud routine 2026-12-24; no code change; owner call + docx-
 | `Crosstalk: a lens study - Karp, Optics Letters, 2019` | `Crosstalk` + em dash + `2019` (title cut) |
 
 The third case prints a wrong title. The live worker is 1.14.177; not run against it.
-
-**Owner question.** Should an export of `pubs` carry the full citation, as the preview does, or title + year?
-
-**To close.** Decide, then fix the split (a colon inside a title is not a separator) and deploy docx-worker (with row 159).
 
 ## Row 171 — RUN-TESTS-FORCE-EXIT-COUNT-001
 

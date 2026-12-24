@@ -24521,6 +24521,8 @@ function isNoBulletCenteredSection(s) {
 }
 __name(isNoBulletCenteredSection, "isNoBulletCenteredSection");
 function isPublicationsSection(s) {
+  // PUB-TITLE-YEAR-001: the id holds in every language; a translated title may not match below.
+  if (s?.richPub || /^(?:pubs|publications)$/i.test(String(s?.id || ""))) return true;
   const t = String(s?.title || s?.id || "").toLowerCase();
   return /publications?/.test(t) || /\bpatent\b/.test(t);
 }
@@ -24545,9 +24547,14 @@ function isAcademicReferenceSection(s) {
 }
 __name(isAcademicReferenceSection, "isAcademicReferenceSection");
 function splitPublicationCitation(s) {
-  const str = String(s || "");
-  const m = str.match(/^([^\u2014\u2013:]+?)\s*[\u2014\u2013:]\s*(.+)$/);
-  if (m) return { name: m[1].trim(), rest: m[2].trim() };
+  // PUB-TITLE-YEAR-001 (owner 2026-12-24): a dash separates title and details. The PWA stores
+  // " - " (EMDASH-HYPHEN-001), which the old split missed; it also cut a title at its colon.
+  // Same rule as AntcvPubLine in pwa/antcv-publications-editor.js.
+  const str = String(s || "").trim();
+  for (const sep of [" \u2014 ", " \u2013 ", " - "]) {
+    const k = str.indexOf(sep);
+    if (k > 0) return { name: str.slice(0, k).trim(), rest: str.slice(k + sep.length).trim() };
+  }
   return { name: str, rest: "" };
 }
 __name(splitPublicationCitation, "splitPublicationCitation");
@@ -29060,11 +29067,13 @@ function renderSimpleList(s, ctx, isSidebar, italic) {
         // PUB-CHAIN-001 (owner 2026-06-18): a NON-ACADEMIC CV shows the publication
         // TITLE + YEAR only \u2014 drop the journal/volume/publisher/pages chain. The
         // academic (research-formal) register keeps the full citation.
-        if (isAcademic) {
-          children.push(new TextRun({ ...baseRun, text: " \u2014 " + stripHtml(rest) }));
+        // PUB-TITLE-YEAR-001: decided by the style alone (the `pubs` id was never in ACADEMIC_IDS),
+        // with the hyphen the preview shows.
+        if (ctx.writingStyle === "research-formal") {
+          children.push(new TextRun({ ...baseRun, text: " - " + stripHtml(rest) }));
         } else {
           const __ym = String(rest).match(/\b(1[89]\d\d|20\d\d)\b/);
-          if (__ym) children.push(new TextRun({ ...baseRun, text: " \u2014 " + __ym[1] }));
+          if (__ym) children.push(new TextRun({ ...baseRun, text: " - " + __ym[1] }));
         }
       }
     } else {
@@ -30086,7 +30095,7 @@ __name(convertPdfToDocx, "convertPdfToDocx");
 //   sidebarW − 420 (= −28px), matching the preview. Verified in document.xml:
 //   3389 + 8517 = 11906, text left 120, origin 3509 = sidebarW(3929) − 420. The
 //   page-anchored bridge medallion is unaffected (sidebar-column, page-relative).
-var VERSION = "1.14.178-letter-diagram";
+var VERSION = "1.14.179-pub-title-year";
 // AI-ACT-MARK-001 (EU AI Act Art. 50(2), Art. 111 transition to 2 Dec 2026):
 // machine-readable marking of AI-generated text in every DOCX, as custom
 // document properties. Interim layer under the visible AI notice footer

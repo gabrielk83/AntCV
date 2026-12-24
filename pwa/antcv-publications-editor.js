@@ -11,6 +11,36 @@
  */
 (function () {
   "use strict";
+  // PUB-TITLE-YEAR-001 (owner 2026-12-24: "fit the preview to the system export; so title
+  // and year only"). Outside research-formal, one publication line shows "Title - Year".
+  // Same rule as splitPublicationCitation + renderSimpleList in the docx-worker: a dash
+  // separates title and details, a colon belongs to the title.
+  var DASHES = [" \u2014 ", " \u2013 ", " - "], YEAR = /\b(?:1[89]\d\d|20\d\d)\b/;
+  function flat(v) { return String(v == null ? "" : v).replace(/<\/?[a-z][^>]*>/gi, "").replace(/[\s\u00a0]+/g, " ").trim(); }
+  function splitLine(v) {
+    v = flat(v);
+    for (var i = 0; i < DASHES.length; i++) { var k = v.indexOf(DASHES[i]); if (k > 0) return { title: v.slice(0, k).trim(), details: v.slice(k + DASHES[i].length).trim() }; }
+    return { title: v, details: "" };
+  }
+  function lineOf(v) {
+    var r = splitLine(v), y = r.details.match(YEAR);
+    return { title: r.title, details: y ? y[0] : "" };
+  }
+  // The preview line is click-to-edit but shows only title + year. Put an edit back into the
+  // stored citation, so the hidden authors / journal / pages survive.
+  function mergeEdit(stored, edited) {
+    edited = flat(edited);
+    if (!edited) return "";
+    var hidden = splitLine(stored).details, now = splitLine(edited);
+    var bare = /^(?:1[89]\d\d|20\d\d)$/.test(now.details);
+    if (!hidden || (now.details && !bare)) return edited;   // nothing hidden, or a full citation typed
+    var old = hidden.match(YEAR), d = hidden;
+    if (old && bare) d = hidden.replace(old[0], now.details);
+    else if (bare) d = hidden + ", " + now.details;
+    else if (old) d = hidden.replace(old[0], "").replace(/\s*,(?:\s*,)+\s*/g, ", ").replace(/^[\s,]+|[\s,]+$/g, "");
+    return d ? now.title + " - " + d : now.title;
+  }
+  window.AntcvPubLine = { of: lineOf, merge: mergeEdit, split: splitLine };
   function define() {
     var R = window.React;
     if (!R || !R.createElement || !R.useState) return false;

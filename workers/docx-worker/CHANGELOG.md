@@ -2,6 +2,10 @@
 
 - APPLINE-EDIT-001 (owner 2026-07-29 "allow editing of the slogan and of the application line in the preview"): the cover-letter APPLICATION LINE is editable inline in the preview now, over the standalone `antcv:clAppLine` override, and the client forwards it as `meta.app_line`. The worker prefers that override and SHORT-CIRCUITS its own composition instead of being overwritten by it — the first cut cleared `__role` but left `__company`, so the `if (__role || __company)` branch recomposed "Application for … at <company>" straight over the owner's text. Now the whole composition block is gated on `!__alText`. An absent `meta.app_line` leaves every existing document byte-identical (PWA 1.51.3982-inline-edit-appline).
 
+## 1.14.179-pub-title-year
+
+- PUB-TITLE-YEAR-001 (owner 2026-12-24): publications export as "Title - Year" and the preview matches. The citation is split at a spaced dash, hyphen included (the PWA stores " - ", so the full chain was exported in bold italic), never at a colon (it cut "Crosstalk: a lens study" to "Crosstalk"). `pubs` / `publications` / `richPub` sections are recognised by id, so Spanish and Chinese headings follow the rule. research-formal keeps the full citation.
+
 ## 1.14.178-letter-diagram
 
 - LETTER-DIAGRAM-001 (owner 2026-11-25 "always add some impressive workflow / architecture idea related to something I will do for the company"): a rich_block row whose lead is "Workflow: <name>" / "Architecture: <name>" / "Loop: <name>" (da / es / zh leads too, or an explicit `dg`) and whose body is 3-6 arrow-separated steps is drawn as a native Word table: tinted boxes with an accent top rule and arrow cells (flow, loop) or stacked bands (layers, and any diagram in the sidebar). Fixed layout, row that cannot split, keepNext through the note. `parseLetterDiagram` is a copy of `pwa/antcv-letter-diagram.js` `parse()` (held equal by `pwa/test/unit/letter-diagram.test.mjs`). Prose with arrows, two steps and a section with `noDiagram: true` (the user's kill switch) print as before. Test: `test/diag-letter-diagram.mjs`.

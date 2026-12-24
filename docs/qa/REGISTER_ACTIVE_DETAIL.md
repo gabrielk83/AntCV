@@ -185,7 +185,11 @@ agent/code work is complete.
 
 ## Row 94 — CONTENT-LANG-STAMP-001
 
-_verified: 2026-11-14_
+_verified: 2026-12-24_
+
+_re-verified 2026-12-24 (desktop nightly, E1 code-presence on `4aeeecc4`): `content_language` on 2 lines of `pwa/app.js`, 5 of the relay. Blocked: real LLM gen._
+
+_prev verified 2026-11-14_
 
 _re-verified 2026-11-14 (desktop nightly, E1 code-presence on `208568c3`): `content_language` 4 refs in `pwa/app.js`, 6 in `workers/access-relay/src/index.js`. Code leg intact. REMAINING unchanged: live generate/translate-persist confirm. Blocked: real LLM gen._
 
@@ -2032,7 +2036,11 @@ five need a FRESH targeted regen to confirm — not runnable in cloud (no signed
 
 ## Row 92 — EXPORT-PREVIEW-PAGINATION-DIVERGENCE-001
 
-_verified: 2026-11-14_
+_verified: 2026-12-24_
+
+_re-verified 2026-12-24 (desktop nightly, E1 code-presence on `4aeeecc4`): `sidebarPages`/`mainPages`/`__antcvPB` on 25 lines of the docx worker; live docx-worker `1.14.177-role-line-one`. Blocked: owner repro._
+
+_prev verified 2026-11-14_
 
 _re-verified 2026-11-14 (desktop nightly, E1 code-presence on `208568c3`): `sidebarPages` / `mainPages` / `__antcvPB` 31 refs in `workers/docx-worker/src/index.js`; live docx-worker `1.14.176-slogan-case`. Not reproducible on current content. Blocked: owner repro (original overflowing application)._
 
@@ -2920,7 +2928,11 @@ says so.
 
 ## Row 114 — TELEMETRY-BGJOB-GAP-001
 
-_verified: 2026-11-14_
+_verified: 2026-12-24_
+
+_re-verified 2026-12-24 (desktop nightly, D1 connector): `llm_calls` 202 `v0.24` + 11 `srv:cascade`, last row 2026-11-08; 0 `srv:gen-job`. Blocked: a real background-job gen._
+
+_prev verified 2026-11-14_
 
 _advanced 2026-11-14 (desktop nightly, code + D1 read): the row is mis-stated since 2026-11-05. Commit `c2da4988` (#389, LLM-LOG-SERVER-001) added `loggedRunSection` in `workers/proxy/src/index.js:114`: gen-job re-enters `handleRequest` per section and each finished section writes an `llm_calls` row with `client_version = 'srv:gen-job'` (`multi-llm.js:550`). `serverCallSource` skips `/job/` envelope routes so nothing double-counts. Live cv-proxy `/health` 3.8.4-brand-ink-match = repo `VERSION`; D1 has 11 `srv:cascade` rows (11-05..11-08) from the same commit, so the deploy carries the logger. D1 has 0 `srv:gen-job` rows, and no `llm_calls` row at all after 2026-11-08 13:05 UTC: no job gen has run since (quiet window, not an outage). CLOSE when the first `srv:gen-job` row lands (next gen-runner or background-job gen). Blocked: a real background-job gen._
 
@@ -3084,7 +3096,11 @@ _prev verified 2026-12-07_
 
 ## Row 123 — PKG-ID-PERSIST-MIGRATE-001
 
-_verified: 2026-11-14_
+_verified: 2026-12-24_
+
+_re-verified 2026-12-24 (desktop nightly, live): `browser-qa --only palette-mix` FAIL on prod `1.51.6847-profile-opener`, same shape (lsResolved:false, toneResolved:true). Owner-gated._
+
+_prev verified 2026-11-14_
 
 _re-verified 2026-11-14 (desktop nightly, live): `browser-qa --only palette-mix` FAIL on prod `1.51.6565-tab-rationale`, same shape {stylePackage:"scandinavian", dataPackage:"copenhagen-modern", lsResolved:false, toneResolved:true}. Render correct. Unchanged; app.js init write-back stays owner-gated._
 
@@ -3322,7 +3338,11 @@ _SHIPPED 2026-11-05 (desktop nightly, `1.51.5322-ec-no-derive`, commit `9c8f1980
 
 ## Row 136 — CI-NIGHTLY-CREDIT-EXHAUSTED-001
 
-_verified: 2026-12-19_
+_verified: 2026-12-24_
+
+_re-verified 2026-12-24 (desktop nightly): nightly.yml 12-11, 12-15, 12-18, 12-22 all failed; run 51015901386 `Credit balance is too low`. Blocked: owner key top-up._
+
+_prev verified 2026-12-19_
 
 _Desktop nightly 2026-12-19 (Gabo-PC, Opus 5.5): CI runs 12-07, 12-08, 12-11, 12-15, 12-18 all failed; `50255380100` (12-18): `Credit balance is too low | is_error=true api_error_status=400`. Blocked: owner key top-up._
 
@@ -3498,7 +3518,11 @@ _OPEN (found by the desktop nightly, Gabo-PC, Opus 5.5, 2026-11-23; Band A tab i
 
 ## Row 152 — DIAG-FLEET-ROT-001
 
-_verified: 2026-12-19_
+_verified: 2026-12-24_
+
+_Desktop nightly 2026-12-24 (Gabo-PC, Opus 5.5, base `4aeeecc4`): 1 more green, 38 of 74 left. `cl-format-panel` stale: its fixture page had no `<meta charset>` and the diag server sends no charset, so Chromium decoded `antcv-cl-slogan-control.js` as windows-1252 and the literal CJK regex `[一-鿿]` threw (`Range out of order`) before the slogan control mounted. Production is UTF-8 (`text/html; charset=utf-8` + meta charset), unaffected. Fixture now declares UTF-8, 9/9 PASS. The other 33 untriaged diags boot the real index.html, so not this class._
+
+_prev verified 2026-12-19_
 
 _Desktop nightly 2026-12-19 (Gabo-PC, Opus 5.5, base `638277b7`): 1 more green, 39 of 74 left. `analysis-panel-fit` stale: since ANALYSIS-PERSIST-ROW-001 the 344 merge takes its row from `AntcvJdScope.getCurrentAppId()` (numeric) and exits with no row; the diag stubbed only /api/active. Now seeds the scope (merge expected) plus a negative control without it (no merge). The other 34 untriaged names re-run at `fcf91509`: all 34 exit 1, none self-healed (fail lines in NIGHTLY_2026-12-19_DESKTOP_REPORT.md). `full-doc-health` (CL preview missing BRING_X) and `hwic-to-rich-block` (heading missing) look like the CV-PLACEHOLDER-DROP-001 class; not proven._
 

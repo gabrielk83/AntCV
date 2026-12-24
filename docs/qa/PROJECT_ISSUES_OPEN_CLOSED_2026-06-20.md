@@ -7,7 +7,7 @@ Full-project view for the nightly run, not just today's batch. AntCV ships throu
 ## Cloud routine 2026-12-24
 
 - CHATBOT-APPLY-SCOPE-001: SHIPPED `1.51.6947-chatbot-scope` (#411), desktop live-verify owed. Register row 169.
-- EXPORT-PUB-CITATION-001: FIXED ON A BRANCH (title + year in preview and export); docx-worker 1.14.179 deploy owed. Register row 170.
+- EXPORT-PUB-CITATION-001: SHIPPED `1.51.6967-pub-title-year` (#412) + docx-worker 1.14.179. Register row 170.
 
 ## OWNER LIVE REVIEW — Unsolicited (Product/Project Expert) app (2026-06-22, Chrome MCP on antcv.pages.dev)
 

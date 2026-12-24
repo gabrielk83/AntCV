@@ -1,6 +1,6 @@
 # Session log 2026-12-24 (cloud routine)
 
-Base `4598abe`. Branch `claude/charming-shannon-1gi84n`. PR #411 (row 169) merged by the owner; the publications change (row 170) is in a second PR.
+Base `4598abe`. Branch `claude/charming-shannon-1gi84n`. PR #411 (row 169) merged by the owner; the publications change (row 170) merged in #412.
 
 ## CLOSED this run
 
@@ -18,8 +18,7 @@ Suites: pwa 0 fail (2245 tests + `prv004`, run file by file; the runner count va
 | Item | Next step | Why not done |
 |---|---|---|
 | Row 169 | post-deploy live-verify owed to a desktop run (version, `?v` of 405 + 440) | live host blocked in cloud |
-| Version `1.51.6967` | next free per `shift.mjs next-version`, no claim; re-check at merge | `claim` pushes to `main` |
-| Row 170, docx-worker `1.14.179` | deploy after the merge: `gh workflow run deploy.yml -f target=docx-worker -f mode=deploy -f confirm=docx-worker`; also ships row 159 | production deploy, owner call |
+| Rows 159 + 170 | one real CV export and one real letter export on the live site | docx-worker `1.14.179` deployed (run 51682400725) and its served code tested; the signed-in site is not reachable from cloud |
 | Row 152 | next: `richblock-section-controls`, `outcomes-results`, `photo-bridge`, `owner-evening-0612` | one PWA fix per run |
 | Rows 53, 54, 93 | unchanged | need a real targeted generation or a signed-in device |
 

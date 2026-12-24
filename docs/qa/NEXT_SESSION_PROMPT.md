@@ -4,7 +4,7 @@
 
 **Authoritative open backlog: `docs/qa/OPEN_REGISTER.md`** (renumbered rows, staleness-swept). The living changelog is `docs/qa/ACTIVE_BUGS.md` (top block = newest). This file is a pointer, not a second source of truth.
 
-**Queue on 2026-12-24:** (1) live-verify row 169 on the desktop (`1.51.6947-chatbot-scope`, merged in #411) and merge the publications PR (`1.51.6967-pub-title-year`); (2) deploy docx-worker 1.14.179 right after the merge (rows 170 + 159), else exports keep the full citation while the preview shows title + year; (3) row 152, 33 of 74 red diags left, runnable in cloud via `scripts/cloud-cdn-preload.mjs`. Everything below is the 2026-07-13 snapshot.
+**Queue on 2026-12-24:** (1) desktop live-verify, signed in: an AI edit in the letter stays in the letter (row 169, #411); publications show title + year in the preview and in one real export (row 170, #412); one letter export shows the drawn diagram (row 159); (2) row 152, 33 of 74 red diags left, runnable in cloud via `scripts/cloud-cdn-preload.mjs`. Everything below is the 2026-07-13 snapshot.
 
 **Current live baseline (verified 2026-07-13):** PWA `1.51.580-detection-gap`, cv-proxy `3.8.3-gemini-flash-ramble`, demo-proxy `3.8.3`, access-relay `auth-33-cse-brave`. Suite ~1257/1257. Shift high-water `1.51.598`.
 

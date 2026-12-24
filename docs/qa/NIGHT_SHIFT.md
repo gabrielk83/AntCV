@@ -43,6 +43,7 @@ range. A claim older than its heartbeat + 6h with no activity may be reaped by a
 {"id":"sh_mxa7qitk_g64t","started":"2026-12-05T09:31:23.773Z","host":"Gabo-PC","worktree":"routine-antcv-nightly-mxa7pxk7","branch":"HEAD","range":"1.51.6827-1.51.6846","task":"antcv-nightly 2026-12-05","beat":"2026-12-05T09:31:23.827Z"}
 {"id":"sh_my1r7xzo_ftdu","started":"2026-12-24T16:06:36.028Z","host":"Gabo-PC","worktree":"danish-cv-lang","branch":"fix/danish-cv-lang","range":"1.51.6927-1.51.6946","task":"DANISH-AD-CV-001: Danish ad tab produced an English CV","beat":"2026-12-24T16:06:36.076Z"}
 {"id":"sh_my1rg4qg_dbot","started":"2026-12-24T16:12:58.051Z","host":"Gabo-PC","worktree":"diagrams-default","branch":"feat/diagrams-default","range":"1.51.6947-1.51.6966","task":"DIAGRAMS-DEFAULT-001: letter diagram + CV cycle diagram default-on in generated applications (gen-runner + PWA)","beat":"2026-12-24T16:12:58.137Z"}
+{"id":"sh_my27g7bj_7147","started":"2026-12-24T23:40:55.225Z","host":"Gabo-PC","worktree":"preview-sidebar","branch":"fix/preview-page2-jump","range":"1.51.6968-1.51.6987","task":"PREVIEW-PAGE2-JUMP-001 + SIDEBAR-SECTIONS-001: page-2 jump in preview, sidebar section list complete + grouped","beat":"2026-12-24T23:40:55.267Z"}
 <!-- SHIFT:END -->
 
 _No active claims when the block above is empty. Each line is

@@ -174,11 +174,12 @@ check('10. multi-turn: second proposal appended, one live Apply, chips updated',
   turn2.hasRefineMarker && turn2.hasSecond && turn2.firstStillThere && turn2.applyCount===1 && turn2.chips.length===1,
   JSON.stringify(turn2));
 
+// PROFILE is a rich_block since RICH-BLOCK-001: read items[].t.
 // 4 — Apply persists into the sections store + re-renders
 await page.evaluate(()=>{ [...document.querySelectorAll('[data-antcv-aibot-log] button')].find(b=>b.textContent==='Apply').click(); });
 await page.waitForTimeout(1200);
 const applied = await page.evaluate(()=>({
-  stored: JSON.parse(localStorage.getItem('sections')).cv[0].content,
+  stored: (()=>{ const s=JSON.parse(localStorage.getItem('sections')).cv[0]; return s.content!=null?s.content:(s.items||[]).map(x=>x.t).join(' '); })(),
   rendered: (document.querySelector('.antcv-preview-paper')||{}).textContent||'',
 }));
 // (stage 2: the live Apply belongs to the LATEST turn — "Cut cycle time 95%.")
@@ -187,7 +188,7 @@ check('4. Apply persists + re-renders (latest turn wins)', /Cut cycle time 95%\.
 // 5 — Undo restores
 await page.evaluate(()=>{ [...document.querySelectorAll('[data-antcv-aibot-log] button')].find(b=>/Undo/.test(b.textContent)).click(); });
 await page.waitForTimeout(900);
-const undone = await page.evaluate(()=>JSON.parse(localStorage.getItem('sections')).cv[0].content);
+const undone = await page.evaluate(()=>(()=>{ const s=JSON.parse(localStorage.getItem('sections')).cv[0]; return s.content!=null?s.content:(s.items||[]).map(x=>x.t).join(' '); })());
 check('5. Undo restores the pre-edit text', /Reduced the change cycle time by ninety five percent/.test(undone), JSON.stringify(undone));
 check('no page errors', errs.length===0, errs.join('|').slice(0,200));
 

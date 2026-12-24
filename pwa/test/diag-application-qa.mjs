@@ -1,7 +1,9 @@
 /* VERIFICATION — APPLICATION-QA-001 P1. With antcv:applicationQuestions populated, the CL gets an
- * `application_qa` rich_block page: candidate header (grp row, Name - role framing) + one {b:Q,t:A}
- * row per question, pageBreakBefore, after closure, rendered in the CL preview. With the source
- * empty, the section is hidden (on:false), not deleted. */
+ * `application_qa` rich_block page: one {b:Q,t:A} row per question + a closing line,
+ * pageBreakBefore, after closure, rendered in the CL preview.
+ * Rules since: QA-HEADER-TRIM-001 (owner 2026-07-04) the section title is the headline, no candidate
+ * header row; QA-SECTION-DURABLE-001 (owner 2026-07-04) an empty source never hides a real Q&A page;
+ * QA-EMPTY-PAGE-001 (owner 2026-09-06) a page with no answered question is hidden. */
 import { chromium } from 'playwright';
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
@@ -40,18 +42,22 @@ const populated = await page.evaluate(()=>{
   const s = (secs.cl||[]).find(x=>x.id==='application_qa')||{};
   const txt = [...document.querySelectorAll('.antcv-preview-paper')].map(p=>p.textContent).join('\n');
   return { present:!!s.id, type:s.type, on:s.on, pageBreak:!!s.pageBreakBefore, afterClosure: (secs.cl||[]).findIndex(x=>x.id==='application_qa') > (secs.cl||[]).findIndex(x=>x.id==='closure'),
-    header:(s.items&&s.items[0])?s.items[0].t:'', n:(s.items||[]).length,
-    q1:(s.items&&s.items[1])?s.items[1].b:'', a1:(s.items&&s.items[1])?(s.items[1].t||'').slice(0,30):'',
+    title:s.title, closing:(s.items&&s.items.length)?s.items[s.items.length-1].t:'', grp:(s.items||[]).some(x=>x&&x.grp), n:(s.items||[]).length,
+    q1:(s.items&&s.items[0])?s.items[0].b:'', a1:(s.items&&s.items[0])?(s.items[0].t||'').slice(0,30):'',
     pvQ:/Why do you want to work here/.test(txt), pvA:/seasonal-risk focus/.test(txt) };
 });
 
-// now clear the source → section should hide (on:false), not delete
+// clear the source → the answered page stays on; strip the answers → it hides, not deleted
 await page.evaluate(()=>{ localStorage.setItem('antcv:applicationQuestions','[]'); window.AntcvApplicationQa.run(); });
 await page.waitForTimeout(500);
 const cleared = await page.evaluate(()=>{
   const secs = JSON.parse(localStorage.getItem('sections')||'{}');
   const s = (secs.cl||[]).find(x=>x.id==='application_qa')||{};
-  return { stillPresent:!!s.id, on:s.on };
+  const durable = s.on;
+  secs.cl = secs.cl.map(x=>x.id==='application_qa' ? Object.assign({}, x, { items:x.items.map(i=>i.b?Object.assign({}, i, { t:'' }):i) }) : x);
+  localStorage.setItem('sections', JSON.stringify(secs)); window.AntcvApplicationQa.run();
+  const e = (JSON.parse(localStorage.getItem('sections')).cl||[]).find(x=>x.id==='application_qa')||{};
+  return { stillPresent:!!e.id, durable, on:e.on };
 });
 await browser.close(); await new Promise(rr=>server.close(rr));
 
@@ -66,12 +72,14 @@ if (populated.type !== 'rich_block') { pass=false; fails.push('not rich_block: '
 if (populated.on === false) { pass=false; fails.push('should be on when questions exist'); }
 if (!populated.pageBreak) { pass=false; fails.push('missing pageBreakBefore (new page)'); }
 if (!populated.afterClosure) { pass=false; fails.push('not placed after closure'); }
-if (!/Gabriel Karp - Product \/ Project Expert\. Responses to your application questions:/.test(populated.header)) { pass=false; fails.push('candidate header wrong: '+populated.header); }
-if (populated.n !== 3) { pass=false; fails.push('expected 3 rows (header + 2 Q&A), got '+populated.n); }
+if (populated.title !== 'Responses to application questions:' || populated.grp) { pass=false; fails.push('headline wrong or header row back: '+populated.title); }
+if (!/look forward to expanding/.test(populated.closing)) { pass=false; fails.push('closing line missing: '+populated.closing); }
+if (populated.n !== 3) { pass=false; fails.push('expected 3 rows (2 Q&A + closing), got '+populated.n); }
 if (populated.q1 !== 'Why do you want to work here?') { pass=false; fails.push('Q1 row wrong: '+populated.q1); }
 if (!populated.pvQ || !populated.pvA) { pass=false; fails.push('CL preview missing Q/A: '+JSON.stringify({pvQ:populated.pvQ,pvA:populated.pvA})); }
 if (!cleared.stillPresent) { pass=false; fails.push('section deleted on clear (should hide, not delete)'); }
-if (cleared.on !== false) { pass=false; fails.push('section not hidden on clear, on='+cleared.on); }
+if (cleared.durable === false) { pass=false; fails.push('answered page hidden by an empty source'); }
+if (cleared.on !== false) { pass=false; fails.push('unanswered page not hidden, on='+cleared.on); }
 console.log('\n'+(pass?'PASS':'FAIL')+' — APPLICATION-QA-001 P1');
 if (!pass) { fails.forEach(f=>console.log('  ✗ '+f)); process.exitCode=1; }
-else console.log('  CL Application Q&A page: candidate header + Q/A rich_block, new page after closure, renders; hides (not deletes) when empty; zero errors.');
+else console.log('  CL Application Q&A page: Q/A rich_block + closing line, new page after closure, renders; answered page survives an empty source, unanswered page hides; zero errors.');

@@ -382,7 +382,7 @@
 <script type="module">
   import { exportDocxViaWorker } from './antcv-docx-client.js?v=1.51.6807-cl-roller';
   window.exportDocxViaWorker = exportDocxViaWorker;
-  window.ANTCV_VERSION = '1.51.6847-profile-opener';  /* CACHE-BUST: keep current — early seed read by the login gate before version-override pins TARGET */
+  window.ANTCV_VERSION = '1.51.6947-chatbot-scope';  /* CACHE-BUST: keep current — early seed read by the login gate before version-override pins TARGET */
   if (!window.ANTCV_DOCX_WORKER) window.ANTCV_DOCX_WORKER = '';
 </script>
 <!-- v1.40.354: anti-thinning guard (narrowed). MUST load before app.js restore
@@ -424,7 +424,7 @@
           app.src = 'app.js?v=1.51.6807-cl-roller';
           app.onload = function(){
             var vo = document.createElement('script');
-            vo.src = 'antcv-version-override.js?v=1.51.6847-profile-opener';
+            vo.src = 'antcv-version-override.js?v=1.51.6947-chatbot-scope';
             document.head.appendChild(vo);
           };
           document.head.appendChild(app);
@@ -745,11 +745,11 @@ const PHOTO_B64 = "iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAIqklEQVR4nO3dw
 <!-- PREVIEW-CHATBOT-001 stage 1: select preview text -> AI edit pill ->
      instruction panel -> SCE-checked LLM rewrite -> apply/undo.
      Design: docs/plan/PREVIEW-CHATBOT-001_stage1.md -->
-<script src="antcv-preview-chatbot-405.js?v=1.50.445" defer></script>
+<script src="antcv-preview-chatbot-405.js?v=1.51.6947-chatbot-scope" defer></script>
 <!-- DOC-WIDE-CHATBOT-001 (1.50.440): always-visible "🤖 Ask AI" launcher +
      document-wide chat with cross-section apply. Fixes the mobile long-press /
      invisible-pill problem (no text selection needed). Demo-aware LLM. -->
-<script src="antcv-doc-chatbot-440.js?v=1.51.6585-askai-insight" defer></script>
+<script src="antcv-doc-chatbot-440.js?v=1.51.6947-chatbot-scope" defer></script>
 <!-- LLM-ONBOARD-001: add a new LLM, audit it (instruction/JSON/banned/latency/
      cost battery), approve it into the routing ladder. Anchors into the
      Settings API-keys form. -->

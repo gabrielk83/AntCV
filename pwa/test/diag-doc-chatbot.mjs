@@ -70,17 +70,18 @@ check('1. send renders the reply + a cross-section edit card', sent.reply && sen
 
 // 2+3. apply + undo via the API (deterministic — no button/re-render race)
 const ap = await page.evaluate((ORIG)=>{
-  const set=(c)=>{ const a=JSON.parse(localStorage.getItem('sections')); a.cv[0].content=c; localStorage.setItem('sections', JSON.stringify(a)); };
-  set(ORIG);
+  // PROFILE is a rich_block since RICH-BLOCK-001: the text lives in items[].t.
+  const text=()=>{ const s=JSON.parse(localStorage.getItem('sections')).cv[0]; return s.content!=null?s.content:(s.items||[]).map(x=>x.t).join(' '); };
+  const seeded = text();
   let updated=0; window.addEventListener('antcv:sections-updated',(e)=>{ if(e.detail&&/doc-chatbot/.test(e.detail.source||'')) updated++; });
   const undo = window.AntcvDocChatbot._applyEdit({sid:'profile', find:'Spearheaded', replace:'Led', why:'x'});
-  const afterApply = JSON.parse(localStorage.getItem('sections')).cv[0].content;
+  const afterApply = text();
   const undoOk = undo ? undo() : false;
-  const afterUndo = JSON.parse(localStorage.getItem('sections')).cv[0].content;
-  return { hasUndo: !!undo, afterApply, updated, undoOk, afterUndo };
+  const afterUndo = text();
+  return { seeded, hasUndo: !!undo, afterApply, updated, undoOk, afterUndo };
 }, CONTENT);
 check('2. Apply writes the cross-section edit (Spearheaded→Led) + fires sections-updated', ap.afterApply==='Led the migration across teams.' && ap.updated>=1, JSON.stringify(ap));
-check('3. Undo restores the original text', ap.hasUndo && ap.undoOk===true && ap.afterUndo===CONTENT, JSON.stringify(ap));
+check('3. Undo restores the original text', ap.hasUndo && ap.undoOk===true && ap.seeded===CONTENT && ap.afterUndo===CONTENT, JSON.stringify(ap));
 
 check('no page errors', errs.length===0, errs.join('|').slice(0,200));
 

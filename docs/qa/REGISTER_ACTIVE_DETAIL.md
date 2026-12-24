@@ -1235,7 +1235,9 @@ _verified: 2026-10-05_
 
 ## Row 53 — CROSS-APP-EXPORT-CONTAMINATION-001
 
-_verified: 2026-11-15_
+_verified: 2026-12-24_
+
+**2026-12-24 (cloud routine, E1 code-presence, HEAD 4598abe):** verified. MIRROR-LOAD-001 2x in `pwa/app.src.js`; retired scope guard 0 refs in `index.html`. Legs b-f blocked: real targeted export. Kept ACTIVE.
 
 **2026-11-15 (desktop nightly, E1 — HEAD 1b6aa4de):** verified. MIRROR-LOAD-001 2× in `pwa/app.src.js`; retired scope guard 0 refs in `index.html`. Legs b-f blocked: real targeted export. Kept ACTIVE.
 
@@ -1265,7 +1267,9 @@ _verified: 2026-11-15_
 
 ## Row 54 — GEN-JD-TAILOR-KERNEL-RECALL-001
 
-_verified: 2026-11-15_
+_verified: 2026-12-24_
+
+**2026-12-24 (cloud routine, E1 code-presence, HEAD 4598abe):** not started. 0 `KERNEL-RECALL` markers in `pwa/` + `workers/`. Blocked: real targeted LLM gen. Kept ACTIVE.
 
 **2026-11-15 (desktop nightly, E1 — HEAD 1b6aa4de):** verified not started. 0 `KERNEL-RECALL` markers in `pwa/` + `workers/`. Blocked: real targeted LLM gen. Kept ACTIVE.
 
@@ -2080,7 +2084,9 @@ content (a full REGULATORY CONTEXT) reloaded, which cloud has no way to stage. T
 
 ## Row 93 — AUTO-ANALYSE-ON-JD-LOAD-ERROR-001
 
-_verified: 2026-11-15_
+_verified: 2026-12-24_
+
+**2026-12-24 (cloud routine, E1 code-presence, HEAD 4598abe):** verified. `antcv-analysis-panel-jd-block-356.js` 1 ref in `index.html`, 0 `__errTrap`. Blocked: owner repro on a signed-in device. Kept ACTIVE.
 
 **2026-11-15 (desktop nightly, E1 — HEAD 1b6aa4de):** verified. `antcv-analysis-panel-jd-block-356.js` 1 ref in `index.html`, 7 AUTO-ANALYSE / OPEN-ANALYSIS-AUTORUN markers, 0 `__errTrap`. Blocked: owner repro on a signed-in device. Kept ACTIVE.
 
@@ -3520,6 +3526,10 @@ _OPEN (found by the desktop nightly, Gabo-PC, Opus 5.5, 2026-11-23; Band A tab i
 
 _verified: 2026-12-24_
 
+_Cloud routine 2026-12-24 (base `4598abe`): 5 more green, 33 of 74 left. First cloud run of the browser diags (CLOUD-DIAG-CDN-001: `scripts/cloud-cdn-preload.mjs`); the 34 untriaged names were all red here too, same as on the desktop. `preview-chatbot` + `doc-chatbot`: assertions stale (read `profile.content`; PROFILE is a rich_block), and reading the code under them found a REAL bug, fixed as CHATBOT-APPLY-SCOPE-001 (row 169). `application-qa` stale: QA-HEADER-TRIM-001 (owner 07-04) dropped the candidate header row, QA-SECTION-DURABLE-001 (owner 07-04) keeps an answered page when the source is empty; now also asserts QA-EMPTY-PAGE-001 (unanswered page hides). `cw-canon` stale: CW-CANON-002 (owner 06-19), company "Pan Idræt", no coach part in the title. `pub-preview` stale: PUBLICATIONS-MAIN-001 (owner 06-22) migrates to the richPub `pubs` section with the full citation; comparing it with the export found row 170. Read, not fixed: `owner-evening-0612` (the "2300" postcode check is stale since LOCALFORM-NO-FABRICATION-001; the preview LinkedIn text is an inline-edit span with no anchor, not triaged further), `cjlr-table` (row 2 is justify, expected left), `role-decomp` ("System Architect" merges into the combined title)._
+
+_prev entry, same date_
+
 _Desktop nightly 2026-12-24 (Gabo-PC, Opus 5.5, base `4aeeecc4`): 1 more green, 38 of 74 left. `cl-format-panel` stale: its fixture page had no `<meta charset>` and the diag server sends no charset, so Chromium decoded `antcv-cl-slogan-control.js` as windows-1252 and the literal CJK regex `[一-鿿]` threw (`Range out of order`) before the slogan control mounted. Production is UTF-8 (`text/html; charset=utf-8` + meta charset), unaffected. Fixture now declares UTF-8, 9/9 PASS. The other 33 untriaged diags boot the real index.html, so not this class._
 
 _prev verified 2026-12-19_
@@ -3667,3 +3677,46 @@ _FIXED 2026-12-07 (job-tracker nightly, Gabo-PC, Opus 5.5, worktree-isolated; `s
 **To close.** A position-discovery run whose fetcher line shows `dropped_duplicate` > 0 and no proposal lost.
 ---
 
+## Row 169 — CHATBOT-APPLY-SCOPE-001
+
+_verified: 2026-12-24_
+
+_FIXED on a branch 2026-12-24 (cloud routine; `1.51.6947-chatbot-scope`; NOT live until the PR merges)._
+
+**Found.** Row 152 triage. The preview AI edit (`antcv-preview-chatbot-405.js`) replaced the FIRST match in the whole bundle, CV before CL, every string field included. Reproduced in Chromium with real selections: (a) selecting the word "main" wrote the rewrite into the first section's `loc`; (b) a phrase that also sat in an earlier section changed the earlier one; (c) an edit in the letter changed the CV and left the letter as it was. The Ask AI panel (`antcv-doc-chatbot-440.js`) was scoped to its section but walked `id` / `loc` / `type` too, and Undo of a deletion searched for an empty string, which matched the section `id`.
+
+**Fix.** Both files skip layout and identity fields (`STRUCT_KEY`, same line in both, asserted by a test). 405 searches only the active document, the selected section first; the selected line's own text decides between several hits, and an undecidable match shows the existing "Could not locate" message. The selected occurrence inside a line is the one replaced. 440 Undo goes back to the exact field. A "$" in a rewrite stays literal.
+
+**Tests.** `pwa/test/unit/chatbot-apply-scope.test.mjs` 10/10; `pwa/test/diag-chatbot-apply-scope.mjs` 4 checks red on `4598abe`, all green after.
+
+**To close.** PR merged, live `?v` = `1.51.6947-chatbot-scope`, one owner AI edit on a real letter lands in the letter.
+
+## Row 170 — EXPORT-PUB-CITATION-001
+
+_verified: 2026-12-24_
+
+_OPEN (found by the cloud routine 2026-12-24; no code change; owner call + docx-worker deploy)._
+
+**Found.** The preview shows the full citation for the main-column `pubs` section (`richPub`, PUBLICATIONS-MAIN-001, owner 2026-06-22). The docx-worker has no `richPub` handling: `renderSimpleList` still applies PUB-CHAIN-001 (owner 2026-06-18, title + year) and splits at the first em dash, en dash or COLON (`splitPublicationCitation`). Measured on repo `1.14.178` with `/generate`:
+
+| item | exported line |
+|---|---|
+| `Sensors X - Journal, Elsevier, 2018` (hyphen, what the PWA stores after the dash scrub) | full citation, all of it bold italic |
+| `Sensors X` + em dash + `Journal, Elsevier, 2018` | `Sensors X` + em dash + `2018` |
+| `Crosstalk: a lens study - Karp, Optics Letters, 2019` | `Crosstalk` + em dash + `2019` (title cut) |
+
+The third case prints a wrong title. The live worker is 1.14.177; not run against it.
+
+**Owner question.** Should an export of `pubs` carry the full citation, as the preview does, or title + year?
+
+**To close.** Decide, then fix the split (a colon inside a title is not a separator) and deploy docx-worker (with row 159).
+
+## Row 171 — RUN-TESTS-FORCE-EXIT-COUNT-001
+
+_verified: 2026-12-24_
+
+_OPEN (cloud routine 2026-12-24; test tooling, no code change)._
+
+**Found.** `node scripts/run-tests.mjs pwa` on one tree reported 2243 and then 2223 tests, 0 fail, exit 0 both times. The missing names differ per run and span several files. `--test-force-exit` is the suspect (not isolated): it ends the run before late results are reported. Run one file at a time without the flag, 299 of 300 files exit 0 with 2245 tests; `unit/prv004-procbusy.test.mjs` hangs on its watchdog timer (the reason for the flag) and passes with it. Not shown: whether a late FAILURE can be dropped the same way with exit 0.
+
+**To close.** Give `prv004-procbusy` its own forced exit (or unref the timer), drop the flag for the rest, and get the same count on 3 runs.

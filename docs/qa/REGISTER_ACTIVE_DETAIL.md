@@ -3681,7 +3681,7 @@ _FIXED 2026-12-07 (job-tracker nightly, Gabo-PC, Opus 5.5, worktree-isolated; `s
 
 _verified: 2026-12-24_
 
-_FIXED on a branch 2026-12-24 (cloud routine; `1.51.6947-chatbot-scope`; NOT live until the PR merges)._
+_MERGED 2026-12-24 (owner, PR #411, `1.51.6947-chatbot-scope`; deploy run green; live-verify owed to a desktop run)._
 
 **Found.** Row 152 triage. The preview AI edit (`antcv-preview-chatbot-405.js`) replaced the FIRST match in the whole bundle, CV before CL, every string field included. Reproduced in Chromium with real selections: (a) selecting the word "main" wrote the rewrite into the first section's `loc`; (b) a phrase that also sat in an earlier section changed the earlier one; (c) an edit in the letter changed the CV and left the letter as it was. The Ask AI panel (`antcv-doc-chatbot-440.js`) was scoped to its section but walked `id` / `loc` / `type` too, and Undo of a deletion searched for an empty string, which matched the section `id`.
 
@@ -3689,13 +3689,13 @@ _FIXED on a branch 2026-12-24 (cloud routine; `1.51.6947-chatbot-scope`; NOT liv
 
 **Tests.** `pwa/test/unit/chatbot-apply-scope.test.mjs` 10/10; `pwa/test/diag-chatbot-apply-scope.mjs` 4 checks red on `4598abe`, all green after.
 
-**To close.** PR merged, live `?v` = `1.51.6947-chatbot-scope`, one owner AI edit on a real letter lands in the letter.
+**To close.** Live `?v` = `1.51.6947-chatbot-scope` confirmed on the desktop, one owner AI edit on a real letter lands in the letter.
 
 ## Row 170 — EXPORT-PUB-CITATION-001
 
 _verified: 2026-12-24_
 
-_FIXED on a branch 2026-12-24 (PUB-TITLE-YEAR-001; PWA in PR #411, docx-worker `1.14.179-pub-title-year` NOT deployed)._
+_FIXED on a branch 2026-12-24 (PUB-TITLE-YEAR-001; PWA `1.51.6967-pub-title-year`, docx-worker `1.14.179-pub-title-year` NOT deployed)._
 
 **Owner decision 2026-12-24:** "fit the preview to the system export; so title and year only". Supersedes the full citation of PUBLICATIONS-MAIN-001 (2026-06-22).
 

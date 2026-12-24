@@ -51,7 +51,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.6907';
+  var VERSION = '1.51.6947';
   // CHATBOT-APPLY-SCOPE-001: section fields that hold layout or identity, not prose.
   // Same line in antcv-preview-chatbot-405.js and antcv-doc-chatbot-440.js.
   var STRUCT_KEY = /^(?:id|sid|key|kind|type|loc|lang|mode|category|stage|hidden|pubFields|src|url|href|color|font|style|masterSite|generated_at|align.*|item_.*|_.*)$|(?:Ids?|Align|Color|Rule|Width|Ratio|Size|Style|Mode)$/;

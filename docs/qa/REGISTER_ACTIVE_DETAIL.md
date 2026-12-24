@@ -3681,7 +3681,7 @@ _FIXED 2026-12-07 (job-tracker nightly, Gabo-PC, Opus 5.5, worktree-isolated; `s
 
 _verified: 2026-12-24_
 
-_FIXED on a branch 2026-12-24 (cloud routine; `1.51.6907-chatbot-scope`; NOT live until the PR merges)._
+_FIXED on a branch 2026-12-24 (cloud routine; `1.51.6947-chatbot-scope`; NOT live until the PR merges)._
 
 **Found.** Row 152 triage. The preview AI edit (`antcv-preview-chatbot-405.js`) replaced the FIRST match in the whole bundle, CV before CL, every string field included. Reproduced in Chromium with real selections: (a) selecting the word "main" wrote the rewrite into the first section's `loc`; (b) a phrase that also sat in an earlier section changed the earlier one; (c) an edit in the letter changed the CV and left the letter as it was. The Ask AI panel (`antcv-doc-chatbot-440.js`) was scoped to its section but walked `id` / `loc` / `type` too, and Undo of a deletion searched for an empty string, which matched the section `id`.
 
@@ -3689,7 +3689,7 @@ _FIXED on a branch 2026-12-24 (cloud routine; `1.51.6907-chatbot-scope`; NOT liv
 
 **Tests.** `pwa/test/unit/chatbot-apply-scope.test.mjs` 10/10; `pwa/test/diag-chatbot-apply-scope.mjs` 4 checks red on `4598abe`, all green after.
 
-**To close.** PR merged, live `?v` = `1.51.6907-chatbot-scope`, one owner AI edit on a real letter lands in the letter.
+**To close.** PR merged, live `?v` = `1.51.6947-chatbot-scope`, one owner AI edit on a real letter lands in the letter.
 
 ## Row 170 — EXPORT-PUB-CITATION-001
 
@@ -3710,3 +3710,13 @@ The third case prints a wrong title. The live worker is 1.14.177; not run agains
 **Owner question.** Should an export of `pubs` carry the full citation, as the preview does, or title + year?
 
 **To close.** Decide, then fix the split (a colon inside a title is not a separator) and deploy docx-worker (with row 159).
+
+## Row 171 — RUN-TESTS-FORCE-EXIT-COUNT-001
+
+_verified: 2026-12-24_
+
+_OPEN (cloud routine 2026-12-24; test tooling, no code change)._
+
+**Found.** `node scripts/run-tests.mjs pwa` on one tree reported 2243 and then 2223 tests, 0 fail, exit 0 both times. The missing names differ per run and span several files. `--test-force-exit` is the suspect (not isolated): it ends the run before late results are reported. Run one file at a time without the flag, 299 of 300 files exit 0 with 2245 tests; `unit/prv004-procbusy.test.mjs` hangs on its watchdog timer (the reason for the flag) and passes with it. Not shown: whether a late FAILURE can be dropped the same way with exit 0.
+
+**To close.** Give `prv004-procbusy` its own forced exit (or unref the timer), drop the flag for the rest, and get the same count on 3 runs.

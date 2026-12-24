@@ -13,7 +13,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.51.6907';
+  var VERSION = '1.51.6947';
   if (window.__antcvPreviewChatbot === VERSION) return;
   window.__antcvPreviewChatbot = VERSION;
 

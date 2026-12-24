@@ -1,4 +1,4 @@
-const CACHE = 'antcv-1.51.6907-chatbot-scope';
+const CACHE = 'antcv-1.51.6947-chatbot-scope';
 const SHELL = [
   './manifest.json',
   './antcv-debug-logger.js',

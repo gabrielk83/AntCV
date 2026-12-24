@@ -15,7 +15,10 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript' };
-const PAGE = `<!doctype html><html><body>
+// DIAG-FLEET-ROT-001 (2026-12-24): the fixture must declare UTF-8 like pwa/index.html does.
+// Without it Chromium decodes the sidecars as windows-1252 (the server sends no charset, as
+// Cloudflare Pages does not either) and the slogan control's literal CJK regex range throws.
+const PAGE = `<!doctype html><html><head><meta charset="utf-8"></head><body>
 <div id="panel">
   <div id="photoCtrl"><div>PROFILE PHOTO</div><div data-antcv-bridge-active="1"></div></div>
 </div>

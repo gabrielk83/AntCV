@@ -4598,8 +4598,8 @@ window.__antcvTxtSame =
             // patents section in the MAIN column, BETWEEN experience and
             // recommendations, movable to sidebar. Reuses the list_italic render
             // (title bold-italic + plain details) but is flagged `richPub` so the
-            // preview skips the legacy non-academic year-only stripping (PUB-CHAIN-001)
-            // and shows the full optional citation. Each item is a composed display
+            // editor opens the 5-field rows. PUB-TITLE-YEAR-001 (owner 2026-12-24): preview and
+            // export show title + year outside research-formal. Each item is a composed
             // string "Name — Authors, Journal, Year, Pages" (empty fields dropped);
             // the per-row 5-field editor stores the structured fields in the
             // `antcv:pubFields` side-store and recomposes this string. The OLD buggy
@@ -8343,7 +8343,7 @@ window.__antcvTxtSame =
           // TITLE + YEAR only (drop the journal/volume/publisher/pages chain) so the
           // preview matches the export (docx-worker renderSimpleList). Academic
           // (research-formal) register keeps the full citation.
-          const __isPubs = "publications" === e.id || /PUBLICATION/i.test(String(e.title || ""));
+          const __isPubs = !!e.richPub || "publications" === e.id || /PUBLICATION/i.test(String(e.title || ""));
           let __pubNonAcad = false;
           if (__isPubs) {
             try {
@@ -8375,12 +8375,12 @@ window.__antcvTxtSame =
             null,
             (e.items || []).map((t, n) => {
               if (e.hidden && e.hidden[n]) return null;
-              const o = xe(P(t || ""));
-              let __det = o.details;
-              if (__isPubs && !e.richPub && __pubNonAcad && __det) {
-                const __ym = String(__det).match(/(1[89][0-9][0-9]|20[0-9][0-9])/);
-                __det = __ym ? __ym[1] : "";
-              }
+              // PUB-TITLE-YEAR-001 (owner 2026-12-24): the main-column richPub section shows
+              // title + year too, as the export does (supersedes the full citation of
+              // PUBLICATIONS-MAIN-001). Rule + edit merge: antcv-publications-editor.js.
+              const __pubShort = __isPubs && __pubNonAcad && window.AntcvPubLine;
+              const o = __pubShort ? __pubShort.of(P(t || "")) : xe(P(t || ""));
+              const __det = o.details;
               const __pubStyle = {
                 fontSize: S ? $.sb : $.text,
                 fontFamily: T,
@@ -8422,14 +8422,16 @@ window.__antcvTxtSame =
                   onBlur: (ev) => {
                     ev.currentTarget.style.outline = "none";
                     try {
-                      const v = String(ev.currentTarget.textContent || "").trim();
+                      let v = String(ev.currentTarget.textContent || "").trim();
+                      // PUB-TITLE-YEAR-001: an untouched line never writes (it would drop the hidden details)
+                      if (__pubShort && v === (o.title + (o.title && __det ? " - " : "") + __det)) return;
                       const secs = JSON.parse(localStorage.getItem("sections") || "{}") || {};
                       let changed = false;
                       for (const doc of ["cv", "cl"]) {
                         const arr = secs[doc];
                         if (!Array.isArray(arr)) continue;
                         const ix = arr.findIndex((x) => x && x.id === e.id);
-                        if (ix >= 0) { const items = Array.isArray(arr[ix].items) ? arr[ix].items.slice() : []; if (String(items[n] || "") !== v) { items[n] = v; arr[ix] = { ...arr[ix], items }; changed = true; } break; }
+                        if (ix >= 0) { const items = Array.isArray(arr[ix].items) ? arr[ix].items.slice() : []; if (__pubShort) v = __pubShort.merge(items[n], v); if (String(items[n] || "") !== v) { const __pf = Array.isArray(arr[ix].pubFields) ? arr[ix].pubFields.slice() : null; if (__pf && __pubShort && __pubShort.split(items[n]).details !== __pubShort.split(v).details) __pf[n] = null; items[n] = v; arr[ix] = { ...arr[ix], items, ...(__pf ? { pubFields: __pf } : {}) }; changed = true; } break; }
                       }
                       if (changed) {
                         localStorage.setItem("sections", JSON.stringify(secs));

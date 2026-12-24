@@ -4,8 +4,8 @@
  *   (1) creates a new MAIN `pubs` section (richPub) and DROPS the old sidebar one;
  *   (2) places it BETWEEN experience and recommendations;
  *   (3) migrates all old items across;
- *   (4) renders the FULL citation in the preview (richPub skips the year-only strip) — i.e. the
- *       journal/authors text survives, not just the year.
+ *   (4) PUB-TITLE-YEAR-001 (owner 2026-12-24): the preview shows title + year, as the export does;
+ *       the journal/authors text stays in the stored items.
  */
 import { chromium } from 'playwright';
 import http from 'node:http';
@@ -66,6 +66,7 @@ const r = await page.evaluate(()=>{
     pubsLoc: pubs && pubs.loc,
     pubsRichPub: pubs && pubs.richPub === true,
     pubsItemCount: pubs && (pubs.items||[]).length,
+    storedHasJournal: /Journal of MEMS/.test(JSON.stringify(pubs && pubs.items)),
     oldGone: !oldPub,
     placedBetween: (pubsIdx>expIdx && (recIdx<0 || pubsIdx<=recIdx)),
     previewHasJournal: /Journal of MEMS|Nano Letters|Review of Scientific/i.test(allText),
@@ -82,7 +83,8 @@ if (!r.pubsRichPub) { pass=false; fails.push('pubs not flagged richPub'); }
 if (r.pubsItemCount !== 4) { pass=false; fails.push('expected 4 migrated items, got '+r.pubsItemCount); }
 if (!r.oldGone) { pass=false; fails.push('old sidebar publications still present'); }
 if (!r.placedBetween) { pass=false; fails.push('pubs not placed between experience and recommendations'); }
-if (!r.previewHasJournal) { pass=false; fails.push('preview did NOT show full citation (journal text missing — year-only strip not bypassed)'); }
+if (r.previewHasJournal) { pass=false; fails.push('preview shows the journal chain; title + year expected'); }
+if (!r.storedHasJournal) { pass=false; fails.push('journal text lost from the stored items'); }
 console.log('\n'+(pass?'PASS':'FAIL')+' — PUBLICATIONS-MAIN-001 Phase 1');
 if (!pass) { fails.forEach(f=>console.log('  ✗ '+f)); process.exitCode = 1; }
-else console.log('  migrated 4 items to a main richPub section between experience & recommendations; old retired; full citations render.');
+else console.log('  migrated 4 items to a main richPub section between experience & recommendations; old retired; title + year render, full citations stored.');

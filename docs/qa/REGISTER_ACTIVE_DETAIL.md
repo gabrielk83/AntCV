@@ -3695,7 +3695,15 @@ _FIXED on a branch 2026-12-24 (cloud routine; `1.51.6947-chatbot-scope`; NOT liv
 
 _verified: 2026-12-24_
 
-_OPEN (found by the cloud routine 2026-12-24; no code change; owner call + docx-worker deploy)._
+_FIXED on a branch 2026-12-24 (PUB-TITLE-YEAR-001; PWA in PR #411, docx-worker `1.14.179-pub-title-year` NOT deployed)._
+
+**Owner decision 2026-12-24:** "fit the preview to the system export; so title and year only". Supersedes the full citation of PUBLICATIONS-MAIN-001 (2026-06-22).
+
+**Fix.** Preview: `AntcvPubLine` (`pwa/antcv-publications-editor.js`), used by the `list_italic` render in `app.js`. Export: `splitPublicationCitation` splits at a spaced dash (hyphen included), never at a colon; pubs sections are recognised by id, so Spanish and Chinese headings follow the rule. Both print "Title - Year". research-formal keeps the full citation in both (PUB-CHAIN-001). The preview line is click-to-edit and used to save its visible text, so a shortened line would have deleted authors, journal and pages on the first click: an untouched line no longer writes, and an edit is merged into the stored citation.
+
+**Tests.** `unit/pub-title-year.test.mjs` 8/8 compares the preview rule with the real `/generate` output; `diag-pub-preview` red on the old build, green after (click, edit, reload, Danish heading, academic style).
+
+**To close.** PR merged, docx-worker deployed, one real export shows title + year. Until the worker is deployed, exports still print the full citation while the preview shows title + year.
 
 **Found.** The preview shows the full citation for the main-column `pubs` section (`richPub`, PUBLICATIONS-MAIN-001, owner 2026-06-22). The docx-worker has no `richPub` handling: `renderSimpleList` still applies PUB-CHAIN-001 (owner 2026-06-18, title + year) and splits at the first em dash, en dash or COLON (`splitPublicationCitation`). Measured on repo `1.14.178` with `/generate`:
 
@@ -3706,10 +3714,6 @@ _OPEN (found by the cloud routine 2026-12-24; no code change; owner call + docx-
 | `Crosstalk: a lens study - Karp, Optics Letters, 2019` | `Crosstalk` + em dash + `2019` (title cut) |
 
 The third case prints a wrong title. The live worker is 1.14.177; not run against it.
-
-**Owner question.** Should an export of `pubs` carry the full citation, as the preview does, or title + year?
-
-**To close.** Decide, then fix the split (a colon inside a title is not a separator) and deploy docx-worker (with row 159).
 
 ## Row 171 — RUN-TESTS-FORCE-EXIT-COUNT-001
 

@@ -4,6 +4,46 @@ Finished rows and their evidence. Split out of `OPEN_REGISTER.md` on 2026-08-26.
 Nothing here needs a nightly slot; it is kept so a back-reference to an old row number still
 resolves. Row text is verbatim.
 
+## Row 168 — JT-READY-LIST-PACKAGED-001 — CLOSED 2026-12-24 (job-tracker nightly, evidence: `list` rev 445 prints the owner-packaged block, 10 rows; ready block 26 real leads, none Submitted / drafted)
+
+_verified: 2026-12-24_
+
+**CLOSED 2026-12-24 (job-tracker nightly, Gabo-PC).** The close condition is met: `gen-runner.py list` on rev 445 printed "NOT QUEUED, owner-packaged (10)" with Thales Denmark, WD 186, Weibel 6, RED Global 207, Siemens 267 + 268, Veo Platform, WSA x2 and Axis; the ready block held 26 real leads (the 12-20 discovery leads included) and no Submitted or drafted row.
+
+_prev verified 2026-12-19_
+
+_FIXED 2026-12-19 (job-tracker nightly, Gabo-PC, Opus 5.5, worktree-isolated; `scripts/job-tracker/gen-runner.py` + `test_ready_list_packaged.py`; no `pwa/` asset, no version consumed)._
+
+**Found.** The owner cleared the clock flag on the hand-packaged rows named by rows 118 and 127. With `queue=False` and no artifact, `unqueued_ready_rows` listed them under "NOT QUEUED but ready ... real JD, no application yet ... flip the clock in the tracker to include one". Rev 441: 10 of 42 listed rows were Submitted / CV drafted / CV/CL drafted with a 📦 package line (Thales Denmark, WD 186, Weibel 6, RED Global 207, Siemens 267 + 268, Veo Platform, WSA x2, Axis). Arming one from that list drafts a duplicate of a package the owner already sent.
+
+**Fix.** `owner_packaged_hit(row)` returns (status hit, package hit) on the same regex and 📦 test `owner_packaged_rows` used; that function now calls it. `unqueued_ready_rows(doc, packaged=False)` keeps real leads only; `packaged=True` returns the hand-packaged rows (with status). `print_unqueued_summary` prints them in a second block, "NOT QUEUED, owner-packaged (n) ... Arming one drafts a duplicate", also when there are no real leads. Eligibility unchanged (report-only).
+
+**Tests.** `test_ready_list_packaged.py`, 22 checks on the real functions: live 12-19 shape split, status carried, each signal alone, closed / default-on / has-application excluded from both lists, `owner_packaged_rows` unchanged, both headers, ready block clean, packaged block alone, silent when empty. Pre-fix source: red (TypeError, no `packaged`). Sabotages by line: split off 8/22, package marker off 2/22, block call off 2/22, early-return call off 1/22; restored 22/22. 38/38 job-tracker python files PASS (`test_owner_packaged` 19, `test_closed_row_gate` 43, `test_jd_archive` unchanged). Live `list` rev 442: ready 25, owner-packaged 10.
+
+**To close.** The next nightly `list` prints the owner-packaged block and no Submitted / drafted row in the ready block.
+
+## Row 161 — POSTING-MAINTENANCE-001 — CLOSED 2026-12-24 (job-tracker nightly, evidence: 26 days since the fix with no SUSPECT on a maintenance URL)
+
+_verified: 2026-12-24_
+
+**CLOSED 2026-12-24 (job-tracker nightly, Gabo-PC).** The second close condition is met: the 14-day window ended 2026-12-12, and no sweep since the 11-28 fix (job-tracker 11-29, 12-04, 12-07, 12-19, 12-24; position-discovery runs incl. 12-20) logged a SUSPECT on a maintenance URL. Tonight: 52 checked, one ERROR (DTU Nanolab jobindex HTTP 502, strike 0/2), no maintenance redirect. The ERROR path stays covered by the 9 checks in `test_check_postings.py`.
+
+_prev verified 2026-11-29_
+
+**RE-VERIFIED 2026-11-29 (job-tracker nightly, Gabo-PC).** Workday answered: `nvidia_2` LIVE (HTTP 200), `postingcheck` misses 0, last_strike cleared. No maintenance redirect tonight, so the ERROR path was not exercised live. Close rule unchanged (an ERROR "maintenance page" line, or 14 days with no maintenance SUSPECT, i.e. 2026-12-12).
+
+_FIXED 2026-11-28 (job-tracker nightly, Gabo-PC, Opus 5.5, worktree-isolated; `scripts/job-tracker/check-postings.py` + `test_check_postings.py`; no `pwa/` asset, no version consumed)._
+
+**Found.** Tonight's sweep: NVIDIA / Interconnect Hardware Engineer (nvidia_2, Workday) read `SUSPECT -> strike 1/2`, "redirected to non-posting page https://static.community.workday.com/maintenance-page.html". Workday was in maintenance; the ad says nothing either way. SUSPECT is soft evidence, so a second maintenance night on a later day would have archived a live posting. Workday hosts many tracked rows (NVIDIA, Ambu, Demant, Danaher), so one long outage could hit several.
+
+**Fix.** `classify`: inside the existing "redirected, final URL has no job path" branch, a final URL whose host or path names maintenance (`_MAINT_URL`: maintenance, /outage, /unavailable.html) or a landing page that says "down for / under / scheduled / planned maintenance" or "we're performing (scheduled) maintenance" (`_MAINT_TEXT`, first 3000 chars) returns ERROR "redirected to a maintenance page". ERROR is in neither grade and never strikes; the strike count holds. A redirect onto another POSTING whose slug says maintenance never reaches the branch (stays LIVE); an un-redirected JD that mentions scheduled maintenance is untouched.
+
+**Tests.** 9 new checks on the real `classify` (Workday URL, maintenance host, two landing-page wordings, ERROR not in HARD/SOFT, detail text, plain off-posting redirect stays SUSPECT, maintenance-technician posting stays LIVE, un-redirected JD stays LIVE). Pre-fix source: 6 red. Sabotages by line: drop URL arm (4 red), drop text arm (2), disable branch (6), break regex (4), move the check ahead of the job-path test (2). Restored: PASS; 37/37 job-tracker python files green.
+
+**Live.** `check --only nvidia_2` (dry run) after the fix: `ERROR -> strike 1/2`, "redirected to a maintenance page https://static.community.workday.com/maintenance-page.html", nothing written. Tonight's applied strike 1 stays; it cannot advance while Workday is in maintenance, and the next LIVE resets it.
+
+**To close.** A sweep prints ERROR "redirected to a maintenance page" for a row and leaves its strike alone, or 14 days pass with no SUSPECT on a maintenance URL.
+
 ## Row 163 — FOLLOWUP-FLAG-DATE-001 — CLOSED 2026-12-19 (job-tracker nightly, evidence: `due` lists both Siemens rows with `since_kind` owner-flag)
 
 _verified: 2026-12-19_

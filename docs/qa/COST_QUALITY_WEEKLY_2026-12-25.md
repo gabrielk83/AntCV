@@ -136,8 +136,10 @@ One request is not evidence for a flip. It does sharpen row 124: the retired tai
 ## 5. Deploy
 
 - **PWA:** no change.
-- **access-relay:** see the deploy line in the run log entry (this run's `model-rates.js` change is the only commit on
-  `workers/access-relay` since the 12-19 deploy `b00f3c02`).
+- **access-relay: DEPLOYED.** This run's `model-rates.js` change (`6e98f8dc`) was the only commit on `workers/access-relay`
+  since the 12-19 deploy `b00f3c02`. `deploy.yml target=access-relay mode=deploy confirm=access-relay` run **51765304168**
+  success (lint, unit-tests, deploy-worker); new version `0860beb9` 2026-12-25T09:46Z; `/health` 200 `auth-41-jt-doc-size`
+  (VERSION string not bumped, as on 12-19).
 - **proxy + demo-proxy: OWED, owner call (row 147).** cv-proxy 2026-11-05T10:07Z, antcv-demo-proxy 2026-11-05T08:38Z.
   A deploy also ships POSTING-GUARD-001. The demo cap now runs six rate tables behind (11-12 … 12-25).
 

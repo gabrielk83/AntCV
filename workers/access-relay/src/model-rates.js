@@ -36,6 +36,12 @@ const RATES = {
   // Both MUST stay longer than 'claude-opus-5' / 'claude-sonnet-5'.
   'claude-opus-5-5':     [4.00, 20.00],   // 2026-09-29 not an AntCV pin — priced so a BYOK/override call meters correctly
   'claude-sonnet-5-5':   [2.00, 10.00],   // 2026-09-29 not an AntCV pin
+  // RATES-2026-12-25-001 (2026-12-25): Claude Opus 5.6 + Sonnet 5.6 are new on platform.claude.com pricing + models overview.
+  //   'claude-opus-5-6'    matched 'claude-opus-5'    -> [5,25]  => 1.25x OVER in and out (real [4,20])
+  //   'claude-sonnet-5-6'  matched 'claude-sonnet-5'  -> [2,10]  => right by accident; explicit so a price split cannot drift
+  // Both MUST stay longer than 'claude-opus-5' / 'claude-sonnet-5'. Neither is an AntCV pin (gen pin stays claude-opus-5-5; swap is an owner call).
+  'claude-opus-5-6':     [4.00, 20.00],   // 2026-12-25 vendor 'start here' model; same price as opus-5-5
+  'claude-sonnet-5-6':   [2.00, 10.00],   // 2026-12-25 not an AntCV pin
   // ANTHROPIC-52-RATES-2026-11-001 (2026-11-12): Fable 5.2 + Mythos 5.2 are new on platform.claude.com pricing at [8,40].
   // Both matched the shorter 'claude-fable-5' / 'claude-mythos-5' keys -> [10,50] = 1.25x OVER in and out. Both MUST stay
   // longer than those keys. Not AntCV pins; priced so a BYOK/override call meters correctly.
@@ -156,6 +162,9 @@ const RATES = {
   'gpt-6-rosalind':      [10.00, 50.00], // 2026-11-19 PROMO price (was [15,75] on 11-05); prompts >272k bill [20,75]
   // OPENAI-GPT6-CYBER-RATES-2026-11-001 (2026-11-12): 'gpt-6-cyber' contains no key -> FALLBACK [3,15] = 6.7x UNDER, strict null.
   'gpt-6-cyber':         [20.00, 100.00], // 2026-11-12 restricted (trusted-access); prompts >272k bill [40,150]
+  // RATES-2026-12-25-001 (2026-12-25): 'gpt-6.2-cyber' is new; it contains no key ('gpt-6-cyber' is not a substring) -> FALLBACK [3,15],
+  // strict null = 13x UNDER in and out.
+  'gpt-6.2-cyber':       [40.00, 200.00], // 2026-12-25 restricted (trusted-access); prompts >272k bill [80,300]
   // OPENAI-RATES-2026-11-19-001 (2026-11-19): GPT-6.2 Astra / Sol are new. 'gpt-6.2-astra' contains no key ('gpt-6-astra' is not a
   // substring) and 'gpt-6.2-sol' neither -> FALLBACK [3,15], strict null (2.7x UNDER on Astra, 1.5x OVER on Sol). 'gpt-6.2-astra-law'
   // bills the same [8,40] and resolves through the 'gpt-6.2-astra' key (longest-key-wins).
@@ -212,6 +221,7 @@ const RATES = {
   'codestral-embed':     [0.15,  0.00],  // 2026-10-15 embedding model, no output price; MUST stay longer than 'codestral'
   'codestral':           [0.30,  0.90],  // 2026-10-15 Codestral 25.08 (codestral-2508 / -latest)
   'mistral-code':        [0.30,  0.90],  // 2026-10-15 mistral-code-latest / mistral-code-fim-latest alias codestral-2508
+  'zai-glm-5-4':         [1.40,  4.40],  // RATES-2026-12-25-001 (2026-12-25) GLM-5.4, new in /v1/models + on the page; matched 'zai-glm' at the same rate by accident; explicit so a split cannot drift
   'zai-glm-5-3-flash':   [0.15,  0.50],  // 2026-10-23 Z.ai GLM 5.3 Flash (ZAI-GLM53-FLASH-RATES-2026-10-001); matched 'zai-glm' [1.4,4.4] = 9x OVER. MUST stay longer than 'zai-glm'.
   'zai-glm':             [1.40,  4.40],  // 2026-10-15 Z.ai GLM 5.3 hosted by Mistral (zai-glm-5-3 / zai-glm-5 / zai-glm-latest; 5-2 at the same rate, see above)
   'glm-5-2':             [1.40,  4.40],  // 2026-10-15 the bare 'glm-5-2' id /v1/models also lists

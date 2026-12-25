@@ -659,3 +659,31 @@ test('the 2026-12-19 new ids stay OUT of the default cascades (pricing is not ad
     }
   }
 });
+
+// RATES-2026-12-25-001 (owner 2026-12-25: "many new agents were released"): full mechanical diff of the Anthropic,
+// OpenAI, Gemini and Mistral pages + /v1/models, 103 rows. New ids keyed: Claude Opus 5.6 / Sonnet 5.6, GPT-6.2 Cyber,
+// GLM-5.4. The new -law / -healthcare configurations resolve through their base key and are pinned here too.
+const VENDOR_CATALOGUE_2026_12_25 = [
+  ['claude-opus-5-6', [4, 20]], ['claude-sonnet-5-6', [2, 10]], ['gpt-6.2-cyber', [40, 200]], ['zai-glm-5-4', [1.40, 4.40]],
+  ['gpt-6.3-astra-law', [8, 40]], ['gpt-6-astra-law', [10, 50]], ['gpt-6.1-terra-healthcare', [1, 5]],
+  ['gpt-6-luna-healthcare', [0.10, 0.50]], ['gpt-5.5-cyber-preview', [12.50, 75]], ['gemini-omni-1.2-flash', [1.50, 9]],
+  ['claude-opus-5-5', [4, 20]], ['claude-sonnet-5', [2, 10]], ['claude-haiku-5-5', [0.10, 0.50]], ['claude-fable-5-2', [8, 40]],
+  ['mistral-large-latest', [0.70, 2.10]], ['gpt-5.5', [5, 30]], ['gpt-5.4-mini', [0.75, 4.5]], ['gemini-2.5-flash', [0.30, 2.50]],
+];
+
+test('the 2026-12-25 new vendor ids resolve to their vendor rate', () => {
+  for (const [id, rate] of VENDOR_CATALOGUE_2026_12_25) assert.deepEqual(rateFor(id), rate, id);
+  // Neighbours undisturbed (longest-key-wins).
+  assert.deepEqual(rateFor('claude-opus-5'), [5, 25]);
+  assert.deepEqual(rateFor('gpt-6-cyber'), [20, 100]);
+  assert.deepEqual(rateFor('zai-glm-5-3'), [1.40, 4.40]);
+  assert.deepEqual(rateFor('zai-glm-5-3-flash'), [0.15, 0.50]);
+});
+
+test('the 2026-12-25 new ids stay OUT of the default cascades (pricing is not adoption)', () => {
+  for (const [id] of VENDOR_CATALOGUE_2026_12_25.slice(0, 4)) {
+    for (const [prov, list] of Object.entries(PROVIDER_MODELS)) {
+      assert.ok(!list.includes(id), id + ' entered the ' + prov + ' cascade — adoption is an owner call');
+    }
+  }
+});

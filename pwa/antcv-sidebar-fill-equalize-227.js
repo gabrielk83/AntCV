@@ -17,7 +17,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.4727-scroll-damper';
+  var VERSION = '1.51.7068-page2-jump';
   if (window.__antcvSidebarEqualize === VERSION) return;
   window.__antcvSidebarEqualize = VERSION;
 
@@ -201,6 +201,17 @@
 
   var t = null;
   var __freezePending = false;
+  // PREVIEW-PAGE2-JUMP-001: true when a page-row sidebar in the preview paper has never
+  // been reconciled by equalize() (a node React just mounted). Cheap: one selector query.
+  function freshSidebar() {
+    try {
+      if (localStorage.getItem('antcv:disable-eq-sync') === '1') return false;
+      var paper = document.querySelector(PAPER_SEL);
+      if (!paper) return false;
+      return !!paper.querySelector(ROW_SEL + ' .antcv-document-sidebar:not([data-antcv-eq-h]),' +
+        ROW_SEL + ' [data-antcv-document-sidebar="true"]:not([data-antcv-eq-h])');
+    } catch (_) { return false; }
+  }
   function schedule() {
     // EDIT-FREEZE-001 (owner 2026-07-14): while a preview field is focused, a
     // keystroke's characterData mutation must NOT re-equalize the sidebar — that
@@ -223,6 +234,16 @@
     // every line insert" is exactly a childList/characterData mutation.
     new MutationObserver(function () {
       if (applying) return;
+      // PREVIEW-PAGE2-JUMP-001 (owner 2026-12-24, "the preview has page 2 jumping"): a
+      // content edit or a sections-updated re-mounts the page rows, and the NEW sidebar
+      // node has none of our inline heights. Until the 60 ms timer fired, it took the
+      // 329 stylesheet's A4 min-height, so page 1 painted ~1000 px tall, page 2 sat
+      // ~85 px low, then both snapped to content height (diag-page2-jump: 1022/h1000 ->
+      // 938/h363 on every edit). A MutationObserver callback runs before paint, so when
+      // a sidebar arrives that this file has never sized (no data-antcv-eq-h), size it
+      // NOW, the way antcv-page-fit.js already fixes the rows. Later mutations keep the
+      // debounced pass. Kill: antcv:disable-eq-sync=1.
+      if (!window.__antcvEditing && freshSidebar()) { clearTimeout(t); equalize(); return; }
       schedule();
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
   } catch (_) {}

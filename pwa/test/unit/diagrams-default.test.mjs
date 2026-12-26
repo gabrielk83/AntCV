@@ -123,7 +123,7 @@ test('docx-client: cycle dg forwarded, PNGs attached before both POSTs; worker p
   assert.equal(c.split('await attachDiagramImages(payload);').length - 1, 2, 'DOCX and PDF paths');
   assert.ok(worker.includes('function renderCvCycle(m, row, ctx, isSidebar, accentHex)'));
   assert.ok(worker.includes('if (__ld && __ld.kind === "cycle") { if (!s.noCycle) out.push(...renderCvCycle('));
-  assert.ok(/var VERSION = "1\.14\.\d+-cv-cycle"/.test(worker), "worker bumped for the cycle renderer");
+  assert.ok(Number((worker.match(/var VERSION = "1\.14\.(\d+)-/) || [])[1]) >= 180, "worker at or past the cycle renderer (1.14.180)");
 });
 
 test('preflight never measures, binds or rewrites a diagram row', () => {

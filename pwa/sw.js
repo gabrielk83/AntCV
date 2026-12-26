@@ -1,4 +1,4 @@
-const CACHE = 'antcv-1.51.7268-danish-ad';
+const CACHE = 'antcv-1.51.7308-panel-churn';
 const SHELL = [
   './manifest.json',
   './antcv-debug-logger.js',

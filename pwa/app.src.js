@@ -46549,7 +46549,12 @@ window.__antcvTxtSame =
                 style: { background: `var(--header-bg, ${Ke})`, height: 8, ...__antcvSeamStyle(ya) },
               }),
           "cv" === Lt
-            ? (() => {
+            ? ((__z = Di, __q = zi) => {
+                // MARGIN-MAIN-BLOCKS-001: the paper's own columns (antcv-margin-main-blocks.js) — tools
+                // + the personal block in main for a margin CV; the editor's section lists stay Di / zi.
+                const __pc = window.__antcvPaperCols ? window.__antcvPaperCols(__z, __q, Lt) : null,
+                  Di = __pc ? __pc.sidebar : __z,
+                  zi = __pc ? __pc.main : __q;
                 const e = zi.find((e) => "experience" === e.type && e.on),
                   t = e ? (e.roles || []).filter((e) => !1 !== e.on) : [],
                   n = (e) => {

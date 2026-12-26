@@ -1882,6 +1882,10 @@ function _applyRetitle(list, o) {
     return (r && Array.isArray(r.sections)) ? r.sections : list;
   } catch (_) { return list; }
 }
+// MARGIN-MAIN-BLOCKS-001 kill switch (the preview projection reads the same key)
+function _marginMainOn() {
+  try { return localStorage.getItem('antcv:disable-margin-main-blocks') !== '1'; } catch (_) { return true; }
+}
 function applyAcademyFormat(list0, o) {
   const list = _applyRetitle(list0, o);
   if (o && !o.on) return _applyRepoLink(list, o);
@@ -1895,6 +1899,7 @@ function applyAcademyFormat(list0, o) {
     const res = window.AntcvAcademyFormat.apply(list, {
       lang: o.language, jdText: jd, company: (o.meta && o.meta.company) || '', role: (o.meta && o.meta.role) || '', name,
       nowYear: _payloadNowYear(), source: o.source, personalInfo: pi,
+      marginMain: _marginMainOn(),   // MARGIN-MAIN-BLOCKS-001: tools + personal block in the main column
     });
     if (!res || !Array.isArray(res.sections)) return list;
     try {
@@ -2999,6 +3004,7 @@ function normalizeSections(raw) {
           ...(s.leadItalic ? { leadItalic: true } : {}),
           ...(s.leadColor ? { leadColor: s.leadColor } : {}),
           ...(s.leadColon ? { leadColon: true } : {}),
+          ...(s.flow === 'inline' ? { flow: 'inline' } : {}),   // MARGIN-MAIN-BLOCKS-001: one dense paragraph
         };
       }
 

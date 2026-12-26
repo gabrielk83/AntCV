@@ -137,3 +137,23 @@ test('validation: margin is accepted, an unknown layout is still refused', async
   assert.equal(res.status, 422);
   assert.ok((await res.text()).includes('two_column, linear, margin'));
 });
+
+// MARGIN-MAIN-BLOCKS-001 (DTU Skylab house CV): a main-column rich_block with flow 'inline' renders as ONE
+// paragraph "Lead: body · Lead: body" (bold leads), the personal block as ordinary lead rows.
+test('margin main blocks: tools flow inline = one paragraph; personal block rows', async () => {
+  const main = sections.filter((s) => s.id !== 'tools');
+  const extraSecs = [
+    { id: 'tools', title: 'TOOLS & METHODS', type: 'rich_block', loc: 'main', leadColon: true, flow: 'inline', items: [{ grp: true, t: 'Group head' }, { b: 'Coordination', t: 'Jira, Confluence' }, { b: 'Quality', t: 'FMEA, DoE' }, { b: 'Empty', t: '[TOOLS - placeholder]' }] },
+    { id: 'personal', title: 'PERSONAL, AVAILABILITY & REFERENCES', type: 'rich_block', loc: 'main', leadColon: true, items: [{ b: 'Interests', t: 'Hiking · board games' }, { b: 'References', t: 'A. Person, Lead' }] },
+  ];
+  const doc = unzipEntry(await gen({ sections: main.concat(extraSecs) }), 'word/document.xml').toString();
+  const paras = doc.split('</w:p>');
+  const tp = paras.filter((p) => texts(p).includes('Coordination'));
+  assert.equal(tp.length, 1, 'tools rows share one paragraph');
+  assert.equal(texts(tp[0]), 'Coordination: Jira, Confluence · Quality: FMEA, DoE');
+  assert.match(tp[0], /<w:b\/>[\s\S]*Coordination: </, 'bold lead');
+  assert.match(tp[0], /<w:jc w:val="both"\/>/, 'justified like the main prose');
+  assert.ok(!texts(doc).includes('Group head') && !texts(doc).includes('[TOOLS'), 'group heads and placeholders drop out');
+  assert.ok(texts(doc).includes('PERSONAL, AVAILABILITY &amp; REFERENCES'));
+  assert.equal(paras.filter((p) => /Interests: |References: /.test(texts(p))).length, 2, 'personal rows stay one per paragraph');
+});

@@ -419,7 +419,10 @@
   }
   function snapRibbon(K) {
     try { localStorage.setItem('antcv:app-load-lang', JSON.stringify({ lang: K, at: Date.now() })); } catch (_) {}
-    try { localStorage.setItem('language', K); localStorage.setItem('uiLang', K); } catch (_) {}
+    // DANISH-AD-CV-001: JSON, as the app reads it (a raw value parsed to 'en' at the next boot), and
+    // move the React selector too, so generate + export use the language the ribbon shows.
+    try { localStorage.setItem('language', JSON.stringify(K)); localStorage.setItem('uiLang', K); } catch (_) {}
+    try { if (typeof window.__antcvLangState === 'function') window.__antcvLangState(K); } catch (_) {}
     try { window.dispatchEvent(new CustomEvent('antcv:language-changed', { detail: { language: K, source: 'app-load' } })); } catch (_) {}
     try { console.info('[babel-relang] ribbon snapped to content language', K, '(no auto-translate)'); } catch (_) {}
   }

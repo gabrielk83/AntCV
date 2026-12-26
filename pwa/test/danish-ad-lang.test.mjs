@@ -127,6 +127,16 @@ test('app.js wiring: app load writes the language as JSON and moves the React se
   assert.equal(get(JSON.stringify('da')), 'da');
 });
 
+test('the plural "PUBLICATIONS & PATENTS" heading has a Danish (and es/zh) title', () => {
+  // The template and antcv-publications-main-757.js title the section in the plural; the map only
+  // had the singular key, so a Danish CV kept the English heading (owner 2026-12-26).
+  const s = readFileSync(path.join(PWA, 'app.js'), 'utf8');
+  assert.equal(s.split('"PUBLICATIONS & PATENTS":"PUBLIKATIONER & PATENTER"').length - 1, 1);
+  assert.equal(s.split('"PUBLICATIONS & PATENTS":"PUBLICACIONES Y PATENTES"').length - 1, 1);
+  assert.equal(s.split('"PUBLICATIONS & PATENTS":"出版物与专利"').length - 1, 1);
+  assert.match(readFileSync(path.join(PWA, 'antcv-publications-main-757.js'), 'utf8'), /title: 'PUBLICATIONS & PATENTS'/);
+});
+
 test('sidecars: ribbon snap and lang bar write JSON and read either form', () => {
   const relang = readFileSync(path.join(PWA, 'antcv-babel-relang.js'), 'utf8');
   assert.match(relang, /localStorage\.setItem\('language', JSON\.stringify\(K\)\)/);

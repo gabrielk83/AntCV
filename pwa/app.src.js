@@ -5276,6 +5276,7 @@ window.__antcvTxtSame =
       "CERTIFICATES & COURSES": "CERTIFIKATER & KURSER",
       EDUCATION: "UDDANNELSE",
       "PUBLICATIONS & PATENT": "PUBLIKATIONER & PATENT",
+      "PUBLICATIONS & PATENTS": "PUBLIKATIONER & PATENTER", // DANISH-AD-CV-001b: the template + publications sidecar title is plural; the singular key missed it, so a Danish CV kept the English heading
       "REGULATORY CONTEXT": "STANDARDER OG COMPLIANCE",
       "ADDITIONAL INFORMATION": "SUPPLERENDE OPLYSNINGER",
       INTERESTS: "INTERESSER",
@@ -5490,6 +5491,7 @@ window.__antcvTxtSame =
       RECOMMENDATIONS: "RECOMENDACIONES",
         EDUCATION: "FORMACIÓN",
         "PUBLICATIONS & PATENT": "PUBLICACIONES Y PATENTE",
+        "PUBLICATIONS & PATENTS": "PUBLICACIONES Y PATENTES",
         "REGULATORY CONTEXT": "CONTEXTO REGULATORIO",
         "ADDITIONAL INFORMATION": "INFORMACIÓN ADICIONAL",
         "WHO I AM": "QUIÉN SOY",
@@ -5579,6 +5581,7 @@ window.__antcvTxtSame =
       RECOMMENDATIONS: "推荐人",
         EDUCATION: "教育背景",
         "PUBLICATIONS & PATENT": "出版物与专利",
+        "PUBLICATIONS & PATENTS": "出版物与专利",
         "REGULATORY CONTEXT": "合规背景",
         "ADDITIONAL INFORMATION": "其他信息",
         "WHO I AM": "个人介绍",

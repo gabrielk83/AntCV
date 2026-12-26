@@ -3180,7 +3180,9 @@ _verified: 2026-12-07_
 
 ## Row 124 — CASCADE-RETIRED-IDS-2026-10-001
 
-_verified: 2026-12-25_
+_verified: 2026-12-26_
+
+**2026-12-26.** owner call made for MISTRAL: chain is now large-latest, medium-latest, mistral-5-flash, small-latest (MISTRAL-CHAIN-2026-12-001, `9bbd0c74`, deployed to both proxies); 2411 / 2407 / medium-2312 / open-mistral-7b gone. STILL OPEN: the Gemini tails (`gemini-2.0-flash`, `gemini-1.5-pro`/`-002`).
 
 **2026-12-25.** off-cycle tune: tails unchanged. FIRST LIVE COST: the 12-24 analysis request fell to `mistral-large-2411` (failed, 159 ms) and `mistral-large-2407` (60 s timeout) before `mistral-medium-latest` answered.
 
@@ -3472,48 +3474,6 @@ _FIXED 2026-11-09 (desktop nightly, Gabo-PC, Opus 5.5, worktree-isolated; `scrip
 
 **Tests.** 4 new checks, red on `5f96a813` (4 FAIL), 102/102 PASS after. The row 137 checks (Subra, Hamamatsu, real must + example, single-item list, envelope floor, envelope's salary band) stay green. Close after the next position-discovery run shows no false skip and no missed medical must.
 
-## Row 147 — PROXY-POSTING-GUARD-UNDEPLOYED-001
-
-_verified: 2026-12-25_
-
-**2026-12-25.** off-cycle tune: cv-proxy + antcv-demo-proxy still on the 11-05 deployments; the demo cap now runs six rate tables behind (11-12 … 12-25). access-relay deployed 12-25 (`0860beb9`).
-
-**2026-12-19.** monthly tune: `wrangler deployments list` cv-proxy 11-05T10:07Z, antcv-demo-proxy 11-05T08:38Z; still undeployed; a deploy would carry five rate tables (11-12, 11-19, 11-25, 12-02, 12-19).
-
-**2026-12-02.** weekly tune: cv-proxy + demo-proxy still on the 11-05 deployments; deploy would carry the 11-12, 11-19, 11-25 and 12-02 rate tables.
-
-**2026-11-25 (weekly tune, Gabo-PC, Opus 5.5):** `wrangler deployments list`: cv-proxy 2026-11-05T10:07Z, antcv-demo-proxy 2026-11-05T08:38Z. Still undeployed; cv-proxy `/health` `3.8.4-brand-ink-match`. A deploy would now carry the 11-12, 11-19 and 11-25 rate tables. Until then the demo cap meters `mistral-large-latest` at Large 3 [0.5,1.5], 1.4x under (row 157). Blocked: owner call.
-
-**2026-11-23 (desktop nightly, Gabo-PC, Opus 5.5, HEAD `140e00bb`):** `wrangler deployments list`: cv-proxy 2026-11-05T10:07Z, antcv-demo-proxy 2026-11-05T08:38Z. Both `/health` `3.8.4-brand-ink-match`. Still undeployed. Blocked: owner call.
-
-_previous:_ verified: 2026-11-22
-
-**2026-11-22 (desktop nightly):** both proxies `/health` still `3.8.4-brand-ink-match`. Still undeployed. Blocked: owner call.
-
-_verified: 2026-11-19_
-
-**2026-11-19 (desktop nightly):** `wrangler deployments list`: cv-proxy last 2026-11-05T10:07Z, antcv-demo-proxy 2026-11-05T08:38Z. Still undeployed. `/health` both `3.8.4-brand-ink-match`. Blocked: owner call.
-
-_verified: 2026-11-18_
-
-**2026-11-18 (desktop nightly, E1 staleness sweep, HEAD 9774bd3a):** still undeployed. `wrangler deployments list`: cv-proxy last 2026-11-05T10:07Z, antcv-demo-proxy 2026-11-05T08:38Z. Blocked: owner call. Kept ACTIVE.
-
-_verified: 2026-11-17_
-
-**Re-verified 2026-11-17 (desktop nightly):** still undeployed. `wrangler deployments list`: cv-proxy last 2026-11-05T10:07Z, antcv-demo-proxy 2026-11-05T08:38Z; live `/health` both `3.8.4-brand-ink-match`. Not deployed here (owner call). Kept OPEN.
-
-_verified: 2026-11-16_
-
-_OPEN (found by desktop nightly 2026-11-16, Gabo-PC, Opus 5.5; no code change; owner call)._
-
-**Found.** `91deec12` POSTING-GUARD-001 (#390, posting integrity guard for JDs and user messages) merged to main 2026-11-05 11:23 +01. `wrangler deployments list`: last cv-proxy deployment 11-05 10:07Z, last antcv-demo-proxy deployment 11-05 08:38Z. Push deploys skip `deploy-worker`; no `deploy.yml` dispatch for either worker since. The guard is not live on either proxy. Same class as DOCX-ROLE-LINE-UNDEPLOYED-001 (11-15). VERSION stays `3.8.4-brand-ink-match` in both sources, so `/health` cannot show the gap.
-
-**Pending on these two workers:** proxy = `91deec12` + `c2c7bf0e` (rates); demo-proxy = `c2da4988` LLM-LOG-SERVER-001 + `91deec12` + `c2c7bf0e`.
-
-**Why not deployed by the nightly.** The guard can reject live JD / message traffic; a false positive blocks generation. Shipping a merged-but-never-live feature to the production proxy is the owner's call, same as the 11-12 tune left it.
-
-**To close.** Owner decides. If yes: bump VERSION in both `workers/{proxy,demo-proxy}/src/index.js` (so `/health` shows it), `gh workflow run deploy.yml -f target=proxy -f mode=deploy -f confirm=proxy`, watch, `/health`, then demo-proxy; one real JD analysis on antcv.pages.dev after. Closes the proxy legs of row 89 too.
-
 ## Row 151 — TAB-CLAIM-WIPE-001
 
 _verified: 2026-11-23_
@@ -3612,7 +3572,9 @@ _OPEN (found by the desktop nightly, Gabo-PC, Opus 5.5, 2026-11-24; owner call; 
 
 ## Row 157 — MISTRAL-LATEST-LARGE4-001
 
-_verified: 2026-12-25_
+_verified: 2026-12-26_
+
+**2026-12-26.** owner "replace mistral models with new mistral models" read as keep Large 4: `mistral-large-latest` stays head, `mistral-large-2512` not added; the D1 `llm_provider_costs` INSERT is the one call left (SQL in `COST_QUALITY_WEEKLY_2026-12-25.md` §2).
 
 **2026-12-25.** off-cycle tune: `/v1/models` alias still Large 4 [0.70,2.10] (seventh check); the head timed out (60 s) on the only request this window; D1 INSERT still NOT applied, SQL in `COST_QUALITY_WEEKLY_2026-12-25.md` §2.
 

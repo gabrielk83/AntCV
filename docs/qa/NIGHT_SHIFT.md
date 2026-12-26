@@ -43,6 +43,7 @@ range. A claim older than its heartbeat + 6h with no activity may be reaped by a
 {"id":"sh_mxa7qitk_g64t","started":"2026-12-05T09:31:23.773Z","host":"Gabo-PC","worktree":"routine-antcv-nightly-mxa7pxk7","branch":"HEAD","range":"1.51.6827-1.51.6846","task":"antcv-nightly 2026-12-05","beat":"2026-12-05T09:31:23.827Z"}
 {"id":"sh_my3pqo7k_7287","started":"2026-12-26T01:00:42.939Z","host":"Gabo-PC","worktree":"diagrams-default","branch":"shift-tmp","range":"1.51.6988-1.51.7007","task":"DIAGRAMS-DEFAULT-001 (re-claim, overtaken): letter diagram + CV cycle diagram default-on (gen-runner + PWA)","beat":"2026-12-26T01:00:42.987Z"}
 {"id":"sh_my4pwrnd_80p1","started":"2026-12-26T17:53:28.898Z","host":"Gabo-PC","worktree":"charming-montalcini-9c15a7","branch":"shift-tmp","range":"1.51.7368-1.51.7387","task":"SKYLAB-MARGIN-DEFAULT-001 (re-claim, 7148 overtaken): PR #421 edge bar + margin main blocks","beat":"2026-12-26T17:53:28.947Z"}
+{"id":"sh_my4qw2v0_3jdl","started":"2026-12-26T18:20:40.991Z","host":"Gabo-PC","worktree":"preview-sidebar","branch":"HEAD","range":"1.51.7408-1.51.7427","task":"GEN-STATUS-CARDS-001 + SECTION-LIST-BY-SETTINGS-001 (re-claim, overtaken at 7389)","beat":"2026-12-26T18:20:41.035Z"}
 <!-- SHIFT:END -->
 
 _No active claims when the block above is empty. Each line is

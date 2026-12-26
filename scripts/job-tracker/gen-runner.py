@@ -784,6 +784,9 @@ CV_SECTIONS = [
     ("cv_outcomes",         "SELECTED OUTCOMES", "Generate the CV SELECTED OUTCOMES section: 5-6 verb-led outcomes, each with a bold lead and a body. Each body follows the RESULTS-LINE FORMULA (v5): [SUPPORTED OUTCOME] + [SCALE OR METRIC] + [MECHANISM OR OPERATIONAL CONTEXT] - e.g. 'Cut LiDAR unit cost 90% (10x) by leading substitute selection and qualification across source, detector and timing trade-offs'. Mix the four impact types (RESULTS-IMPACT-TYPES-001: Performance, Deliverables, Improvements, Business and target audience) and lead with the type this JD asks for most. Use ONLY real, supported numbers; NEVER an unsupported superlative; do not repeat the leading clause of a role bullet; do not combine unrelated achievements to fill a line. Return one per line as 'LEAD / body'."),
     ("cv_core",             "CORE COMPETENCIES", "Generate the CV CORE COMPETENCIES table: 6 rows, each 'The role needs | What I bring, with proof' (left: the JD need in its own words; right: what he delivers on it plus the proof). ROLE-SPECIFIC (V5-FOCUS-PRIORITIES-001, owner ruled v5 authoritative 2026-07-21 - this REPLACES the former 'backward-looking, role-independent' rule): the FIRST THREE rows MUST MIRROR the three ranked employer priorities of THIS job description, in the SAME ORDER, as short evidence-based labels; the remaining rows carry the candidate's other strongest supporting competencies. Every row must be drawn from the candidate's REAL experience - NEVER invent or stretch a competency just to match a priority; if the candidate cannot genuinely cover a priority, use the nearest real adjacent strength instead, stated in the KERNEL'S OWN WORDING - NEVER synthesise a new technical noun-compound from adjacent kernel words (no 'thermal packaging' from separate 'thermal' + 'packaging' facts; COMPOUND-BACKED-001)."),
     ("cv_specialization",   "SPECIALISATION",    "Write the CV SPECIALISATION / positioning line for the header: AT MOST THREE short concepts separated by ' • ' (a bullet), tailored to THIS role's domain and drawn from the candidate's real strengths. NOT a sentence, no company name, no punctuation at the end. Return ONLY the line."),
+    # DIAGRAMS-DEFAULT-001 / CV-CYCLE-001 (owner 2026-12-19 + 2026-12-24): the margin CV's circular cycle
+    # diagram, last main-column block (cv_cycle). Parsed by _cycle_from(); facts only from the CV itself.
+    ("cv_cycle",            "CV CYCLE",          "Write the CV CYCLE DIAGRAM: how this candidate works in a role like this one, as a FIVE-step cycle drawn as rounded cards on a ring around a hub. Return EXACTLY SIX lines and nothing else: line 1 'Hub: <1-2 words, max 12 characters, what drives the cycle> | <3-5 words>'; lines 2-6 'Title | detail', one per step in order, title 1-2 words (max 14 characters), detail 4-8 words (max 46 characters) naming a real method, tool or result from the CANDIDATE PROFILE that this job needs. Use ONLY numbers that stand in the candidate profile; no invented numbers, tools, employers or results; no dashes, arrows or parentheses; no full stops."),
 ]
 CL_SECTIONS = [
     ("cl_opening",          "Opening",           "Write the COVER LETTER OPENING line (1-2 first-person sentences): a specific, engaging hook that names the role and gives a genuine, concrete reason this candidate is drawn to it - NOT a flat 'I am applying for the X position at Y'. Calm professional register, no filler, no greeting line, no name."),
@@ -796,6 +799,9 @@ CL_SECTIONS = [
     # end-block (Professional summary / How I operate). Kept out of CL_SECTIONS so the
     # nightly stops paying for a section the v5 letter no longer renders.
     ("cl_closure",          "Closure",           "Write the COVER LETTER CLOSURE (1-2 first-person sentences): a warm, confident sign-off that INVITES a conversation and points at the concrete value the candidate would bring to THIS employer. Do NOT restate why the candidate is drawn to the role (the opening already does that); focus on the invitation and the value. Not generic boilerplate. No 'Sincerely'/signature line, no name."),
+    # DIAGRAMS-DEFAULT-001 / LETTER-DIAGRAM-001 (owner 2026-11-25 + 2026-12-24): the letter's workflow /
+    # architecture / loop row, stored last in WHAT I BRING (the app's default host). Parsed by _letter_diagram_from().
+    ("cl_diagram",          "LETTER DIAGRAM",    "Write the COVER LETTER DIAGRAM: ONE small workflow or architecture idea for the work the candidate would do at THIS employer. Return EXACTLY TWO lines and nothing else: line 1 = 'Workflow: <name of 2-5 words>', or 'Architecture: <name>' when the job is about systems, platforms or products, or 'Loop: <name>' when it is about improvement or control (Danish letters: 'Arbejdsgang:' / 'Arkitektur:' / 'Kredsløb:'; Swedish letters: 'Arbetsflöde:' / 'Arkitektur:' / 'Loop:'); line 2 = 3 to 5 steps in order separated by ' → ', each 'Step (detail)' with a step of 1-3 words (max 18 characters) and a detail of 2-5 words (max 34 characters). Steps are concrete to the job description and use methods that stand in the candidate profile; no invented numbers, tools or results; no full sentences; no parentheses inside a detail."),
     ("cl_slogan",           "SLOGAN",            "Write ONE cover-letter HEADLINE (the slogan), a single line of 4 to 13 WORDS (V5-SLOGAN-ROLE-001, v5 §1 'outcome-oriented headline LINKED TO THE ROLE'). SHORTER, SHARPER AND MORE MEMORABLE SCORES HIGHER - 13 is a hard ceiling, NOT a target; use the FEWEST words that still land the point. PREFERRED SHAPE: 'A [candidate's real role identity] WHO [concrete, role-specific value verb + domain object]' - the GOLD STANDARD is 'A PROJECT MANAGER WHO MOVES OPTICAL HARDWARE FROM LAB TO SCALABLE DELIVERY' - and FUSE impact with the candidate's PERSONALITY where a word can carry both (SLOGAN-PERSONALITY-IMPACT-001: 'TURNS MEASURED LIGHT INTO SHIPPED PRODUCT' - 'measured' is both temperament and metrology); a vague tagline that could head ANY letter is a FAILURE. ORGANISING PRINCIPLE = THE ROLE + THE OUTCOME: name what this ROLE does and the concrete OUTCOME the candidate moves it toward - e.g. 'Moving optical hardware from lab to scalable delivery' (8) or 'Project manager turning lab optics into product' (7). It must read as THIS role, not as a generic personal tagline. SECONDARY (never at the cost of the role linkage or of brevity): if an EMPLOYER BRAND block is present you MAY echo its register/tone, but NEVER name the company and NEVER invent a company value. Hard limits: 4-13 words, no trailing period, no quotation marks. Return ONLY the line."),
 ]
 
@@ -886,6 +892,8 @@ def build_plan(profile, meta, tier):
     max_tokens = 1600 if tier == "high" else 1100
     secs = []
     for sid, title, ask in (CV_SECTIONS + CL_SECTIONS):
+        if sid in DIAGRAM_SECTIONS and not DIAGRAMS_ON:
+            continue   # DIAGRAMS-DEFAULT-001: --no-diagrams
         secs.append({
             "id": sid, "title": title,
             "prompt": {
@@ -2294,6 +2302,145 @@ def fit_to_pages(cv, cl, jd, pi, meta, language, max_pages=2, max_iters=4):
         steps.append(f"{what} -> {pages}pg")
     return pages, steps
 
+# ── DIAGRAMS-DEFAULT-001 (owner 2026-12-24): diagrams by default in generated applications ───────────
+# Two rich_block rows the app draws (pwa/antcv-letter-diagram.js + pwa/antcv-diagrams-default.js) and the
+# docx-worker renders: the letter's workflow row (LETTER-DIAGRAM-001) last in WHAT I BRING, and the margin
+# CV's cycle (CV-CYCLE-001) as a cv_cycle section, the last main block. A model answer that does not parse,
+# or that carries a number the CV does not hold, falls back to a template with no numbers. --no-diagrams
+# drops both sections from the plan and the rows from the result.
+DIAGRAMS_ON = True
+DIAGRAM_SECTIONS = ("cl_diagram", "cv_cycle")
+_DG_LEADS = {
+    "flow":   {"en": "Workflow", "da": "Arbejdsgang", "sv": "Arbetsflöde"},
+    "layers": {"en": "Architecture", "da": "Arkitektur", "sv": "Arkitektur"},
+    "loop":   {"en": "Loop", "da": "Kredsløb", "sv": "Loop"},
+    "cycle":  {"en": "Cycle", "da": "Cyklus", "sv": "Cykel"},
+}
+_DG_LEAD_KIND = {"workflow": "flow", "arbejdsgang": "flow", "arbetsflöde": "flow", "architecture": "layers",
+                 "arkitektur": "layers", "loop": "loop", "kredsløb": "loop"}
+_DG_TEMPLATE = {
+    "en": ("First 90 days", [("Understand", "users and data"), ("Prototype", "one task"), ("Measure", "before and after"), ("Scale", "with the owners")]),
+    "da": ("De første 90 dage", [("Forstå", "brugere og data"), ("Prototype", "én opgave"), ("Mål", "før og efter"), ("Udbred", "sammen med ejerne")]),
+    "sv": ("De första 90 dagarna", [("Förstå", "användare och data"), ("Prototyp", "en uppgift"), ("Mät", "före och efter"), ("Skala", "med ägarna")]),
+}
+# same texts as pwa/antcv-diagrams-default.js DEF (no numbers: the facts belong to the candidate)
+_CYCLE_DEFAULT = {
+    "en": ("How I work: the delivery cycle", "Users", "and customers drive every step", [
+        ("Listen", "Users and customers: interviews, demos"), ("Plan", "Requirements and scope, agreed early"),
+        ("Build", "Small steps, reviewed with the team"), ("Verify", "Tests and reviews against the need"), ("Improve", "Lessons fed into the next round")]),
+    "da": ("Sådan arbejder jeg: leverancecyklussen", "Brugerne", "og kunderne styrer hvert trin", [
+        ("Lyt", "Brugere og kunder: interviews, demoer"), ("Planlæg", "Krav og omfang, aftalt tidligt"),
+        ("Byg", "Små skridt, gennemgået med teamet"), ("Verificér", "Test og review mod behovet"), ("Forbedr", "Erfaringer ind i næste runde")]),
+    "sv": ("Så arbetar jag: leveranscykeln", "Användarna", "och kunderna styr varje steg", [
+        ("Lyssna", "Användare och kunder: intervjuer, demos"), ("Planera", "Krav och omfattning, tidigt överens"),
+        ("Bygg", "Små steg, granskade med teamet"), ("Verifiera", "Tester och granskning mot behovet"), ("Förbättra", "Lärdomar in i nästa runda")]),
+}
+_CYCLE_HEAD = {"en": "How I work: the {name} cycle", "da": "Sådan arbejder jeg: {name}", "sv": "Så arbetar jag: {name}"}
+_DG_ARROW = re.compile(r"\s*(?:→|➔|➜|⟶|⇒|-{1,2}>|=>)\s*")
+
+def _dg_lang(language):
+    return language if language in _DG_TEMPLATE else "en"
+
+def _dg_clean(s, maxlen):
+    t = re.sub(r"[()|→*_]", " ", str(s or ""))
+    t = re.sub(r"\s*[–—]\s*", ", ", t)
+    t = re.sub(r"\s+", " ", t).strip().rstrip(".").strip()
+    if len(t) <= maxlen: return t
+    cut = t[:maxlen + 1].rsplit(" ", 1)[0]
+    return cut.rstrip(",;: ")
+
+def _dg_row(kind, name, steps, note, language):
+    lead = _DG_LEADS[kind].get(_dg_lang(language), _DG_LEADS[kind]["en"])
+    t = " → ".join(lab + (" (" + det + ")" if det else "") for lab, det in steps)
+    return {"b": lead + (": " + name if name else ""), "t": t + (" | " + note if note else ""), "dg": kind}
+
+def _dg_numbers_ok(text, source):
+    src = re.sub(r"[\s,.]", "", source or "")
+    return all(re.sub(r"[,.]", "", n) in src for n in re.findall(r"\d+(?:[.,]\d+)?", text or ""))
+
+def _letter_diagram_from(text, language, source):
+    """Model answer -> letter diagram row; the template when it does not parse or invents a number."""
+    kind, name, steps = None, "", []
+    for ln in (text or "").splitlines():
+        t = ln.strip().strip("*_").strip()
+        if not t: continue
+        m = re.match(r"(?i)^(workflow|arbejdsgang|arbetsflöde|architecture|arkitektur|loop|kredsløb)\s*[:：]\s*(.*)$", t)
+        body = t
+        if m:
+            kind = kind or _DG_LEAD_KIND[m.group(1).lower()]
+            body = m.group(2)
+            if len(_DG_ARROW.findall(body)) < 2:
+                name = name or _dg_clean(body, 60); continue
+            # "Workflow: name: A → B → C" on one line
+            mm = re.match(r"^([^→:]{2,60}):\s+(.*)$", body)
+            if mm and len(_DG_ARROW.findall(mm.group(1))) == 0: name, body = _dg_clean(mm.group(1), 60), mm.group(2)
+        if len(_DG_ARROW.findall(body)) >= 2 and not steps:
+            for p in _DG_ARROW.split(body):
+                p = p.strip().rstrip(".")
+                if not p: continue
+                pm = re.match(r"^(.{1,40}?)\s*\((.*)\)\s*$", p)
+                lab, det = (pm.group(1), pm.group(2)) if pm else (p, "")
+                lab, det = _dg_clean(lab, 28), _dg_clean(det, 60)
+                if lab: steps.append((lab[:1].upper() + lab[1:], det))
+    ok = kind and 3 <= len(steps) <= 5 and _dg_numbers_ok(" ".join(a + " " + b for a, b in steps) + " " + name, source)
+    if not ok:
+        nm, st = _DG_TEMPLATE[_dg_lang(language)]
+        return _dg_row("flow", nm, st, "", language), False
+    return _dg_row(kind, name, steps, "", language), True
+
+def _cycle_from(text, language, source):
+    """Model answer -> (cv_cycle section, parsed?); the delivery-cycle default when it does not parse."""
+    hub, hubline, nodes = "", "", []
+    for ln in (text or "").splitlines():
+        t = re.sub(r"^\s*(?:[-*•]|\d+[.)])\s*", "", ln.strip()).strip("*_").strip()
+        if not t or "|" not in t: continue
+        a, b = [x.strip() for x in t.split("|", 1)]
+        mh = re.match(r"(?i)^(hub|nav|knudepunkt|centrum)\s*[:：]\s*(.*)$", a)
+        if mh and not hub:
+            hub, hubline = _dg_clean(mh.group(2), 14), _dg_clean(b, 40); continue
+        if len(nodes) < 5:
+            lab = _dg_clean(re.sub(r"(?i)^(title|titel)\s*[:：]\s*", "", a), 18)
+            if lab: nodes.append((lab[:1].upper() + lab[1:], _dg_clean(b, 52)))
+    lg = _dg_lang(language)
+    allt = " ".join([hub, hubline] + [a + " " + b for a, b in nodes])
+    parsed = bool(hub) and len(nodes) >= 4 and _dg_numbers_ok(allt, source)
+    if parsed:
+        head = _CYCLE_HEAD[lg].format(name=hub.lower() if lg == "en" else hub)
+        if lg == "en" and hub.lower() in ("users", "customers", "people"): head = _CYCLE_DEFAULT["en"][0]
+    else:
+        head, hub, hubline, nodes = _CYCLE_DEFAULT[lg]
+    row = _dg_row("cycle", hub, nodes, hubline, language)
+    return {"id": "cv_cycle", "title": head.upper(), "type": "rich_block", "loc": "main", "on": True,
+            "leadColon": False, "auto": True, "items": [row]}, parsed
+
+def add_diagrams(cv, cl, sections, language="en"):
+    """DIAGRAMS-DEFAULT-001: put the letter diagram (last row of WHAT I BRING, else before the Goal line of
+    HOW I WILL CONTRIBUTE) and the cv_cycle section (end of the CV) into the built sections. Idempotent."""
+    if not DIAGRAMS_ON: return cv, cl
+    raw = lambda sid: (sections.get(sid) or {}).get("result") or ""
+    source = json.dumps(cv, ensure_ascii=False) + " " + json.dumps(cl, ensure_ascii=False)
+    def has_dg(arr, kinds):
+        return any(isinstance(i, dict) and i.get("dg") in kinds for s in arr for i in (s.get("items") or []))
+    if not has_dg(cl, ("flow", "loop", "layers")):
+        row, ok = _letter_diagram_from(raw("cl_diagram"), language, source)
+        host = None
+        for hid in ("bring", "contribute"):
+            h = _ov_find(cl, hid)
+            if h and h.get("type") == "rich_block" and h.get("on") is not False and isinstance(h.get("items"), list) and h["items"]:
+                host = h; break
+        if host is not None:
+            items = list(host["items"]); at = len(items)
+            if host.get("id") == "contribute" and at >= 2 and not items[-1].get("mk") and items[-2].get("mk"): at -= 1
+            items.insert(at, row); host["items"] = items
+            print("   [diagram] letter %s row in %s: %s" % ("model" if ok else "TEMPLATE", host["id"], row["b"]))
+        else:
+            print("   [diagram] letter: no WHAT I BRING / HOW I WILL CONTRIBUTE section to hold it")
+    if not has_dg(cv, ("cycle",)):
+        sec, ok = _cycle_from(raw("cv_cycle"), language, source)
+        cv = list(cv) + [sec]
+        print("   [diagram] cv cycle %s: %s" % ("model" if ok else "DEFAULT", sec["items"][0]["b"]))
+    return cv, cl
+
 def build_structured_sections(sk, sections, company, role, language="en", hm=""):
     """Overlay the 8 generated sections onto a copy of the me() skeleton,
     converting each into the app's native structured shape. Returns (cv, cl)."""
@@ -2548,6 +2695,7 @@ def build_structured_sections(sk, sections, company, role, language="en", hm="")
     known = [s for sid in V5_ORDER for s in cl if s.get("id") == sid]
     cl = known + [s for s in cl if s.get("id") not in V5_ORDER]
     cl = _localise_cl_labels(cl, language)
+    cv, cl = add_diagrams(cv, cl, sections, language)   # DIAGRAMS-DEFAULT-001
     return cv, cl
 
 # Standing 3-concept specialisation line (SPEC-CATCHY-001) per language — the
@@ -2953,8 +3101,11 @@ def main():
         p.add_argument("--no-checklist", dest="checklist", action="store_false", help="skip The Checklist (course CV checklist, compendium p 22); it runs by default")
         p.add_argument("--no-guards", dest="guards", action="store_false", help="skip the fact guard + echo check (TEXT-GUARDS-001); they run by default")
         p.add_argument("--nli", action="store_true", help="also run the local NLI claim check (FACT-GUARD-NLI-001; needs ~/.antcv/nli-venv, slower)")
+        p.add_argument("--no-diagrams", dest="diagrams", action="store_false", help="no letter diagram and no CV cycle diagram (DIAGRAMS-DEFAULT-001; on by default)")
     sub.add_parser("health", help="check every artifacts[uk].application_id resolves to a live cloud app")
     args = ap.parse_args()
+    global DIAGRAMS_ON
+    DIAGRAMS_ON = getattr(args, "diagrams", True)
     if args.cmd == "list": cmd_list(args)
     elif args.cmd == "run": cmd_run(args)
     elif args.cmd == "health": cmd_health(args)

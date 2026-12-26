@@ -347,6 +347,16 @@ export function computeTableWidthDxa(docSections, docType) {
 // orphan-export-preflight sidecar with a hard 12s timeout and a no-op fallback.
 // The sidecar mutates payload.sections in place (whole-string replacements), so a
 // late resolution after the race simply misses this export — never corrupts it.
+// DIAGRAMS-DEFAULT-001 / CV-CYCLE-001: each CV cycle row gets a PNG of the SVG the preview shows
+// (pwa/antcv-diagrams-default.js); the worker places it, or draws a loop table without one. Bounded (6 s
+// inside the sidecar), swallow-all; antcv:disable-cv-cycle drops the rows instead.
+async function attachDiagramImages(payload) {
+  try {
+    const dd = (typeof window !== 'undefined') && window.AntcvDiagramsDefault;
+    if (dd && typeof dd.attachPngs === 'function') await dd.attachPngs(payload);
+  } catch (_) { /* the export must never fail because of a diagram */ }
+}
+
 async function runOrphanPreflight(payload) {
   try {
     const pf = (typeof window !== 'undefined') && window.AntcvOrphanExportPreflight;
@@ -531,6 +541,7 @@ export async function exportDocxViaWorker({
   placeholderGate(payload);
   await runOrphanPreflight(payload);
   runAcademyBalance(payload);   // ACADEMY-BALANCE-001: after the preflight, before the POST
+  await attachDiagramImages(payload);   // DIAGRAMS-DEFAULT-001: cycle PNGs last (the payload text is final)
 
   const headers = { 'Content-Type': 'application/json' };
   const secret = (typeof window !== 'undefined' && window.ANTCV_DOCX_SECRET) || '';
@@ -2924,7 +2935,7 @@ function normalizeSections(raw) {
           if (!b && !t) return null;
           // mk: true (default bullet) or a custom emoji string — pass through as-is.
           // LETTER-DIAGRAM-001: the explicit diagram kind travels with the row (the lead alone also marks it)
-          const dg = (row.dg === 'flow' || row.dg === 'loop' || row.dg === 'layers') ? { dg: row.dg } : {};
+          const dg = (row.dg === 'flow' || row.dg === 'loop' || row.dg === 'layers' || row.dg === 'cycle') ? { dg: row.dg } : {};   // + DIAGRAMS-DEFAULT-001 cycle
           return row.mk ? { b, t, mk: (typeof row.mk === 'string' ? row.mk : true), ...dg } : { b, t, ...dg };
         }).filter(Boolean);
         let noDiagram = false;
@@ -4408,6 +4419,7 @@ export async function exportPdfViaWorker(opts) {
   placeholderGate(payload);
   await runOrphanPreflight(payload);
   runAcademyBalance(payload);   // ACADEMY-BALANCE-001: after the preflight, before the POST
+  await attachDiagramImages(payload);   // DIAGRAMS-DEFAULT-001: cycle PNGs last (the payload text is final)
 
   const headers = { 'Content-Type': 'application/json', 'Accept': 'application/pdf' };
   const secret = (typeof window !== 'undefined' && window.ANTCV_DOCX_SECRET) || '';

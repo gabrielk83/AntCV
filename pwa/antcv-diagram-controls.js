@@ -28,7 +28,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.7348-diagram-switch';
+  var VERSION = '1.51.7388-diagram-switch';
   if (typeof window === 'undefined') return;
   try { if (localStorage.getItem('antcv:disable-diagram-controls') === '1') return; } catch (_) { return; }
 

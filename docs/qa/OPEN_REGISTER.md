@@ -154,6 +154,7 @@ citing an old number may mean either row — the ID disambiguates.
 | 170 | `EXPORT-PUB-CITATION-001` | 2026-12-24 | SHIPPED 2026-12-24 (owner: title + year only, preview = export; PUB-TITLE-YEAR-001, `1.51.6967-pub-title-year` #412 + docx-worker `1.14.179` deployed); one real export, then CLOSE |
 | 171 | `RUN-TESTS-FORCE-EXIT-COUNT-001` | 2026-12-26 | ADVANCED 2026-12-26 (desktop nightly): cause proven, runner FIXED; open leg: 3 `--test-force-exit` lines in `deploy.yml` (owner). OPEN (cloud routine 2026-12-24): the pwa suite reports a different test count per run (2223-2244, 0 fail); `--test-force-exit` is the suspect; all files pass one by one |
 | 173 | `CLUSTER-AI-RANK-BASIS-001` | 2026-12-26 | (demand-seed run 2026-12-26) — AI r2 in pm_process and r1 in consulting have no posting-share basis; tally product-manager + consulting ads (n ≥ 50 each), then keep or move. |
+| 175 | `DEPLOY-STALE-OVERWRITE-001` | 2026-12-26 | OPEN (desktop nightly 2026-12-26; owner call): two close pushes to main can deploy out of order, so the older build goes live last. Seen once, restored. Fix: check out `main` in the deploy job (`deploy.yml`) |
 
 ---
 

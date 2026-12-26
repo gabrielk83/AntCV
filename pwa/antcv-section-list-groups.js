@@ -43,7 +43,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.7348-diagram-switch';
+  var VERSION = '1.51.7388-diagram-switch';
   if (window.__antcvSectionListGroups === VERSION) return;
   window.__antcvSectionListGroups = VERSION;
 

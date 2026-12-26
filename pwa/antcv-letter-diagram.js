@@ -30,7 +30,7 @@
  */
 (function (root) {
   'use strict';
-  var VERSION = '1.51.7348-diagram-switch';
+  var VERSION = '1.51.7388-diagram-switch';
 
   var LEADS = {
     flow: { en: 'Workflow', da: 'Arbejdsgang', es: 'Flujo', zh: '工作流程' },

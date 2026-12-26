@@ -2968,7 +2968,9 @@ unattended fix. Kept ACTIVE.
 
 ## Row 117 — CLUSTER-GLOBAL-SINGLE-JD-DOMINANCE-001
 
-_verified: 2026-12-07_
+_verified: 2026-12-26_
+
+**2026-12-26 (demand-seed, desktop, read-only wrangler SELECT after the push):** `weight_sum ≥ 1`: `consulting` 18/20 (was 11/20 on 12-07), `photonics_eng` 20/20, `pm_process` 20/20, `executive` 15/20, `research_phd` 14/20; other five 0/20. The split grew for the first time since 11-22. Owner design decision still owed.
 
 **2026-12-07 (weekly demand-seed, cloud routine, Cloudflare connector SELECT after the relay push):** split unchanged. `weight_sum ≥ 1`: `photonics_eng` 20/20, `pm_process` 20/20, `executive` 15/20, `research_phd` 14/20, `consulting` 11/20; other five 0/20. `weight_sum ≤ 0.4` research rows: data_analytics, engineering_software, finance, medical_secretary, people_soft 20 each; consulting 4, research_phd 4, executive 2, pm_process 0, photonics_eng 0. Owner design decision still owed.
 
@@ -3120,7 +3122,9 @@ storage-layer cleanup, no user impact while the render mitigation holds.
 
 ## Row 125 — MEDSEC-CLUSTER-001
 
-_verified: 2026-12-07_
+_verified: 2026-12-26_
+
+**2026-12-26 (demand-seed, desktop Gabo-PC): full run, cluster re-ranked; coding check DONE.** DK: Jobnet BFF search (`q=lægesekretær`, `q=sundhedsadministrativ koordinator`): 62 secretary ads with full body, 55 after near-duplicate removal, 24 in East Denmark, mostly hospitals. SE: JobTech 158 hits, 19 in Skåne län. Pooled with October (n=49): admin 6→3, experience 14→7, pressure 16→11, booking 15→13, coding 19→16, EPR 7→6; service 3→5, journal 5→10, IT 11→14, language 10→15, confidentiality 13→19. The 12-05 coding count 15/15 was a pattern fault (`KVÅ` inside "sjukvård"): explicit coding 5/19, "registrering" 13/19. The October SE confidentiality share 83% was the Region Skåne public-records footer: 0/19 without it. Jobindex answered 502 on all feeds. OPEN: name Jobnet as the primary Danish source in the stored prompts (owner).
 
 **2026-12-07 (weekly demand-seed, cloud routine): cluster re-confirmed on a small DK-only sample; SE leg blocked again.** `jobsearch.api.jobtechdev.se` CONNECT 403 from the cloud egress (seventh cloud week), so the 12-05 Region Skåne boilerplate check behind the coding (r19) promotion candidate could not run; coding stays r19. Jobindex RSS `q=lægesekretær`: 20 items, 15 secretary-type hosted titles. Jobindex answered 429 after the 5th `/jobannonce/h<id>` body (1.2 s delay), then refused connections; retries at 6 s and 12 s spacing failed, so the leg stopped there. DK n=5, all general practice (Vallensbæk Strand, Roskilde, Svenstrup, Kolding, h1719940): reception 5, team 5, admin 5, booking 5, service 4, independent 4, pathway 4, experience 4, pressure 4, structure 4, education 3, EPR 1, language 1, IT 1, clinic-assistant 1, journal 0, flex 0, confidential 0, referral 0, coding 0. No rank moves. Education r4 pin and clinic-assistant r20 hold. D1 `medical_secretary` 20 rows, ranks 1..20, 0 JD rows. Next run: slower Jobindex pacing (≥ 5 s) from the start.
 
@@ -3599,3 +3603,14 @@ _OPEN (cloud routine 2026-12-24; test tooling, no code change)._
 
 **To close.** Give `prv004-procbusy` its own forced exit (or unref the timer), drop the flag for the rest, and get the same count on 3 runs.
 
+## Row 173 — CLUSTER-AI-RANK-BASIS-001
+
+_verified: 2026-12-26_
+
+_OPEN (demand-seed run 2026-12-26; data question, no code change)._
+
+**Found.** The routine ranks on posting share. AI at r2 in `pm_process` (since 2026-08-01) and r1 in `consulting` (since 2026-08-14) was set on growth rates, wage premium and firm adoption. Shares seen now: 7% of 330 Swedish project-manager ads outside construction name AI, against planning 72, risk 60, budget 54, stakeholder 51%. AI Pulse puts AI in 20% of consulting ads (method not stated).
+
+**Not moved.** The Swedish sample has project managers only; `pm_process` also covers product and process roles. Consulting had 7 usable ads. In D1 both clusters are mostly JD rows (row 117), so the effect is on the client seed.
+
+**To close.** Tally product-manager and consulting ads (n ≥ 50 each), then keep or move the two items on share.

@@ -28,7 +28,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.7389-diagram-editor';
+  var VERSION = '1.51.7409-list-by-settings';
   if (typeof window === 'undefined') return;
   try { if (localStorage.getItem('antcv:disable-diagram-controls') === '1') return; } catch (_) { return; }
 
@@ -148,7 +148,7 @@
   function entries() {
     var X = window.AntcvSectionListExtras;
     if (!X || typeof X.register !== 'function') return false;
-    X.register({ id: 'letter-diagram', doc: 'cl', order: 1,
+    X.register({ id: 'letter-diagram', doc: 'cl', order: 1, group: 'diagrams',
       from: null,
       label: function (L) { var f = findLetter(cur('cl')); return pick(LABEL[(f && f.model.kind) || 'flow'], L); },
       isOn: function () { var f = findLetter(cur('cl')); return !!(f && !f.hidden); },
@@ -157,7 +157,7 @@
       isEditing: function () { var E = window.AntcvDiagramEditor; return !!(E && E.isOpen('letter')); },
       panel: function (L) { var E = window.AntcvDiagramEditor; return E ? E.panel('letter', L) : null; },
       note: function (L) { var f = findLetter(cur('cl')); return f ? pick(NOTE.inLetter, L) + ' · ' + f.model.steps.length + ' ' + pick(NOTE.steps, L) : pick(NOTE.none, L); } });
-    X.register({ id: 'cycle-diagram', doc: 'cv', order: 8,
+    X.register({ id: 'cycle-diagram', doc: 'cv', order: 8, group: 'diagrams',
       label: LABEL.cycle, from: function () { return findCycle(cur('cv')) ? 'cv_cycle' : null; },
       isOn: function () { var f = findCycle(cur('cv')); return !!(f && !f.hidden); },
       setOn: function (on) { setCycle(on); },

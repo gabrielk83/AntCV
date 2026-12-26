@@ -37,13 +37,21 @@
  *      (the CV cycle diagram plugs in here): { id, doc:'cv'|'cl', label:{en,da,es,zh},
  *      from:'<section id>' | null, isOn():bool, setOn(bool) | null, note:{en,da} | fn }.
  *
+ * SECTION-LIST-BY-SETTINGS-001 (owner 2026-12-26, decision D1: "no type keep spread by the settings - but
+ * change the controls pending on the selected settings"): settings() reads the CV layout
+ * (antcv:cvLayout), the house format, the writing style and the job ad. Extras rows carry a group
+ * (house / content / research / diagrams) and a when(settings) test: the house-format rows show only
+ * on the margin layout, a Research group (publications, the side-panel patent) shows for a research
+ * job or the research-formal style, Diagrams shows everywhere. The "hidden by house format" pill is
+ * drawn only while the house format applies, and the empty Side panel header is hidden on Linear.
+ *
  * React safety: rows and headers get data-attributes only (CSS draws labels, pills and
  * switches); the Extras node is a sidecar-owned sibling inserted before the panel's
  * DETAILS block and re-inserted if React drops it. Kill: antcv:disable-section-list-groups=1.
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.7389-diagram-editor';
+  var VERSION = '1.51.7409-list-by-settings';
   if (window.__antcvSectionListGroups === VERSION) return;
   window.__antcvSectionListGroups = VERSION;
 
@@ -60,6 +68,16 @@
     return (v === 'da' || v === 'es' || v === 'zh' || v === 'sv' || v === 'no') ? v : 'en';
   }
   function docKind() { var d = readJSON('doc'); return d === 'cl' ? 'cl' : 'cv'; }
+  function settings() {
+    var lay = 'margin';
+    try { lay = typeof window.__antcvCvLayout === 'function' ? String(window.__antcvCvLayout() || 'margin') : (ls('antcv:cvLayout') || 'margin'); } catch (_) {}
+    var style = '', tr = readJSON('toneRegister'); if (typeof tr === 'string') style = tr;
+    if (!style) { var pi = readJSON('personalInfo'); style = (pi && pi.writingPrefs && pi.writingPrefs.style) || ''; }
+    // the same job-ad test the export uses to keep publications (antcv-docx-client _jdIsResearch)
+    var jd = String(ls('antcv:lastJdText') || '').toLowerCase();
+    var research = style === 'research-formal' || /\b(?:research|patent|publication|r&d|phd|ph\.d|scientist|academ|postdoc|peer[- ]review)\b/.test(jd);
+    return { layout: lay, house: lay === 'margin' && isOnFlag('antcv:disable-academy-format'), research: research, style: style };
+  }
   function sections() { var s = readJSON('sections'); return (s && Array.isArray(s[docKind()])) ? s[docKind()] : []; }
 
   // ── labels (Nordic sv/no fall back to da where the word is shared, else en) ─────────
@@ -68,8 +86,14 @@
     sidebar:  { en: 'Side panel', da: 'Sidepanel', sv: 'Sidopanel', no: 'Sidepanel', es: 'Panel lateral', zh: '侧栏' },
     main:     { en: 'Main column', da: 'Hovedkolonne', sv: 'Huvudkolumn', no: 'Hovedkolonne', es: 'Columna principal', zh: '主栏' },
     body:     { en: 'Letter body', da: 'Brevtekst', sv: 'Brevtext', no: 'Brevtekst', es: 'Cuerpo de la carta', zh: '信件正文' },
+    extrasShort: { en: 'Extras', da: 'Ekstra', sv: 'Extra', no: 'Ekstra', es: 'Extras', zh: '附加' },
     extras:   { en: 'Extras · built from other sections', da: 'Ekstra · bygget af andre sektioner', sv: 'Extra · byggt av andra avsnitt', no: 'Ekstra · bygget av andre seksjoner', es: 'Extras · creados a partir de otras secciones', zh: '附加 · 由其他部分生成' },
     houseHidden: { en: 'hidden by house format', da: 'skjult af husformatet', sv: 'dold av husformatet', no: 'skjult av husformatet', es: 'oculta por el formato de la casa', zh: '版式已隐藏' },
+    groupHouse: { en: 'House format', da: 'Husformat', sv: 'Husformat', no: 'Husformat', es: 'Formato de la casa', zh: '机构版式' },
+    groupContent: { en: 'Built from sections', da: 'Bygget af sektioner', sv: 'Byggt av sektioner', no: 'Bygget av seksjoner', es: 'Creado a partir de secciones', zh: '由其他部分生成' },
+    groupResearch: { en: 'Research', da: 'Forskning', sv: 'Forskning', no: 'Forskning', es: 'Investigación', zh: '研究' },
+    groupDiagrams: { en: 'Diagrams', da: 'Diagrammer', sv: 'Diagram', no: 'Diagrammer', es: 'Diagramas', zh: '图表' },
+    items: { en: 'items', da: 'poster', sv: 'poster', no: 'poster', es: 'elementos', zh: '项' },
     houseShort: { en: 'hidden', da: 'skjult', sv: 'dold', no: 'skjult', es: 'oculta', zh: '隐藏' },
     from:     { en: 'from', da: 'fra', sv: 'från', no: 'fra', es: 'de', zh: '来自' },
     notHere:  { en: 'not in this document', da: 'ikke i dette dokument', sv: 'inte i detta dokument', no: 'ikke i dette dokumentet', es: 'no está en este documento', zh: '本文档中没有' },
@@ -131,7 +155,8 @@
     registry.push(entry); schedule(); return true;
   }
   var L5 = function (en, da, es, zh) { return { en: en, da: da, es: es || en, zh: zh || en }; };
-  register({ id: 'house-format', doc: 'cv', order: 0,
+  function onMargin(c) { return c.layout === 'margin'; }
+  register({ id: 'house-format', doc: 'cv', order: 0, group: 'house', when: onMargin,
     label: L5('House format (two-column academy)', 'Husformat (to-kolonne akademi)', 'Formato de la casa (académico a dos columnas)', '机构版式（两栏）'),
     from: null, isOn: function () { return isOnFlag('antcv:disable-academy-format'); },
     setOn: function (on) { setFlag('antcv:disable-academy-format', on); },
@@ -140,27 +165,33 @@
       if (L === 'da') return n + ' sektioner skjult, ' + r + ' roller samlet i Tidligere karriere';
       return n + ' sections hidden, ' + r + ' roles folded into Earlier career';
     } });
-  register({ id: 'requirement-match', doc: 'cv', order: 1,
+  register({ id: 'requirement-match', doc: 'cv', order: 1, group: 'content',
     label: L5('Requirement match table', 'Kravmatch-tabel', 'Tabla de requisitos', '要求匹配表'),
     from: 'core_comp', isOn: function () { var s = secById('core_comp'); return !!(s && s.on !== false); }, setOn: null });
-  register({ id: 'proof-points', doc: 'cv', order: 2,
+  register({ id: 'proof-points', doc: 'cv', order: 2, group: 'content',
     label: L5('Proof points', 'Bevispunkter', 'Puntos de prueba', '佐证要点'),
     from: 'proof_points', isOn: function () { return isOnFlag('antcv:disable-proof-points') && !!secById('proof_points'); },
     setOn: function (on) { setFlag('antcv:disable-proof-points', on); } });
-  register({ id: 'communication', doc: 'cv', order: 3,
+  register({ id: 'communication', doc: 'cv', order: 3, group: 'content',
     label: L5('Communication row', 'Kommunikation-række', 'Fila de comunicación', '沟通方式'),
     from: 'accessibility', isOn: function () { var s = secById('accessibility'); return !!(s && s.on !== false); }, setOn: null });
-  register({ id: 'foreningsarbejde', doc: 'cv', order: 4,
+  register({ id: 'foreningsarbejde', doc: 'cv', order: 4, group: 'content',
     label: L5('Foreningsarbejde (volunteering) row', 'Foreningsarbejde-række', 'Fila de voluntariado', '志愿工作'),
     from: function () { var r = volunteerRole(); return r && r.company !== undefined ? 'experience' : 'interests'; },
     isOn: function () { var r = volunteerRole(); return !!(r && r.on !== false); }, setOn: null });
-  register({ id: 'interests-strip', doc: 'cv', order: 5,
+  register({ id: 'interests-strip', doc: 'cv', order: 5, group: 'content',
     label: L5('Interests strip', 'Interesse-linje', 'Línea de intereses', '兴趣'),
     from: 'interests', isOn: function () { var s = secById('interests'); return !!(s && s.on !== false); }, setOn: null });
-  register({ id: 'earlier-career', doc: 'cv', order: 6,
+  register({ id: 'earlier-career', doc: 'cv', order: 6, group: 'house', when: onMargin,
     label: L5('Earlier career', 'Tidligere karriere', 'Trayectoria inicial', '早期职业'),
     from: 'experience', isOn: function () { return isOnFlag('antcv:disable-academy-format') && foldedRoles() > 0; }, setOn: null });
-  register({ id: 'patent', doc: 'cv', order: 7,
+  function pubSec() { return findSec(function (s) { return /pub|patent/i.test(s.id || s.title || ''); }); }
+  register({ id: 'publications', doc: 'cv', order: 7, group: 'research', when: function (c) { return c.research; },
+    label: L5('Publications & patents', 'Publikationer og patenter', 'Publicaciones y patentes', '出版物与专利'),
+    from: function () { var p = pubSec(); return p ? p.id : null; },
+    isOn: function () { var p = pubSec(); return !!(p && p.on !== false); }, setOn: null,
+    note: function (L) { var p = pubSec(); if (!p) return t('notHere', L); var n = Array.isArray(p.items) ? p.items.length : 0; return t('from', L) + ' ' + (p.title || p.id) + ' · ' + n + ' ' + t('items', L); } });
+  register({ id: 'patent', doc: 'cv', order: 8, group: 'research', when: function (c) { return c.research && c.layout === 'margin'; },
     label: L5('Patent (side panel)', 'Patent (sidepanel)', 'Patente (panel lateral)', '专利'),
     from: function () { var p = findSec(function (s) { return /pub|patent/i.test(s.id || s.title || ''); }); return p ? p.id : null; },
     isOn: function () { return isOnFlag('antcv:disable-academy-format') && patentLine(); }, setOn: null });
@@ -176,7 +207,7 @@
   }
   function setAttr(el, k, v) { if (v == null) { if (el.hasAttribute(k)) { el.removeAttribute(k); stats.writes++; } } else if (el.getAttribute(k) !== v) { el.setAttribute(k, v); stats.writes++; } }
   function decorate(panel) {
-    var L = lang(), hid = houseHiddenSids();
+    var L = lang(), st = settings(), hid = st.house ? houseHiddenSids() : {};
     var rows = panel.querySelectorAll('[data-section-row-index]'), counts = { sidebar: 0, main: 0 };
     for (var i = 0; i < rows.length; i++) {
       var row = rows[i], loc = row.getAttribute('data-section-row-loc'); if (counts[loc] != null) counts[loc]++;
@@ -204,6 +235,7 @@
       var key = loc2 === 'topbar' ? 'header' : loc2 === 'sidebar' ? 'sidebar' : (docKind() === 'cl' ? 'body' : 'main');
       var n = loc2 === 'topbar' ? '' : ' · ' + (counts[loc2] || 0);
       setAttr(hd, 'data-antcv-sl-head', (open ? '▾ ' : '▸ ') + t(key, L) + n);
+      setAttr(hd, 'data-antcv-sl-head-empty', loc2 === 'sidebar' && st.layout === 'linear' && !counts.sidebar ? '1' : null);
     }
   }
 
@@ -224,15 +256,29 @@
     }
     return false;
   }
-  function entriesFor(doc) {
-    return registry.filter(function (e) { return (e.doc || 'cv') === doc; })
-      .sort(function (a, b) { return (a.order != null ? a.order : 50) - (b.order != null ? b.order : 50); });
+  var GROUPS = ['house', 'content', 'research', 'diagrams'];
+  function groupOf(e) { var g = e.group || (/diagram/.test(e.id) ? 'diagrams' : 'content'); return GROUPS.indexOf(g) >= 0 ? g : 'content'; }
+  function entriesFor(doc, c) {
+    c = c || settings();
+    return registry.filter(function (e) {
+      if ((e.doc || 'cv') !== doc) return false;
+      if (typeof e.when !== 'function') return true;
+      try { return !!e.when(c); } catch (_) { return true; }
+    }).sort(function (a, b) {
+      return (GROUPS.indexOf(groupOf(a)) - GROUPS.indexOf(groupOf(b))) || ((a.order != null ? a.order : 50) - (b.order != null ? b.order : 50));
+    });
   }
   function buildExtras() {
     var L = lang(), doc = docKind();
     var box = el('div', { id: EXTRAS_ID, 'data-antcv-sl-extras': doc, role: 'group', 'aria-label': t('extras', L) });
-    box.appendChild(el('div', { 'data-antcv-sl-extras-head': '1' }, t('extras', L)));
+    var lastGroup = null, multi = {};
+    entriesFor(doc).forEach(function (e) { multi[groupOf(e)] = 1; });
+    var showHeads = Object.keys(multi).length > 1;
+    box.appendChild(el('div', { 'data-antcv-sl-extras-head': '1' }, t(showHeads ? 'extrasShort' : 'extras', L)));
     entriesFor(doc).forEach(function (e) {
+      var g = groupOf(e);
+      if (showHeads && g !== lastGroup) box.appendChild(el('div', { 'data-antcv-sl-extras-group': g }, t('group' + g.charAt(0).toUpperCase() + g.slice(1), L)));
+      lastGroup = g;
       var on = false; try { on = !!e.isOn(); } catch (_) {}
       var from = typeof e.from === 'function' ? (function () { try { return e.from(); } catch (_) { return null; } })() : e.from;
       var fromSec = from ? secById(from) : null;
@@ -283,7 +329,8 @@
   }
   function signature() {
     var L = lang(), doc = docKind();
-    return [VERSION, L, doc, JSON.stringify(Object.keys(houseHiddenSids())), foldedRoles(),
+    var st = settings();
+    return [VERSION, L, doc, st.layout, st.house ? 1 : 0, st.research ? 1 : 0, JSON.stringify(Object.keys(houseHiddenSids())), foldedRoles(),
       entriesFor(doc).map(function (e) { var on = false; try { on = !!e.isOn(); } catch (_) {} var ed = false; try { ed = typeof e.isEditing === 'function' && !!e.isEditing(); } catch (_) {} return e.id + (on ? 1 : 0) + (ed ? 'E' : '') + pick(e.label, L); }).join(','),
       sections().map(function (s) { return s && (s.id + ':' + (s.on !== false ? 1 : 0) + ':' + (s.title || '')); }).join('|')].join('#');
   }
@@ -320,6 +367,9 @@
     '[data-antcv-sl-head][data-antcv-sl-head]::before{content:attr(data-antcv-sl-head)!important}',
     '#' + EXTRAS_ID + '{margin:12px 0 6px;padding:6px 6px 4px;border:1px dashed #c9d3da;border-radius:10px;background:#fafcfd}',
     '[data-antcv-sl-extras-head]{font:700 11px/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#4b6475;margin:2px 4px 6px}',
+    '[data-antcv-sl-extras-group]{font:700 9.5px/1.2 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#7a8892;margin:8px 6px 2px;padding-top:6px;border-top:1px solid #e3e9ed}',
+    '[data-antcv-sl-extras-head]+[data-antcv-sl-extras-group]{border-top:none;padding-top:0;margin-top:2px}',
+    '[data-antcv-sl-head-empty]{display:none!important}',
     '[data-antcv-sl-extra]{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:8px}',
     '[data-antcv-sl-extra]:hover{background:rgba(15,40,60,.045)}',
     '[data-antcv-sl-extra][data-on="0"] [data-antcv-sl-extra-label]{color:#8d99a3}',

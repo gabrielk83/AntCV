@@ -3646,3 +3646,19 @@ _OPEN (demand-seed run 2026-12-26; data question, no code change)._
 **Not moved.** The Swedish sample has project managers only; `pm_process` also covers product and process roles. Consulting had 7 usable ads. In D1 both clusters are mostly JD rows (row 117), so the effect is on the client seed.
 
 **To close.** Tally product-manager and consulting ads (n ≥ 50 each), then keep or move the two items on share.
+
+## Row 175 — DEPLOY-STALE-OVERWRITE-001
+
+_verified: 2026-12-26_
+
+_OPEN (desktop nightly 2026-12-26; owner call, `deploy.yml` not changed)._
+
+**Found.** The nightly pushed `8f95cab7` (docs, tests, scripts; two files under `pwa/test/` triggered a deploy). PR #421 merged `a0bdb857` (`1.51.7328-edge-bar`) seconds later. The `deploy-pwa` jobs ran one at a time but in the wrong order: `a0bdb857` 17:54:40-17:54:58Z, then `8f95cab7` 17:55:05-17:55:24Z. Each job checks out its own commit, so the older one rolled live back to `1.51.7308-panel-churn`. Both runs were green; nothing reported it.
+
+**Restored.** Manual deploy of main, run 51985951082: live CACHE `antcv-1.51.7328-edge-bar`, 0 asset `?v` differences from `main`.
+
+**Cause.** `concurrency: deploy-pwa-main` stops overlap, not reordering. The queue follows when `lint` finishes, not commit order.
+
+**Proposed fix (owner).** In the `deploy-pwa` job, `actions/checkout` with `ref: main`: whichever job runs last then ships the newest main. A push that only touches `pwa/test/**` could also skip the deploy.
+
+**To close.** The fix is in `deploy.yml`, and two close pushes leave live equal to main. Until then compare live with `origin/main` after a push, not with the commit you pushed.

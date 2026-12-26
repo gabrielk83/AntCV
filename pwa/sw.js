@@ -1,4 +1,4 @@
-const CACHE = 'antcv-1.51.7349-diagram-editor';
+const CACHE = 'antcv-1.51.7389-diagram-editor';
 const SHELL = [
   './manifest.json',
   './antcv-debug-logger.js',

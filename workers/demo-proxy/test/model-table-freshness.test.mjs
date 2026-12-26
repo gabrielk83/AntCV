@@ -259,9 +259,9 @@ import { SONNET5_THINK_OFF, ALWAYS_THINKING, anthropicText } from '../src/multi-
 
 // CLAUDE-56-PIN-SWAP-001 (owner 2026-12-26: "move to opus 5.6 sonnet 5.5"): sonnet-5-5 heads the cascade, opus-5-6 heads
 // the opus tier, the previous pins stay as the next fallbacks, and no retired id is left in the chain.
-test('the anthropic cascade: sonnet-5-5 head, opus-5-6 opus tier, previous pins as fallbacks, live ids only', () => {
+test('the anthropic cascade: sonnet-5-6 head (SONNET-56-001), sonnet-5-5 next, opus-5-6 opus tier, previous pins as fallbacks, live ids only', () => {
   const a = PROVIDER_MODELS.anthropic;
-  assert.deepEqual(a, ['claude-sonnet-5-5', 'claude-sonnet-5', 'claude-opus-5-6', 'claude-opus-5-5',
+  assert.deepEqual(a, ['claude-sonnet-5-6', 'claude-sonnet-5-5', 'claude-sonnet-5', 'claude-opus-5-6', 'claude-opus-5-5',
     'claude-opus-4-8', 'claude-opus-4-7', 'claude-sonnet-4-6', 'claude-haiku-4-5']);
   for (const dead of ['claude-sonnet-4-20250514', 'claude-3-7-sonnet-20250219', 'claude-3-5-sonnet-20241022', 'claude-2.1', 'claude-instant-1.2']) {
     assert.ok(!a.includes(dead), dead + ' is retired (absent from /v1/models 2026-12-26)');
@@ -688,6 +688,7 @@ test('the 2026-12-25 new vendor ids resolve to their vendor rate', () => {
 test('the 2026-12-25 new ids stay OUT of the default cascades (pricing is not adoption)', () => {
   for (const [id] of VENDOR_CATALOGUE_2026_12_25.slice(0, 4)) {
     if (id === 'claude-opus-5-6') continue; // adopted by the owner 2026-12-26 (CLAUDE-56-PIN-SWAP-001)
+    if (id === 'claude-sonnet-5-6') continue; // adopted by the owner 2026-12-26 "use 5.6" (SONNET-56-001)
     for (const [prov, list] of Object.entries(PROVIDER_MODELS)) {
       assert.ok(!list.includes(id), id + ' entered the ' + prov + ' cascade — adoption is an owner call');
     }

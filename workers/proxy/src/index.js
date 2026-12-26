@@ -1,4 +1,4 @@
-const VERSION='3.8.6-claude-56';
+const VERSION='3.8.7-sonnet-56';
 // Cloudflare Worker — multi-provider LLM proxy with streaming for Anthropic
 // Includes /preferences route for AntCV cloud save.
 //

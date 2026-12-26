@@ -22,9 +22,10 @@ function stubFetch() {
   return { calls, restore: () => { globalThis.fetch = orig; } };
 }
 
-test('claude-sonnet-5-5 is the preferred (first) anthropic model; sonnet-5 is the next fallback (CLAUDE-56-PIN-SWAP-001)', () => {
-  assert.equal(PROVIDER_MODELS.anthropic[0], 'claude-sonnet-5-5');
-  assert.equal(PROVIDER_MODELS.anthropic[1], 'claude-sonnet-5');
+test('claude-sonnet-5-6 is the preferred (first) anthropic model; sonnet-5-5 then sonnet-5 are the next fallbacks (SONNET-56-001)', () => {
+  assert.equal(PROVIDER_MODELS.anthropic[0], 'claude-sonnet-5-6');
+  assert.equal(PROVIDER_MODELS.anthropic[1], 'claude-sonnet-5-5');
+  assert.equal(PROVIDER_MODELS.anthropic[2], 'claude-sonnet-5');
 });
 
 test('callAnthropic sends thinking:disabled + NO sampling params for claude-sonnet-5', async () => {
@@ -41,13 +42,13 @@ test('callAnthropic sends thinking:disabled + NO sampling params for claude-sonn
   } finally { s.restore(); }
 });
 
-test('callAnthropic default model is now claude-sonnet-5-5 (thinking left on, effort low)', async () => {
+test('callAnthropic default model is now claude-sonnet-5-6 (thinking left on, effort low)', async () => {
   const s = stubFetch();
   try {
     await callAnthropic('k', 'sys', 'user');   // no model arg -> default
     const b = s.calls[0].body;
-    assert.equal(b.model, 'claude-sonnet-5-5');
-    assert.equal('thinking' in b, false, 'sonnet-5-5 400s on thinking:disabled');
+    assert.equal(b.model, 'claude-sonnet-5-6');
+    assert.equal('thinking' in b, false, 'sonnet-5-6 400s on thinking:disabled');
     assert.deepEqual(b.output_config, { effort: 'low' });
   } finally { s.restore(); }
 });
@@ -120,7 +121,7 @@ test('index.js pass-through: sonnet-5-5 gets effort low, opus-5-6 keeps its defa
     body: JSON.stringify({ max_tokens: 16, stream: false, messages: [{ role: 'user', content: 'hi' }], ...body }),
   }), {}, { waitUntil() {} });
   try {
-    await send({ model: 'claude-sonnet-5-5' });
+    await send({ model: 'claude-sonnet-5-6' });
     await send({ model: 'claude-opus-5-6', thinking: { type: 'disabled' } });
     await send({ model: 'claude-sonnet-5-5', output_config: { effort: 'high' } });
     await send({ model: 'claude-sonnet-5' });

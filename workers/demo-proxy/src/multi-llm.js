@@ -125,7 +125,8 @@ const PROVIDER_MODELS = {
     // CLAUDE-56-PIN-SWAP-001 (owner 2026-12-26: "move to opus 5.6 sonnet 5.5"). Was [sonnet-5, sonnet-4-20250514, opus-5-5,
     // opus-4-8, opus-4-7, sonnet-4-6, haiku-4-5, 3.x x5, 2.x x3]. sonnet-4-20250514 and every 3.x / 2.x id are absent from
     // GET /v1/models 2026-12-26 (retired), so a fall past the head burned a failed call on each. Live ids only now.
-    'claude-sonnet-5-5',         // 2026-12-26 head [2,10]. Thinking ALWAYS on (disabled = 400): callAnthropic sends effort:'low' (probe 2026-12-26: 78 out-tokens, 1.1 s on a 3-line rewrite; no effort = 1,130 out-tokens, 6.9 s)
+    'claude-sonnet-5-6',         // SONNET-56-001 (owner 2026-12-26 "use 5.6"): head [2,10]. Thinking ALWAYS on (disabled = 400 probe 2026-12-26); effort:'low'
+    'claude-sonnet-5-5',         // head 2026-12-26 for a few hours, now first fallback [2,10]. Thinking ALWAYS on (disabled = 400): callAnthropic sends effort:'low' (probe 2026-12-26: 78 out-tokens, 1.1 s on a 3-line rewrite; no effort = 1,130 out-tokens, 6.9 s)
     'claude-sonnet-5',           // previous head (2026-07 .. 2026-12-26) [2,10]; thinking:disabled
     'claude-opus-5-6',           // 2026-12-26 flagship [4,20] (gen pin since 1.51.7048). Thinking ALWAYS on; effort:'low' here
     'claude-opus-5-5',           // previous gen pin (1.51.4666 .. 1.51.7048) [4,20]
@@ -219,7 +220,7 @@ export function anthropicText(data) {
 }
 
 async function callAnthropic(key, system, userPrompt, model) {
-  const m = model || 'claude-sonnet-5-5';
+  const m = model || 'claude-sonnet-5-6'; // SONNET-56-001 (owner 2026-12-26 "use 5.6")
   const { signal, cleanup } = withTimeout(null, PER_CALL_TIMEOUT_MS, 'anthropic');
   // SONNET-5-DROP-IN-001 (2026-07): claude-sonnet-5 turns ADAPTIVE THINKING ON BY DEFAULT, and
   // max_tokens is a HARD cap on thinking+response COMBINED — so a fixed 8000 budget could starve

@@ -56,7 +56,7 @@
  */
 (function (root) {
   'use strict';
-  var VERSION = '1.51.7408-gen-cards';
+  var VERSION = '1.51.7428-gen-screen';
 
   // Mirror of pwa/gold-rules.json academy_format (test: academy-format.test.mjs).
   var RULES = {

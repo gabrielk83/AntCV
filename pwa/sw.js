@@ -1,4 +1,4 @@
-const CACHE = 'antcv-1.51.7328-edge-bar';
+const CACHE = 'antcv-1.51.7350-gen-cards';
 const SHELL = [
   './manifest.json',
   './antcv-debug-logger.js',

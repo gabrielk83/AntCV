@@ -17,7 +17,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.7328-edge-bar';
+  var VERSION = '1.51.7350-gen-cards';
   if (window.__antcvSidebarEqualize === VERSION) return;
   window.__antcvSidebarEqualize = VERSION;
 

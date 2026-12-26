@@ -171,12 +171,36 @@ const LEDGER_REL = 'docs/qa/NIGHT_SHIFT.md';
 // was left mid-rebase with <<<<<<< markers in NIGHT_SHIFT.md. Now the block is rebuilt from
 // origin's current rows (so a row another session pushed meanwhile survives) and the rebase
 // continues; any conflict outside the ledger aborts the rebase and reports loudly.
+// `msg` may be a function: `reapply` can move a claim to another range (SHIFT-CLAIM-RACE-001), and
+// the commit subject must name the range that was really taken (currentPatch() reads subjects).
+const PUSH_TRIES = 5;
 function commitPush(msg, noPush, reapply) {
+  const subject = () => (typeof msg === 'function' ? msg() : msg);
   git('add ' + LEDGER_REL, { quiet: true });
-  const committed = git(`commit -m ${JSON.stringify(msg)}`, { quiet: true });
+  let said = subject();
+  const committed = git(`commit -m ${JSON.stringify(said)}`, { quiet: true });
   if (committed === null) return false; // nothing staged / hook — leave the working-tree edit in place
   if (noPush) return true;
-  if (git('push origin HEAD:main', { quiet: true }) !== null) return true;
+  for (let i = 0; i < PUSH_TRIES; i++) {
+    if (git('push origin HEAD:main', { quiet: true }) !== null) return true;
+    if (i === PUSH_TRIES - 1) break;
+    if (!rebaseLedger(reapply)) return false;
+    // A rebase that merged CLEANLY never ran reapply, so check the result against origin as well.
+    // Only ever amend our own unpushed commit (the rebase drops it when origin already has it).
+    if (typeof reapply === 'function' && Number(git('rev-list --count origin/main..HEAD', { quiet: true })) > 0) {
+      const want = reapply(originLedgerClaims());
+      const changed = JSON.stringify(want) !== JSON.stringify(readLedger().claims);
+      if (changed) { writeLedger(want); git('add ' + LEDGER_REL, { quiet: true }); }
+      if (changed || subject() !== said) {
+        said = subject();
+        if (git(`commit --amend -m ${JSON.stringify(said)}`, { quiet: true }) === null) return pushFailed('could not amend the ledger commit');
+      }
+    }
+  }
+  return pushFailed(`push rejected ${PUSH_TRIES} times`);
+}
+// Rebase the ledger commit onto origin/main; true when the tree is clean on top of it.
+function rebaseLedger(reapply) {
   if (!sync()) {
     const conflicts = (git('diff --name-only --diff-filter=U', { quiet: true }) || '').split('\n').map((s) => s.trim()).filter(Boolean);
     const onlyLedger = conflicts.length === 1 && conflicts[0] === LEDGER_REL && typeof reapply === 'function';
@@ -191,8 +215,7 @@ function commitPush(msg, noPush, reapply) {
       return pushFailed(conflicts.length ? 'rebase conflicts in ' + conflicts.join(', ') : dirty ? 'pull --rebase refused (uncommitted changes in this tree)' : 'pull --rebase failed');
     }
   }
-  if (git('push origin HEAD:main', { quiet: true }) !== null) return true;
-  return pushFailed('push rejected again');
+  return true;
 }
 function pushFailed(why) {
   console.error(`NOT PUSHED: ${why}. The ledger change is committed locally only — origin/main does NOT have it.`);
@@ -237,8 +260,18 @@ function cmdClaim() {
     range, task: arg('task', '') || '', beat: nowIso(),
   };
   writeLedger(active.concat([row]));
-  const pushed = commitPush(`chore(shift): claim ${range} — ${arg('task', '') || 'work'}`, arg('no-push', false),
-    (fresh) => fresh.filter((c) => c.id !== id).concat([row]));
+  // SHIFT-CLAIM-RACE-001 (2026-12-26): another session can push a claim between our read of origin
+  // and our push. The retry used to re-add our row with the range computed BEFORE that claim, so two
+  // sessions held 1.51.7188-1.51.7207, 8 s apart. The first claim on origin keeps the range; ours moves.
+  const asked = range, width = rangeEnd(range) - parseInt(range.split('.')[2], 10) + 1;
+  const pushed = commitPush(() => `chore(shift): claim ${row.range} — ${arg('task', '') || 'work'}`, arg('no-push', false),
+    (fresh) => {
+      const others = fresh.filter((c) => c.id !== id);
+      if (others.some((c) => overlaps(row.range, c.range))) row.range = nextFreeRange(others, width);
+      return others.concat([row]);
+    });
+  range = row.range;
+  if (range !== asked) console.log(`\nMOVED: another session claimed ${asked} first. Your range is ${range}.`);
   const start = range.split('-')[0];
   const wtName = (arg('worktree', null)) || ('shift-' + start.replace(/\./g, '-'));
   console.log(`\nCLAIMED ${range}  (session ${id}, id file ${IDFILE})${pushed ? '' : '  [LOCAL ONLY — not on origin, see above]'}`);

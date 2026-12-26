@@ -27241,6 +27241,16 @@ window.__antcvTxtSame =
               certs: "working",
               education: "working",
               publications: "working",
+              // GEN-STATUS-CARDS-001 (owner 2026-12-26 "the boxes in the generation screen need to be modernised"):
+              // the skeleton ids pubs / proof_points / recommendations / languages / interests / accessibility / role_view had no
+              // status here, so their live-preview cards read "queued" for the whole run.
+              pubs: "working",
+              proof_points: "working",
+              recommendations: "working",
+              languages: "working",
+              interests: "working",
+              accessibility: "working",
+              role_view: "working",
               regulatory: "working",
               additional: "working",
               greeting: "working",
@@ -29632,6 +29642,16 @@ window.__antcvTxtSame =
                 certs: "done",
                 education: "done",
                 publications: "done",
+                // GEN-STATUS-CARDS-001 (owner 2026-12-26 "the boxes in the generation screen need to be modernised"):
+                // the skeleton ids pubs / proof_points / recommendations / languages / interests / accessibility / role_view had no
+                // status here, so their live-preview cards read "queued" for the whole run.
+                pubs: "done",
+                proof_points: "done",
+                recommendations: "done",
+                languages: "done",
+                interests: "done",
+                accessibility: "done",
+                role_view: "done",
                 regulatory: "done",
                 additional: "done",
                 greeting: "done",

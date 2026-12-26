@@ -27,7 +27,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.6571-role-line-one';
+  var VERSION = '1.51.7408-gen-cards';
 
   // ROLE-LOCATION-001 (EXEC-LINEAR step 2, 2026-09-27): a role carries an optional
   // `location` (4th segment). The role LINE has two formats, stored in

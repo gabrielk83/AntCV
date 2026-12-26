@@ -43,7 +43,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.7009-section-list';
+  var VERSION = '1.51.7389-diagram-editor';
   if (window.__antcvSectionListGroups === VERSION) return;
   window.__antcvSectionListGroups = VERSION;
 
@@ -73,12 +73,13 @@
     houseShort: { en: 'hidden', da: 'skjult', sv: 'dold', no: 'skjult', es: 'oculta', zh: '隐藏' },
     from:     { en: 'from', da: 'fra', sv: 'från', no: 'fra', es: 'de', zh: '来自' },
     notHere:  { en: 'not in this document', da: 'ikke i dette dokument', sv: 'inte i detta dokument', no: 'ikke i dette dokumentet', es: 'no está en este documento', zh: '本文档中没有' },
+    edit:     { en: 'Edit', da: 'Redigér', sv: 'Redigera', no: 'Rediger', es: 'Editar', zh: '编辑' },
     jobHidden:{ en: 'hidden for this job (shown for research jobs)', da: 'skjult for dette job (vises ved forskningsjob)', sv: 'dold för detta jobb (visas för forskningsjobb)', no: 'skjult for denne jobben (vises for forskningsjobber)', es: 'oculta para este empleo (se muestra en empleos de investigación)', zh: '此职位隐藏（研究职位显示）' },
     on:       { en: 'on', da: 'til', sv: 'på', no: 'på', es: 'sí', zh: '开' },
     off:      { en: 'off', da: 'fra', sv: 'av', no: 'av', es: 'no', zh: '关' }
   };
   function t(key, L) { var e = T[key] || {}; return e[L || lang()] || e.en || key; }
-  function pick(map, L) { if (!map) return ''; if (typeof map === 'string') return map; return map[L] || (L === 'sv' || L === 'no' ? map.da : null) || map.en || ''; }
+  function pick(map, L) { if (!map) return ''; if (typeof map === 'string') return map; if (typeof map === 'function') { try { return String(map(L) || ''); } catch (_) { return ''; } } return map[L] || (L === 'sv' || L === 'no' ? map.da : null) || map.en || ''; }
 
   // ── state readers ────────────────────────────────────────────────────────────────────
   // Section ids the house (academy) format hides in the preview: the section-level
@@ -163,14 +164,8 @@
     label: L5('Patent (side panel)', 'Patent (sidepanel)', 'Patente (panel lateral)', '专利'),
     from: function () { var p = findSec(function (s) { return /pub|patent/i.test(s.id || s.title || ''); }); return p ? p.id : null; },
     isOn: function () { return isOnFlag('antcv:disable-academy-format') && patentLine(); }, setOn: null });
-  register({ id: 'cycle-diagram', doc: 'cv', order: 8,
-    label: L5('Cycle diagram (page 2)', 'Kredsløbsdiagram (side 2)', 'Diagrama de ciclo (página 2)', '循环图（第2页）'),
-    from: null, isOn: function () { return false; }, setOn: null,
-    note: L5('added by the diagrams update', 'kommer med diagram-opdateringen', 'llega con la actualización de diagramas', '随图表更新提供') });
-  register({ id: 'letter-diagram', doc: 'cl', order: 1,
-    label: L5('Workflow diagram', 'Arbejdsgangsdiagram', 'Diagrama de flujo', '工作流程图'),
-    from: null, isOn: function () { return isOnFlag('antcv:disable-letter-diagram'); },
-    setOn: function (on) { setFlag('antcv:disable-letter-diagram', on); } });
+  // The two diagram entries (cycle-diagram, letter-diagram) are registered by
+  // antcv-diagram-controls.js (DIAGRAM-SWITCH-001): their switches write the diagram row.
 
   // ── list decoration ──────────────────────────────────────────────────────────────────
   function rowSid(row) {
@@ -253,6 +248,13 @@
         main.addEventListener('click', function () { openSection(from); });
       }
       row.appendChild(main);
+      // DIAGRAM-EDITOR-001: an entry may carry an editor (✎ toggles it; the panel renders under the row)
+      var edOpen = false; try { edOpen = typeof e.isEditing === 'function' && !!e.isEditing(); } catch (_) {}
+      if (typeof e.edit === 'function') {
+        var ed = el('button', { type: 'button', 'data-antcv-sl-edit': e.id, 'aria-expanded': edOpen ? 'true' : 'false', 'aria-label': t('edit', L) + ': ' + pick(e.label, L), title: t('edit', L) }, '✎');
+        ed.addEventListener('click', function (ev) { ev.stopPropagation(); try { e.edit(); } catch (_) {} schedule(); });
+        row.appendChild(ed);
+      }
       if (typeof e.setOn === 'function') {
         var sw = el('button', { type: 'button', 'data-antcv-sl-switch': on ? 'on' : 'off', 'aria-pressed': on ? 'true' : 'false', 'aria-label': pick(e.label, L) }, on ? t('on', L) : t('off', L));
         sw.addEventListener('click', function (ev) { ev.stopPropagation(); try { e.setOn(!on); } catch (_) {} schedule(); });
@@ -261,6 +263,7 @@
         row.appendChild(el('span', { 'data-antcv-sl-state': on ? 'on' : 'off' }, on ? t('on', L) : t('off', L)));
       }
       box.appendChild(row);
+      if (edOpen && typeof e.panel === 'function') { var pn = null; try { pn = e.panel(L); } catch (_) {} if (pn) box.appendChild(pn); }
     });
     // stored sections the list drops for this job (AntcvExportHiddenSection)
     if (typeof window.AntcvExportHiddenSection === 'function') {
@@ -281,7 +284,7 @@
   function signature() {
     var L = lang(), doc = docKind();
     return [VERSION, L, doc, JSON.stringify(Object.keys(houseHiddenSids())), foldedRoles(),
-      entriesFor(doc).map(function (e) { var on = false; try { on = !!e.isOn(); } catch (_) {} return e.id + (on ? 1 : 0); }).join(','),
+      entriesFor(doc).map(function (e) { var on = false; try { on = !!e.isOn(); } catch (_) {} var ed = false; try { ed = typeof e.isEditing === 'function' && !!e.isEditing(); } catch (_) {} return e.id + (on ? 1 : 0) + (ed ? 'E' : '') + pick(e.label, L); }).join(','),
       sections().map(function (s) { return s && (s.id + ':' + (s.on !== false ? 1 : 0) + ':' + (s.title || '')); }).join('|')].join('#');
   }
   var lastSig = '';

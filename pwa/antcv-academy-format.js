@@ -45,10 +45,18 @@
  * that never names the company (stale or generic translation), text in the wrong
  * language (Results, proof points, tools rows), bullets over two lines.
  * Kill switch (export): localStorage antcv:disable-academy-format = '1'.
+ *
+ * MARGIN-MAIN-BLOCKS-001 (DTU Skylab house CV, owner default since 2026-12-19): marginMain(sections, o)
+ * puts TOOLS & METHODS in the MAIN column as one dense paragraph (loc 'main', flow 'inline', after the
+ * experience) and builds ONE main block "PERSONAL, AVAILABILITY & REFERENCES" (id 'personal') from the
+ * interests rows (volunteer row first, the strip as "Interests"), the Communication line, the
+ * Availability rows of the additional block and the referees; those sources are hidden. apply() runs it
+ * last when the caller passes o.marginMain (antcv-docx-client.js for the export; the preview's paper
+ * projection, antcv-margin-main-blocks.js, calls it directly). Kill: antcv:disable-margin-main-blocks=1.
  */
 (function (root) {
   'use strict';
-  var VERSION = '1.51.6571-role-line-one';
+  var VERSION = '1.51.7408-gen-cards';
 
   // Mirror of pwa/gold-rules.json academy_format (test: academy-format.test.mjs).
   var RULES = {
@@ -116,6 +124,12 @@
     es: { work_style: 'Estilo de trabajo', earlier: 'Trayectoria inicial', patent: 'Patente', rugby: 'Foreningsarbejde', needs: ['Lo que exige el puesto', 'Lo que aporto, con pruebas'] },
   };
   function labels(lang) { return L[lang] || L.en; }
+  // MARGIN-MAIN-BLOCKS-001: the personal block's heading and row labels (house pkgs_1076 EN, gen_linear3 DA)
+  var PL = {
+    en: { title: 'PERSONAL, AVAILABILITY & REFERENCES', interests: 'Interests', comms: 'Communication', avail: 'Availability', refs: 'References' },
+    da: { title: 'PERSONLIGT, TILGÆNGELIGHED & REFERENCER', interests: 'Interesser', comms: 'Kommunikation', avail: 'Tilgængelighed', refs: 'Referencer' },
+    es: { title: 'PERSONAL, DISPONIBILIDAD Y REFERENCIAS', interests: 'Intereses', comms: 'Comunicación', avail: 'Disponibilidad', refs: 'Referencias' },
+  };
   var LANG_NAMES = {
     danish: { en: 'Danish', da: 'Dansk', es: 'Danés', match: /^(danish|dansk|danés|danes|דנית)\b/i },
     english: { en: 'English', da: 'Engelsk', es: 'Inglés', match: /^(english|engelsk|inglés|ingles|אנגלית)\b/i },
@@ -667,6 +681,85 @@
     return Object.assign({}, s, { rows: [want.slice()].concat(s.rows.slice(1)) });
   }
 
+  // ── MARGIN-MAIN-BLOCKS-001: tools + personal rows in the main column ──────────
+  var AVAIL_RE = /availab|tilgængelig|disponib|start date|notice period|opsigelse/i;
+  function rowLabel(it) { return String((it && typeof it === 'object' && (it.b || it.l)) || '').trim().replace(/\s*:\s*$/, ''); }
+  function rowBody(it) { return typeof it === 'string' ? it.trim() : String((it && (it.t != null ? it.t : it.v)) || '').trim(); }
+  function isRefs(s) { return isSec(s, /recommend|referen|anbefal|referee/); }
+  function marginMain(sections, o0, changes) {
+    var o = (o0 && o0.jw) ? o0 : opts(o0);
+    changes = changes || [];
+    if (!Array.isArray(sections)) return sections;
+    var P = PL[o.lang] || PL.en;
+    var live = function (s) { return s && typeof s === 'object' && s.on !== false; };
+    var out = sections.slice();
+    var rows = [], merged = [];
+    // interests: volunteer rows first (house Foreningsarbejde row), then the rest; an unlabelled row is the strip
+    out.forEach(function (s, i) {
+      if (!live(s) || sid(s) !== 'interests' || !Array.isArray(s.items)) return;
+      var vis = visibleItems(s).filter(function (k) { return !isGrp(s.items[k]) && rowBody(s.items[k]) && !isPlaceholder(rowBody(s.items[k])); });
+      if (!vis.length) return;
+      var vol = vis.filter(function (k) { return VOLUNTEER.test(rowLabel(s.items[k]) + ' ' + rowBody(s.items[k])); });
+      vol.concat(vis.filter(function (k) { return vol.indexOf(k) < 0; })).forEach(function (k) {
+        rows.push({ b: rowLabel(s.items[k]) || P.interests, t: rowBody(s.items[k]) });
+      });
+      merged.push(i);
+    });
+    // communication (accessibility): a text block or labelled rows
+    out.forEach(function (s, i) {
+      if (!live(s) || sid(s) !== 'accessibility') return;
+      var t = typeof s.content === 'string' ? s.content.trim() : '';
+      if (!t && Array.isArray(s.items)) t = visibleItems(s).map(function (k) { return rowBody(s.items[k]); }).filter(Boolean).join(' ');
+      if (!t || isPlaceholder(t)) return;
+      rows.push({ b: P.comms, t: t });
+      merged.push(i);
+    });
+    // availability rows of the additional block (the rest of that block stays where it is)
+    out.forEach(function (s, i) {
+      if (!live(s) || sid(s) !== 'additional' || !Array.isArray(s.items)) return;
+      var hit = visibleItems(s).filter(function (k) { return AVAIL_RE.test(rowLabel(s.items[k])) && rowBody(s.items[k]) && !isPlaceholder(rowBody(s.items[k])); });
+      if (!hit.length) return;
+      hit.forEach(function (k) { rows.push({ b: P.avail, t: rowBody(s.items[k]) }); });
+      var hidden = Object.assign({}, s.hidden || {});
+      hit.forEach(function (k) { hidden[k] = true; });
+      var left = visibleItems(Object.assign({}, s, { hidden: hidden }));
+      out[i] = left.length ? Object.assign({}, s, { hidden: hidden }) : Object.assign({}, s, { on: false, _antcvMarginMerged: 'personal' });
+    });
+    // referees: one row, "Name, role · Name, role"
+    out.forEach(function (s, i) {
+      if (!live(s) || !isRefs(s) || !Array.isArray(s.items)) return;
+      var refs = visibleItems(s).map(function (k) {
+        var it = s.items[k];
+        if (typeof it === 'string') return it.trim();
+        return [it && (it.deg || it.b || it.l), it && (it.sch || it.t || it.v)].map(function (x) { return String(x || '').trim(); }).filter(Boolean).join(', ');
+      }).filter(function (t) { return t && !isPlaceholder(t); });
+      if (!refs.length) return;
+      rows.push({ b: P.refs, t: refs.join(' · ') });
+      merged.push(i);
+    });
+    merged.forEach(function (i) { out[i] = Object.assign({}, out[i], { on: false, _antcvMarginMerged: 'personal' }); });
+    // tools: the sidebar block moves to the main column, one dense paragraph, after the experience
+    var expAt = -1;
+    out.forEach(function (s, i) { if (live(s) && s.type === 'experience') expAt = i; });
+    var toolsAt = -1;
+    out.forEach(function (s, i) { if (toolsAt < 0 && live(s) && sid(s) === 'tools' && s.loc === 'sidebar' && Array.isArray(s.items) && visibleItems(s).some(function (k) { return rowBody(s.items[k]) && !isPlaceholder(rowBody(s.items[k])); })) toolsAt = i; });
+    var anchor = expAt;
+    if (toolsAt >= 0) {
+      var tools = Object.assign({}, out[toolsAt], { loc: 'main', flow: 'inline', _antcvMarginMoved: true });
+      if (expAt >= 0 && toolsAt < expAt) { out.splice(toolsAt, 1); expAt--; out.splice(expAt + 1, 0, tools); anchor = expAt + 1; }
+      else { out[toolsAt] = tools; anchor = toolsAt; }
+      changes.push('tools: main column, one paragraph');
+    }
+    if (rows.length) {
+      var personal = { id: 'personal', title: P.title, type: 'rich_block', loc: 'main', on: true, leadColon: true, _antcvMarginBlock: true, items: rows };
+      var at = anchor >= 0 ? anchor + 1 : out.length;
+      // after the last merged / moved main block that sits after the anchor (keeps references-last order)
+      out.splice(at, 0, personal);
+      changes.push('personal: ' + rows.length + ' row(s) in one main block');
+    }
+    return out;
+  }
+
   // ── entry points ────────────────────────────────────────────────────────────
   function opts(o) {
     o = o || {};
@@ -679,6 +772,7 @@
       sports: SPORTS_JD.test(jd), source: o.source || null, checkResults: !!o.checkResults,
       pi: (o.personalInfo && (o.personalInfo.personalInfo || o.personalInfo)) || null,
       ai: aiOriented(jd, o.role),
+      marginMain: !!o.marginMain,
     };
   }
   function apply(sections, o0) {
@@ -696,6 +790,9 @@
       }
       if (sid(s) === 'additional') {
         if (o.research) return s;
+        // MARGIN-MAIN-BLOCKS-001: the Availability rows go to the personal block (marginMain); the rest is hidden
+        var av = o.marginMain && Array.isArray(s.items) ? visibleItems(s).filter(function (k) { return AVAIL_RE.test(rowLabel(s.items[k])); }) : [];
+        if (av.length) return hideItems(s, av, 'additional info (availability kept)', changes);
         changes.push('additional info: hidden'); return Object.assign({}, s, { on: false });
       }
       if (sid(s) === 'work_style' || /work\s*style|arbejdsstil/i.test(String(s.title || ''))) s = fixWorkStyle(s, o, changes);
@@ -724,6 +821,7 @@
     // ACADEMY-EMPTY-001: placeholder rows, another person's rows and headings without content go last
     out = applyContent(out, o, changes);
     if (o.ai) out = linkAntcv(out, changes);
+    if (o.marginMain) out = marginMain(out, o, changes);
     return { sections: out, changes: changes };
   }
   // TRACKMAN-TITLE-001 (owner 2026-11-08): the Trackman CV title is "Project Management Intern,
@@ -1031,7 +1129,7 @@
     return { ok: !issues.length, issues: issues };
   }
 
-  var api = { version: VERSION, RULES: RULES, langOf: langOf, wrongLang: wrongLang, audit: audit, apply: apply, plan: plan, balance: balance, BAL: BAL, repoLink: repoLink, aiOriented: aiOriented, ANTCV_URL: ANTCV_URL, retitle: retitle, TRACKMAN_TITLE: TRACKMAN_TITLE, TRACKMAN_ROLE_LINE: TRACKMAN_ROLE_LINE, labels: labels, isPlaceholder: isPlaceholder, ownerFact: ownerFact, place: place };
+  var api = { version: VERSION, RULES: RULES, langOf: langOf, wrongLang: wrongLang, audit: audit, apply: apply, plan: plan, balance: balance, BAL: BAL, repoLink: repoLink, aiOriented: aiOriented, ANTCV_URL: ANTCV_URL, retitle: retitle, TRACKMAN_TITLE: TRACKMAN_TITLE, TRACKMAN_ROLE_LINE: TRACKMAN_ROLE_LINE, labels: labels, PERSONAL_LABELS: PL, marginMain: function (s, o) { return marginMain(s, o, []); }, isPlaceholder: isPlaceholder, ownerFact: ownerFact, place: place };
   root.AntcvAcademyFormat = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

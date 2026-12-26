@@ -32,7 +32,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.7350-gen-cards';
+  var VERSION = '1.51.7408-gen-cards';
   if (window.__antcvCvLayoutMargin === VERSION) return;
   window.__antcvCvLayoutMargin = VERSION;
 

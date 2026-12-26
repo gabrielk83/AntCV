@@ -28334,6 +28334,31 @@ function renderRichBlock(s, ctx, isSidebar) {
     ]
   }); }, "make");
   const sep = s.leadColon ? ": " : " ";
+  // MARGIN-MAIN-BLOCKS-001 (DTU Skylab house CV): flow 'inline' = every row in ONE dense paragraph,
+  // "Lead: body · Lead: body", like the house TOOLS & METHODS line (academy-format marginMain sets
+  // it on the tools block it moves to the main column). Group heads and placeholder rows drop out.
+  if (s.flow === "inline") {
+    const __txtRun = { color: isSidebar ? style.sidebarTextColor : style.mainTextColor, size: pt2hp(isSidebar ? fs.sbBody : fs.mainBody), font: isSidebar ? style.sidebarBodyFont || style.sidebarFont : style.mainBodyFont };
+    const __kids = [];
+    items.forEach((it) => {
+      const row = it && typeof it === "object" ? it : { t: String(it || "") };
+      if (row.grp) return;
+      const body = String(row.t || "").trim();
+      const b = String(row.b || "").trim();
+      if (!body || /^\s*\[[\s\S]*\]\s*$/.test(body)) return;
+      if (__kids.length) __kids.push(new TextRun({ text: " \u00B7 ", ...__txtRun }));
+      if (b) __kids.push(new TextRun({ text: b + (/[:.;,!?…–—-]$/.test(b) ? " " : sep), bold: leadBold, italics: leadItalic, color: leadHex, size: __txtRun.size, font: __txtRun.font }));
+      __kids.push(...inlineRuns(body, __txtRun));
+    });
+    if (!__kids.length) return out;
+    out.push(new Paragraph({
+      spacing: { before: 60, after: 60, line: 276, lineRule: "auto" },
+      alignment: paraAlign(s, null, void 0) ?? AlignmentType.JUSTIFIED,
+      shading: isSidebar ? { type: ShadingType.CLEAR, fill: style.sidebarBg, color: "auto" } : void 0,
+      children: __kids
+    }));
+    return out;
+  }
   // RICH-BLOCK-WHOLE-MOVE-001: when the whole section already broke to its page via the
   // section-level pageBreakPara (_antcvFirstItemPageMoved), swallow the FIRST per-item break so
   // we don't double-break or stamp a spurious "(CONT.)" — the original header moved with it.
@@ -30149,7 +30174,7 @@ __name(convertPdfToDocx, "convertPdfToDocx");
 //   sidebarW − 420 (= −28px), matching the preview. Verified in document.xml:
 //   3389 + 8517 = 11906, text left 120, origin 3509 = sidebarW(3929) − 420. The
 //   page-anchored bridge medallion is unaffected (sidebar-column, page-relative).
-var VERSION = "1.14.182-edge-bar";
+var VERSION = "1.14.183-margin-main";
 // AI-ACT-MARK-001 (EU AI Act Art. 50(2), Art. 111 transition to 2 Dec 2026):
 // machine-readable marking of AI-generated text in every DOCX, as custom
 // document properties. Interim layer under the visible AI notice footer

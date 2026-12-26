@@ -58,11 +58,14 @@
   if (window.__antcvVersionOverrideInstalled) return;
   window.__antcvVersionOverrideInstalled = '1.40.288';
 
-  const TARGET_VERSION = '1.51.7350-gen-cards';
+  const TARGET_VERSION = '1.51.7408-gen-cards';
 
   // The set of stale version tokens we'll rewrite in DOM text and
   // console output. Add older versions here as needed.
   const STALE_VERSIONS = [
+    '1.51.7389-diagram-editor',
+    '1.51.7388-diagram-switch',
+    '1.51.7368-margin-main',
     '1.51.7328-edge-bar',
     '1.51.7308-panel-churn',
     '1.51.7268-danish-ad',

@@ -44,6 +44,7 @@ range. A claim older than its heartbeat + 6h with no activity may be reaped by a
 {"id":"sh_my1r7xzo_ftdu","started":"2026-12-24T16:06:36.028Z","host":"Gabo-PC","worktree":"danish-cv-lang","branch":"fix/danish-cv-lang","range":"1.51.6927-1.51.6946","task":"DANISH-AD-CV-001: Danish ad tab produced an English CV","beat":"2026-12-24T16:06:36.076Z"}
 {"id":"sh_my27g7bj_7147","started":"2026-12-24T23:40:55.225Z","host":"Gabo-PC","worktree":"preview-sidebar","branch":"fix/preview-page2-jump","range":"1.51.6968-1.51.6987","task":"PREVIEW-PAGE2-JUMP-001 + SIDEBAR-SECTIONS-001: page-2 jump in preview, sidebar section list complete + grouped","beat":"2026-12-24T23:40:55.267Z"}
 {"id":"sh_my3pqo7k_7287","started":"2026-12-26T01:00:42.939Z","host":"Gabo-PC","worktree":"diagrams-default","branch":"shift-tmp","range":"1.51.6988-1.51.7007","task":"DIAGRAMS-DEFAULT-001 (re-claim, overtaken): letter diagram + CV cycle diagram default-on (gen-runner + PWA)","beat":"2026-12-26T01:00:42.987Z"}
+{"id":"sh_my4h6s3d_l5uf","started":"2026-12-26T13:49:04.101Z","host":"Gabo-PC","worktree":"shift-415-416","branch":"shift-415-416","range":"1.51.7008-1.51.7027","task":"MERGE-FIX #415 + #416: quartet re-bump above 1.51.6988 (lane 6968 overtaken)","beat":"2026-12-26T13:49:04.160Z"}
 <!-- SHIFT:END -->
 
 _No active claims when the block above is empty. Each line is

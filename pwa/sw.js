@@ -1,4 +1,4 @@
-const CACHE = 'antcv-1.51.7248-panel-churn';
+const CACHE = 'antcv-1.51.7308-panel-churn';
 const SHELL = [
   './manifest.json',
   './antcv-debug-logger.js',
@@ -88,6 +88,7 @@ const SHELL = [
   './antcv-table-fast-drag.js',
   './antcv-settings-history-guard.js',
   './antcv-babel-relang.js',
+  './antcv-ad-lang.js',
   './antcv-title-lang-heal.js',
   './antcv-auth.js',
   './icons/icon-192.png',

@@ -191,7 +191,7 @@
   function apply() {
     var rows = findSidebarSectionRows();
     for (var i = 0; i < rows.length; i++) {
-      // PANEL-CHURN-001 (1.51.7248): stamp on change only; an unchanged
+      // PANEL-CHURN-001 (1.51.7308): stamp on change only; an unchanged
       // setAttribute still queues a mutation record for every observer.
       if (rows[i].getAttribute(ATTR_ROW) !== '1') rows[i].setAttribute(ATTR_ROW, '1');
       try { hidePageInRow(rows[i]); } catch (_) {}

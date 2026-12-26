@@ -58,11 +58,12 @@
   if (window.__antcvVersionOverrideInstalled) return;
   window.__antcvVersionOverrideInstalled = '1.40.288';
 
-  const TARGET_VERSION = '1.51.6967-pub-title-year';
+  const TARGET_VERSION = '1.51.6969-section-list';
 
   // The set of stale version tokens we'll rewrite in DOM text and
   // console output. Add older versions here as needed.
   const STALE_VERSIONS = [
+    '1.51.6967-pub-title-year',
     '1.51.6947-chatbot-scope',
     '1.51.6847-profile-opener',
     '1.51.6807-cl-roller',

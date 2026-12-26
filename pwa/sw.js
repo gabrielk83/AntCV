@@ -1,4 +1,4 @@
-const CACHE = 'antcv-1.51.6967-pub-title-year';
+const CACHE = 'antcv-1.51.6969-section-list';
 const SHELL = [
   './manifest.json',
   './antcv-debug-logger.js',

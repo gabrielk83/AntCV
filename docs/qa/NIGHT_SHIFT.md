@@ -47,6 +47,7 @@ range. A claim older than its heartbeat + 6h with no activity may be reaped by a
 {"id":"sh_my4pak4h_5s23","started":"2026-12-26T17:35:57.345Z","host":"Gabo-PC","worktree":"routine-antcv-nightly-my4pa1el","branch":"HEAD","range":"1.51.7188-1.51.7207","task":"antcv-nightly 2026-12-26","beat":"2026-12-26T17:35:57.391Z"}
 {"id":"sh_my4pje0w_1kts","started":"2026-12-26T17:42:49.317Z","host":"Gabo-PC","worktree":"routine-antcv-demand-seed-weekly-my4padyw","branch":"HEAD","range":"1.51.7228-1.51.7247","task":"demand-seed weekly 2026-12-26","beat":"2026-12-26T17:42:49.357Z"}
 {"id":"sh_my4pnx3b_exy0","started":"2026-12-26T17:46:20.653Z","host":"Gabo-PC","worktree":"adoring-diffie-f90334","branch":"shift-panel","range":"1.51.7248-1.51.7267","task":"PANEL-CHURN-001 (re-claim, 7208 overtaken): idle section-panel churn, PR #420","beat":"2026-12-26T17:46:20.697Z"}
+{"id":"sh_my4pomvr_a55k","started":"2026-12-26T17:46:54.110Z","host":"Gabo-PC","worktree":"danish-cv-lang","branch":"shift-ops","range":"1.51.7268-1.51.7287","task":"DANISH-AD-CV-001 PR #419 (re-claim, 7168 overtaken)","beat":"2026-12-26T17:46:54.191Z"}
 <!-- SHIFT:END -->
 
 _No active claims when the block above is empty. Each line is

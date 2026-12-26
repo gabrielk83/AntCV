@@ -68,6 +68,10 @@ test('default (no store) is margin: body flag, card CSS, paginator budgets witho
   assert.equal(sb.bodyAttrs['data-antcv-cv-margin'], '1');
   assert.ok(sb.css().includes('[data-antcv-sidebar-card]'), 'card CSS installed');
   assert.ok(sb.css().includes('flex-direction:column'), 'one contact item per line');
+  // PHOTO-CENTER-001: the photo is centred in the card, name + title + contact stay left
+  assert.ok(/img\[data-antcv-card-photo\]\{[^}]*margin:0 auto 8px !important/.test(sb.css()), 'card photo centred');
+  assert.ok(/\[data-antcv-sidebar-card\]\{display:block;text-align:left;/.test(sb.css()), 'card text stays left');
+  assert.ok(/> div\{color:[^}]*text-align:left !important/.test(sb.css()), 'name / title / contact stay left');
   const last = sb.cfg[sb.cfg.length - 1];
   assert.equal(last.PAGE1_BAND, 0, 'main column: no band deduction on page 1');
   assert.equal(last.SIDEBAR_PAGE1_BAND, 240 + 10 + 78, 'sidebar: card height + residue');

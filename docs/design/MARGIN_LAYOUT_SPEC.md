@@ -12,7 +12,7 @@ The house generator (`Application Generator Files/housestyle_pdf_generator/cours
 |---|---|
 | Page | A4, 30 pt margins, one table row 31 % / 69 % that breaks across pages. |
 | Left panel | Pale brand tint (`pal[0]`), 4 pt accent bar on its outer edge, 8 pt padding. Runs from the page top. |
-| Panel head | Ringed round photo 84 × 84 px, left-aligned; name 16 pt Trebuchet bold, near-black, line 105 %; target title 10 pt bold in the accent colour (a long title breaks after its first comma, or `target_lines`); then a `CONTACT` sub-heading (8.5 pt uppercase accent, 0.75 pt accent rule) and ONE contact item per line, 10 pt, each with its glyph (⌂ ★ ☎ ✉ 🔗). |
+| Panel head | Ringed round photo 84 × 84 px, centred (PHOTO-CENTER-001, house since 2026-11-09; left-aligned in package 1051); name 16 pt Trebuchet bold, near-black, line 105 %; target title 10 pt bold in the accent colour (a long title breaks after its first comma, or `target_lines`); then a `CONTACT` sub-heading (8.5 pt uppercase accent, 0.75 pt accent rule) and ONE contact item per line, 10 pt, each with its glyph (⌂ ★ ☎ ✉ 🔗). |
 | Panel body | Proof points, core competencies, languages, education, patent, courses: sub-headings in the same style. |
 | Main column | Starts at the page top with `PROFILE: headline` (11 pt uppercase, 1 pt accent rule), then the requirement table, experience, tools, personal rows. |
 | No band | There is no full-width candidate band anywhere. |
@@ -51,7 +51,7 @@ Why default and not opt-in: the owner names it the current default, and every ap
 
 | Element | Preview (`[data-antcv-sidebar-card]`, first child of the page-1 sidebar) | DOCX (first paragraphs of the page-1 sidebar cell) |
 |---|---|---|
-| Photo | 84 × 84, left, `__photoFrame` (shape/contour prefs), ring in `photoBorderColor` (1.5 px on copenhagen), 8 px below | inline `ImageRun` 84 × 84, left, outline 1.5 pt (`_cphCyan` on copenhagen, else `photoBorderColor`), after 120 twips |
+| Photo | 84 × 84, **centred** (PHOTO-CENTER-001), `__photoFrame` (shape/contour prefs), ring in `photoBorderColor` (1.5 px on copenhagen), 8 px below | inline `ImageRun` 84 × 84, **centred** paragraph, outline 1.5 pt (`_cphCyan` on copenhagen, else `photoBorderColor`), after 120 twips |
 | Name | 16 pt (21.3 px) bold, head font, `sidebarTextColor` ink, left, line 1.05; `fontSizes.nameSize` wins when set | 16 pt bold `headerFont`, `sidebarTextColor`, line 252 auto; `font_sizes.nameSize` wins |
 | Title (specialisation) | 10 pt bold, `sidebarHeadColor`, left, WRAPS (no nowrap/ellipsis); `fontSizes.specialisation` wins | 10 pt bold `headerFont`, `sidebarHeadColor`; `font_sizes.specialisation` wins |
 | `CONTACT` heading | same look as a sidebar section headline (head font, `sidebarHeadColor`, uppercase, sbHead size, rule in the sidebar line colour); label per language (CONTACT / KONTAKT / CONTACTO / 联系方式) | `headingParagraph(label, ctx, true)` — the same builder the sidebar sections use |
@@ -59,6 +59,9 @@ Why default and not opt-in: the owner names it the current default, and every ap
 | Band | not rendered (no empty strip either) | no `headerRows`, no `AntCVHeadBox`, no top-strip shading; the sidebar spine still paints the full height |
 | Page 1 row | — | `CONT_BODY_MIN` (no band budget); seam borders off |
 | Panel | the copenhagen inset panel as today (9 px radius, 7.4 px insets). The house 4 pt edge bar is NOT drawn: the app's sidebar runs flush to the sheet edge (SIDEBAR-SPINE), so the bar would sit on the paper edge. | same |
+
+PHOTO-CENTER-001 (owner 2026-11-09; the DTU Skylab house CV, package 1076, is the default since 2026-12-19): only
+the photo is centred. Name, title, the `CONTACT` heading and the contact items stay left.
 
 Photo positions: `sidebar-top`, `band-overlap`, `header-left`, `header-right` move into the card (their native
 placement is gone with the band). `main-*`, `bridge-*`, `sidebar-bottom` keep their placement and the card has

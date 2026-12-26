@@ -1,4 +1,4 @@
-const CACHE = 'antcv-1.51.7188-sonnet-56';
+const CACHE = 'antcv-1.51.7228-demand-seed-refresh';
 const SHELL = [
   './manifest.json',
   './antcv-debug-logger.js',

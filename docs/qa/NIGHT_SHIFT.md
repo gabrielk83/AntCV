@@ -45,6 +45,7 @@ range. A claim older than its heartbeat + 6h with no activity may be reaped by a
 {"id":"sh_my4or6ql_7u2","started":"2026-12-26T17:20:53.511Z","host":"Gabo-PC","worktree":"preview-sidebar","branch":"HEAD","range":"1.51.7068-1.51.7087","task":"PREVIEW-PAGE2-JUMP-001 re-land: #415 closed unmerged, quartet re-bump above 1.51.7028","beat":"2026-12-26T17:20:53.564Z"}
 {"id":"sh_my4oslft_g92n","started":"2026-12-26T17:21:59.215Z","host":"Gabo-PC","worktree":"adoring-diffie-f90334","branch":"claude/adoring-diffie-f90334","range":"1.51.7108-1.51.7127","task":"PANEL-CHURN-001: idle section-panel mutation churn (main-panel-fix / item-align loop, polish-327, 279)","beat":"2026-12-26T17:21:59.257Z"}
 {"id":"sh_my4p6sgg_3we6","started":"2026-12-26T17:33:01.495Z","host":"Gabo-PC","worktree":"charming-montalcini-9c15a7","branch":"shift-tmp","range":"1.51.7148-1.51.7167","task":"SKYLAB-MARGIN-DEFAULT-001 (re-claim, 7028 overtaken): margin CV photo centred, accent bar + full-height last page, Tools + Personal main blocks","beat":"2026-12-26T17:33:01.541Z"}
+{"id":"sh_my4p76nq_460","started":"2026-12-26T17:33:19.898Z","host":"Gabo-PC","worktree":"danish-cv-lang","branch":"shift-ops","range":"1.51.7168-1.51.7187","task":"DANISH-AD-CV-001 (re-claim, 7088 overtaken): Danish ad gives a Danish CV; tab language one value","beat":"2026-12-26T17:33:19.947Z"}
 <!-- SHIFT:END -->
 
 _No active claims when the block above is empty. Each line is

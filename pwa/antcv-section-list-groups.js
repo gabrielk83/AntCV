@@ -43,7 +43,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.7009-section-list';
+  var VERSION = '1.51.7348-diagram-switch';
   if (window.__antcvSectionListGroups === VERSION) return;
   window.__antcvSectionListGroups = VERSION;
 
@@ -78,7 +78,7 @@
     off:      { en: 'off', da: 'fra', sv: 'av', no: 'av', es: 'no', zh: '关' }
   };
   function t(key, L) { var e = T[key] || {}; return e[L || lang()] || e.en || key; }
-  function pick(map, L) { if (!map) return ''; if (typeof map === 'string') return map; return map[L] || (L === 'sv' || L === 'no' ? map.da : null) || map.en || ''; }
+  function pick(map, L) { if (!map) return ''; if (typeof map === 'string') return map; if (typeof map === 'function') { try { return String(map(L) || ''); } catch (_) { return ''; } } return map[L] || (L === 'sv' || L === 'no' ? map.da : null) || map.en || ''; }
 
   // ── state readers ────────────────────────────────────────────────────────────────────
   // Section ids the house (academy) format hides in the preview: the section-level
@@ -163,14 +163,8 @@
     label: L5('Patent (side panel)', 'Patent (sidepanel)', 'Patente (panel lateral)', '专利'),
     from: function () { var p = findSec(function (s) { return /pub|patent/i.test(s.id || s.title || ''); }); return p ? p.id : null; },
     isOn: function () { return isOnFlag('antcv:disable-academy-format') && patentLine(); }, setOn: null });
-  register({ id: 'cycle-diagram', doc: 'cv', order: 8,
-    label: L5('Cycle diagram (page 2)', 'Kredsløbsdiagram (side 2)', 'Diagrama de ciclo (página 2)', '循环图（第2页）'),
-    from: null, isOn: function () { return false; }, setOn: null,
-    note: L5('added by the diagrams update', 'kommer med diagram-opdateringen', 'llega con la actualización de diagramas', '随图表更新提供') });
-  register({ id: 'letter-diagram', doc: 'cl', order: 1,
-    label: L5('Workflow diagram', 'Arbejdsgangsdiagram', 'Diagrama de flujo', '工作流程图'),
-    from: null, isOn: function () { return isOnFlag('antcv:disable-letter-diagram'); },
-    setOn: function (on) { setFlag('antcv:disable-letter-diagram', on); } });
+  // The two diagram entries (cycle-diagram, letter-diagram) are registered by
+  // antcv-diagram-controls.js (DIAGRAM-SWITCH-001): their switches write the diagram row.
 
   // ── list decoration ──────────────────────────────────────────────────────────────────
   function rowSid(row) {
@@ -281,7 +275,7 @@
   function signature() {
     var L = lang(), doc = docKind();
     return [VERSION, L, doc, JSON.stringify(Object.keys(houseHiddenSids())), foldedRoles(),
-      entriesFor(doc).map(function (e) { var on = false; try { on = !!e.isOn(); } catch (_) {} return e.id + (on ? 1 : 0); }).join(','),
+      entriesFor(doc).map(function (e) { var on = false; try { on = !!e.isOn(); } catch (_) {} return e.id + (on ? 1 : 0) + pick(e.label, L); }).join(','),
       sections().map(function (s) { return s && (s.id + ':' + (s.on !== false ? 1 : 0) + ':' + (s.title || '')); }).join('|')].join('#');
   }
   var lastSig = '';

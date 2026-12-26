@@ -28,7 +28,7 @@
  */
 (function (root) {
   'use strict';
-  var VERSION = '1.51.6988-diagrams-default';
+  var VERSION = '1.51.7348-diagram-switch';
   var W = 572, H = 400, CW = 182, CH = 66, R0 = 138, MAXN = 5;
   var FONT = 'Segoe UI, Calibri, Arial, sans-serif';
   var SECTION_ID = 'cv_cycle';

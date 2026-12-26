@@ -17,7 +17,7 @@
  *      [data-antcv-sidebar-card] first in the page-1 sidebar: photo + the band's own name / spec /
  *      contact nodes + a CONTACT heading (so inline edits keep working).
  *   2. body[data-antcv-cv-margin="1"] + a scoped <style> that restyles those nodes for the pale
- *      panel: left-aligned dark ink, name 16 pt, title 10 pt bold in the sidebar head colour, the
+ *      panel: photo centred (PHOTO-CENTER-001), left-aligned dark ink, name 16 pt, title 10 pt bold in the sidebar head colour, the
  *      CONTACT heading like a sidebar section headline, one contact item per line (flex column).
  *   3. Paginator budgets (antcv-auto-pagebreak-block-001.js): page 1 has no band, so the main
  *      column deducts 0 (was 152) and the sidebar deducts the measured card height + 78 (the
@@ -26,7 +26,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.5865-margin-layout';
+  var VERSION = '1.51.7148-photo-center';
   if (window.__antcvCvLayoutMargin === VERSION) return;
   window.__antcvCvLayoutMargin = VERSION;
 
@@ -83,7 +83,7 @@
     var bodyPx = pt2px(num(fsz.sbBody, 6, 30) || 10);
     var CARD = 'body[data-antcv-cv-margin="1"] .antcv-preview-paper [data-antcv-sidebar-card]';
     return CARD + '{display:block;text-align:left;margin:0 0 10px;}' +
-      CARD + ' img[data-antcv-card-photo]{width:84px !important;height:84px !important;display:block !important;margin:0 0 8px !important;float:none !important;position:static !important;transform:none !important;}' +
+      CARD + ' img[data-antcv-card-photo]{width:84px !important;height:84px !important;display:block !important;margin:0 auto 8px !important;float:none !important;position:static !important;transform:none !important;}' +
       // the band's name / spec / contact nodes, re-inked for the pale panel
       CARD + ' > div{color:' + ink + ' !important;text-align:left !important;white-space:normal !important;overflow:visible !important;text-overflow:clip !important;margin:0 !important;padding:0 !important;letter-spacing:0 !important;transform:none !important;max-width:none !important;}' +
       CARD + ' > div[style*="font-weight: 700"]{font-size:' + namePx + 'px !important;line-height:1.05 !important;margin:0 0 3px !important;}' +

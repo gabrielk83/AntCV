@@ -86,6 +86,11 @@ test('margin: no band rows - the first row is the two-column body and its sideba
   const paras = cell.split('</w:p>').filter((p) => /g@example\.com|\+45 00 00 00 00|EU citizen/.test(texts(p)));
   assert.equal(paras.length, 3, 'email, phone and citizenship are separate paragraphs');
   assert.ok(/<wp:inline/.test(cell), 'card photo is an INLINE picture in the sidebar cell');
+  // PHOTO-CENTER-001: the photo paragraph is centred; the name paragraph stays left
+  const photoP = cell.split('</w:p>').find((p) => /<wp:inline/.test(p)) || '';
+  assert.ok(/<w:jc w:val="center"\/>/.test(photoP), 'card photo paragraph is centred');
+  const nameP = cell.split('</w:p>').find((p) => texts(p) === 'Gabriel Alexander Karp-Gershon') || '';
+  assert.ok(nameP && !/<w:jc w:val="center"\/>/.test(nameP), 'name paragraph is not centred');
   assert.ok(!/<wp:anchor/.test(row), 'no floating band medallion');
   // page-1 main cell starts with PROFILE
   assert.equal(cells.length, 2, 'two top-level cells: sidebar | main');

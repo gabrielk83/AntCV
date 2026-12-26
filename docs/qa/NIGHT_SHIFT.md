@@ -47,7 +47,6 @@ range. A claim older than its heartbeat + 6h with no activity may be reaped by a
 {"id":"sh_my4p76nq_460","started":"2026-12-26T17:33:19.898Z","host":"Gabo-PC","worktree":"danish-cv-lang","branch":"shift-ops","range":"1.51.7168-1.51.7187","task":"DANISH-AD-CV-001 (re-claim, 7088 overtaken): Danish ad gives a Danish CV; tab language one value","beat":"2026-12-26T17:33:19.947Z"}
 {"id":"sh_my4paiqz_52dt","started":"2026-12-26T17:35:55.544Z","host":"Gabo-PC","worktree":"admiring-ritchie-92144f","branch":"claude/mystifying-khayyam-b871bc","range":"1.51.7188-1.51.7207","task":"PWA-COST-METER-OPUS55-001 (row 115) meter by model id + SONNET-56: sonnet-5-6 everywhere","beat":"2026-12-26T17:35:55.599Z"}
 {"id":"sh_my4pak4h_5s23","started":"2026-12-26T17:35:57.345Z","host":"Gabo-PC","worktree":"routine-antcv-nightly-my4pa1el","branch":"HEAD","range":"1.51.7188-1.51.7207","task":"antcv-nightly 2026-12-26","beat":"2026-12-26T17:35:57.391Z"}
-{"id":"sh_my4pflth_2xae","started":"2026-12-26T17:39:52.884Z","host":"Gabo-PC","worktree":"adoring-diffie-f90334","branch":"shift-panel","range":"1.51.7208-1.51.7227","task":"PANEL-CHURN-001 (re-claim, 7108 overtaken): idle section-panel mutation churn","beat":"2026-12-26T17:39:52.994Z"}
 {"id":"sh_my4pje0w_1kts","started":"2026-12-26T17:42:49.317Z","host":"Gabo-PC","worktree":"routine-antcv-demand-seed-weekly-my4padyw","branch":"HEAD","range":"1.51.7228-1.51.7247","task":"demand-seed weekly 2026-12-26","beat":"2026-12-26T17:42:49.357Z"}
 <!-- SHIFT:END -->
 

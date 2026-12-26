@@ -30,8 +30,12 @@ function loadSidecar() {
   globalThis.localStorage = { getItem: () => null, setItem() {} };
   globalThis.CustomEvent = class { constructor(t, o) { this.type = t; Object.assign(this, o || {}); } };
   globalThis.Date.now = () => nowMs;
+  // The sidecar starts a poll that never ends. Unref its timers, or this file never exits
+  // (RUN-TESTS-FORCE-EXIT-COUNT-001: the runner no longer forces an exit).
+  const real = { setInterval: globalThis.setInterval, setTimeout: globalThis.setTimeout };
+  for (const k of Object.keys(real)) globalThis[k] = (...a) => { const t = real[k](...a); t.unref(); return t; };
   // eslint-disable-next-line no-eval
-  (0, eval)(src);
+  try { (0, eval)(src); } finally { Object.assign(globalThis, real); }
   return globalThis.window.AntcvStaleStatus;
 }
 

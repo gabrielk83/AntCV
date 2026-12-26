@@ -110,11 +110,15 @@ test('ask: an LLM answer with an invented number keeps the default for that diag
     return JSON.stringify({ letter: { kind: 'loop', name: 'Peak readiness', steps: [{ label: 'Map', detail: 'the peak flow' }, { label: 'Pilot', detail: 'one aisle' }, { label: 'Review', detail: 'with shift leads' }] },
       cycle: { hub: 'Speed', hubLine: 'gains of 75%', nodes: [{ title: 'A', detail: 'b c' }, { title: 'B', detail: 'b c' }, { title: 'C', detail: 'b c' }, { title: 'D', detail: 'b c' }] } });
   };
+  // ask() races the call against a 60 s timeout and leaves that timer behind: unref it, or this file
+  // stays open for a minute (RUN-TESTS-FORCE-EXIT-COUNT-001).
+  const realTimeout = globalThis.setTimeout;
+  globalThis.setTimeout = (...a) => { const t = realTimeout(...a); t.unref(); return t; };
   try {
     const r = await DD.ask({ cv: [{ id: 'profile', items: [{ t: 'cut errors 30%' }] }], cl: [] }, true, true);
     assert.equal(r.letter.kind, 'loop'); assert.equal(r.letter.name, 'Peak readiness');
     assert.equal(r.cycle.name, 'Users', '75% is not in the CV or the ad: the default stays');
-  } finally { delete globalThis.localStorage; delete globalThis.__antcvLLM; }
+  } finally { globalThis.setTimeout = realTimeout; delete globalThis.localStorage; delete globalThis.__antcvLLM; }
 });
 
 test('docx-client: cycle dg forwarded, PNGs attached before both POSTs; worker places the PNG with a table fallback', () => {

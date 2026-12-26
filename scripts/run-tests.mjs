@@ -21,6 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { walkPyTests, pickPython } from './lib/python-test-leg.mjs';
 
 const ROOT = join(fileURLToPath(import.meta.url), '..', '..');
+const HANG_MS = Number(process.env.RUN_TESTS_TIMEOUT_MS) || 300000;
 const SKIP_DIRS = new Set(['node_modules', '.git', '.claude', 'dist', 'build', '.wrangler']);
 const TEST_RE = /\.test\.(mjs|js)$/;
 
@@ -58,20 +59,23 @@ if (files.length > 0) {
   for (const f of files) console.log(`  • ${relative(ROOT, f).split(sep).join('/')}`);
   console.log('');
 
-  // --test-force-exit: some suites register timer-based handles (e.g. the
-  // stale-status watchdog setTimeout, PRV-004) that keep the event loop alive
-  // after every test has passed, so `node --test` would otherwise HANG at the
-  // end and get killed with a nonzero code — masking an all-green run as a
-  // failure for CI / the pre-push hook. Force a clean exit once tests finish.
+  // NO --test-force-exit (RUN-TESTS-FORCE-EXIT-COUNT-001, 2026-12-26). The flag ends each file as
+  // soon as the tests registered SO FAR are done, so a test registered after an await is dropped:
+  // it never runs, a failure in it is not seen, and the run still exits 0. A test file must let go
+  // of its own handles instead (unref or clear a timer its module leaves behind). A file that does
+  // not would hang the run, so the watchdog below turns a hang into a failure.
   // Pass paths RELATIVE to ROOT (cwd). Absolute paths overflow the Windows 32,767-char command
   // line from a deep worktree (290 files x a .claude/worktrees/<name>/ prefix = 46k chars); the
   // spawn then fails, status is null, and the run exits 1 with no test output (RUN-TESTS-CMDLINE-001).
   const res = spawnSync(
     process.execPath,
-    ['--test', '--test-force-exit', '--test-reporter=spec', ...files.map((f) => relative(ROOT, f))],
-    { stdio: 'inherit', cwd: ROOT }
+    ['--test', '--test-reporter=spec', ...files.map((f) => relative(ROOT, f))],
+    { stdio: 'inherit', cwd: ROOT, timeout: HANG_MS }
   );
-  if (res.error) console.error(`[run-tests] could not start node --test: ${res.error.code || ''} ${res.error.message}`);
+  if (res.error && res.error.code === 'ETIMEDOUT') {
+    console.error(`[run-tests] FAIL: node --test did not finish in ${HANG_MS / 1000} s. A test file holds an open handle (timer, server).`);
+    console.error('[run-tests] Find it with: node --test <file>  (it passes, then never exits). Unref or clear the handle in that test file.');
+  } else if (res.error) console.error(`[run-tests] could not start node --test: ${res.error.code || ''} ${res.error.message}`);
   nodeStatus = res.status ?? 1;
 }
 

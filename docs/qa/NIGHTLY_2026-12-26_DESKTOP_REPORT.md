@@ -1,6 +1,6 @@
 # Desktop nightly 2026-12-26 (Gabo-PC, Opus 5.6)
 
-**Outcome:** no product change. Two tooling defects fixed: the test runner could pass on a red test (row 171), and two sessions could claim the same version range (row 174). E1-E4 done. Live attest PASS at `1.51.7308-panel-churn`.
+**Outcome:** no product change. Two tooling defects fixed: the test runner, and so the PR gate, could pass on a red test (row 171), and two sessions could claim the same version range (row 174). E1-E4 done. Live attest PASS at `1.51.7308-panel-churn`. This run's push then rolled production back over a newer build for about 2 minutes; restored (row 175).
 
 ## Preflight / sync
 
@@ -37,6 +37,7 @@
 |---|---|
 | 171 `RUN-TESTS-FORCE-EXIT-COUNT-001` | **advanced**: cause proven, runner fixed. Open leg: `deploy.yml` (owner). |
 | 174 `SHIFT-CLAIM-RACE-001` | **new, fixed, closed**. |
+| 175 `DEPLOY-STALE-OVERWRITE-001` | **new, open** (owner). Production restored. |
 | 169 `CHATBOT-APPLY-SCOPE-001` | **verified** live. Left: one owner AI edit on a real letter. |
 | 136 `CI-NIGHTLY-CREDIT-EXHAUSTED-001` | **verified** still failing. Blocked: owner. |
 | 97, 95, 76, 55, 56 | **verified** (E1), unchanged. Blocked: owner JD, real LLM gen or a real targeted export; 76 is deferred by choice. |
@@ -54,6 +55,12 @@
 
 - `7b0f98bb` and `e3815fb9` claimed the same range 8 s apart. The retry after a rejected push reused the old range.
 - The later claim now moves to the next free range and prints `MOVED`.
+
+### Row 175
+
+- `8f95cab7` (this run) and `a0bdb857` (PR #421, `1.51.7328-edge-bar`) reached main seconds apart. The older commit deployed last, so live went back to `1.51.7308-panel-churn` from 17:55:24Z until the redeploy.
+- Restored: `deploy.yml` target=pwa on main, run 51985951082. Live CACHE = main, 0 asset differences.
+- Both deploys were green. Only the live-vs-main comparison showed it.
 
 ## Band E
 
@@ -79,6 +86,7 @@
 
 ## Owner decisions
 
+- Row 175: check out `main` in the `deploy-pwa` job, so the last deploy always ships the newest build?
 - Row 171: remove `--test-force-exit` from the 3 worker suite lines in `deploy.yml`? All 610 worker tests pass without it. The edit re-deploys the PWA.
 - Row 136: top up the key for `nightly.yml`, or retire it.
 - Row 97: re-paste the real Aimpoint Optical Engineer JD.

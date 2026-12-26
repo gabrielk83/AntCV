@@ -24,7 +24,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.7349-diagram-editor';
+  var VERSION = '1.51.7389-diagram-editor';
   if (typeof window === 'undefined') return;
   try { if (localStorage.getItem('antcv:disable-diagram-editor') === '1') return; } catch (_) { return; }
 

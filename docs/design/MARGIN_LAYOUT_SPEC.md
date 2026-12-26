@@ -58,7 +58,9 @@ Why default and not opt-in: the owner names it the current default, and every ap
 | Contact items | one per line, 10 pt (sbBody), `sidebarTextColor`, glyph + value, LinkedIn/email/phone stay click-to-edit | one `Paragraph` per item, sbBody pt, `sidebarBodyFont`, LinkedIn as a hyperlink |
 | Band | not rendered (no empty strip either) | no `headerRows`, no `AntCVHeadBox`, no top-strip shading; the sidebar spine still paints the full height |
 | Page 1 row | — | `CONT_BODY_MIN` (no band budget); seam borders off |
-| Panel | the copenhagen inset panel as today (9 px radius, 7.4 px insets). The house 4 pt edge bar is NOT drawn: the app's sidebar runs flush to the sheet edge (SIDEBAR-SPINE), so the bar would sit on the paper edge. | same |
+| Panel | the copenhagen inset panel as today (9 px radius, 7.4 px insets) | same |
+| Edge bar (EDGE-BAR-001) | 4 pt (5.33 px) bar in `sidebarHeadColor` on the OUTER paper edge, full row height, on the sidebar's side (`::before` of each sidebar page row) | sidebar cell outer border (sz 32) + header rect `AntCVEdgeBar` 4 pt × 842 pt; `style.edgeBar:false` drops it |
+| Last page (SIDEBAR-FULL-001) | the last sheet keeps the full A4 height and the sidebar shading reaches its bottom (page-fit + equalize); band / linear keep TOOLS-CONT-WHITESPACE-001. Kill `antcv:disable-margin-last-full=1` | the spine already paints the full page height |
 
 PHOTO-CENTER-001 (owner 2026-11-09; the DTU Skylab house CV, package 1076, is the default since 2026-12-19): only
 the photo is centred. Name, title, the `CONTACT` heading and the contact items stay left.
@@ -66,6 +68,17 @@ the photo is centred. Name, title, the `CONTACT` heading and the contact items s
 Photo positions: `sidebar-top`, `band-overlap`, `header-left`, `header-right` move into the card (their native
 placement is gone with the band). `main-*`, `bridge-*`, `sidebar-bottom` keep their placement and the card has
 no photo. `hidden`/`none`: no photo.
+
+Main-column blocks (MARGIN-MAIN-BLOCKS-001, 2026-12-26, the Skylab house CV): TOOLS & METHODS sits in the MAIN
+column after the experience as ONE dense paragraph ("Lead: body · Lead: body", justified, group heads dropped),
+and the main column ends with ONE block "PERSONAL, AVAILABILITY & REFERENCES" (DA "PERSONLIGT, TILGÆNGELIGHED &
+REFERENCER"): the interests rows (volunteer row first, the strip as "Interests"), the Communication line, the
+Availability rows of the additional block and the referees ("Name, role · Name, role"). Those sources leave the
+paper. Export: `AntcvAcademyFormat.marginMain` (apply `opts.marginMain`, set by the docx client), worker
+`flow: 'inline'` in `renderRichBlock`. Preview: `antcv-margin-main-blocks.js` (`window.__antcvPaperCols`, one
+hook at the start of the CV paper in `app.js`); the editor's section list is not projected and the personal
+block is read-only on the paper (edit its sources). Off with the academy format or
+`antcv:disable-margin-main-blocks=1`.
 
 Paginator budgets (`antcv-auto-pagebreak-block-001.js`, applied by the sidecar via `AntcvAutoPagebreak.config`):
 `PAGE1_BAND 152 -> 0` (the main column gains the band height on page 1) and `SIDEBAR_PAGE1_BAND 230 -> card
@@ -80,10 +93,14 @@ height + 78` (the 78 is the non-band residue of the tuned 230). Restored to 152 
 | Preview | `pwa/app.js` + `pwa/app.src.js` | band gated off in margin mode; card (`data-antcv-sidebar-card`) rendered first in the page-1 sidebar; the sidebar-top photo gated off there |
 | Export client | `pwa/antcv-docx-client.js` | `readCvLayout()` returns `margin` by default |
 | Worker | `workers/docx-worker/src/index.js` | `layout: "margin"` accepted; `buildMarginSidebarCard`; no header rows / head box / seam; photo routing |
-| Tests | `pwa/test/unit/cv-layout-margin.test.mjs`, `workers/docx-worker/test/margin-layout.test.mjs` | store default + kill switch + control + lockstep; band rows absent + card present in the DOCX |
+| Main blocks | `pwa/antcv-academy-format.js` (`marginMain`), `pwa/antcv-margin-main-blocks.js` (new), `pwa/antcv-docx-client.js` (`flow`, kill) | MARGIN-MAIN-BLOCKS-001 |
+| Tests | `pwa/test/unit/cv-layout-margin.test.mjs`, `pwa/test/unit/margin-main-blocks.test.mjs`, `workers/docx-worker/test/margin-layout.test.mjs` | store default + kill switch + control + lockstep; band rows absent + card present in the DOCX; edge bar; main blocks |
 
 ## 6. Open items
 
 - The house photo ring has a white gap between ring and photo (PHOTO-RING-001, drawn in PIL). The app draws the
   ring without the gap in both surfaces; a client-side canvas composite would close it.
 - The house panel breaks a long title after its first comma; the app wraps the specialisation at the panel width.
+- The sidebar equalizer (`antcv-sidebar-fill-equalize-227.js`) measures with `getBoundingClientRect`, so at a
+  preview zoom other than 100 % it writes scaled heights and the sidebar shading stops short (seen at 80 %). The
+  paginator divides by the paper scale (`__sc`); the equalizer does not yet.

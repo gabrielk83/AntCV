@@ -51,7 +51,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.7351-list-by-settings';
+  var VERSION = '1.51.7409-list-by-settings';
   if (window.__antcvSectionListGroups === VERSION) return;
   window.__antcvSectionListGroups = VERSION;
 

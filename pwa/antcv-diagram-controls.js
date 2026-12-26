@@ -28,7 +28,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.7351-list-by-settings';
+  var VERSION = '1.51.7409-list-by-settings';
   if (typeof window === 'undefined') return;
   try { if (localStorage.getItem('antcv:disable-diagram-controls') === '1') return; } catch (_) { return; }
 

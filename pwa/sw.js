@@ -1,4 +1,4 @@
-const CACHE = 'antcv-1.51.7148-photo-center';
+const CACHE = 'antcv-1.51.7188-sonnet-56';
 const SHELL = [
   './manifest.json',
   './antcv-debug-logger.js',

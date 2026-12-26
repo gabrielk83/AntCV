@@ -2966,38 +2966,6 @@ unattended fix. Kept ACTIVE.
 
 **Owed:** a design call (owner): (a) proxy `gen-job.js` posts one event per section to the relay telemetry endpoint, or (b) the job client emits per-section events from the step results. (a) also covers `gen-runner.py`. Then a test that a finished job leaves N rows.
 
-## Row 115 — PWA-COST-METER-OPUS55-001
-
-_verified: 2026-12-26_
-
-**2026-12-26.** gen pin moved to `claude-opus-5-6` [4,20] (PWA `1.51.7128-claude-56`); `C.claude` still [2,10], so the client meter still runs 2x low when Opus serves. Server telemetry is now exact: D1 rows for claude-opus-5-6 [4,20] and claude-sonnet-5-5 [2,10] written 2026-12-26.
-
-**2026-12-25.** off-cycle tune: `C.claude` still [2,10], `q()` still pins opus-5-5; no claude call since 11-08. Opus 5.6 is new at the same [4,20]; a pin swap (row 172) would not change this row's 2x gap.
-
-**2026-12-19.** monthly tune: `C.claude` still [2,10], `q()` still pins opus-5-5; no claude call since 11-08.
-
-**2026-12-02.** weekly tune: `C.claude` still [2,10], `q()` still pins opus-5-5; no claude call in 30 d.
-
-_2026-11-25 weekly tune: re-verified, not fixed. `C.claude` / `C.anthropic` still [2,10], `q()` still pins `claude-opus-5-5` [4,20]. 188 calls in 30 d, none on claude. Owner call unchanged._
-
-_2026-11-19 weekly tune: re-verified, not fixed. `C.claude` / `C.anthropic` still [2,10], `q()` still pins `claude-opus-5-5` [4,20]. 188 calls in 30 d, none on claude. Owner call unchanged._
-
-_2026-11-12 weekly tune: re-verified, not fixed. `C.claude` / `C.anthropic` still [2,10], `q()` still pins `claude-opus-5-5` [4,20]. 195 calls in 30 d, none on claude. Owner call unchanged._
-
-_2026-11-05 weekly tune: re-verified, not fixed. `C.claude` / `C.anthropic` still [2,10], `q()` still pins `claude-opus-5-5` [4,20]. The 11-03 session (6 calls) made no claude call; no claude row in 30 d. Owner call unchanged._
-
-_2026-10-23 weekly tune: re-verified, not fixed. `C.claude` / `C.anthropic` still [2,10] (`app.src.js` ~1220), `q()` still pins `claude-opus-5-5` [4,20]. The 2026-10-20 session (7 calls) made no claude call, so there is still no opus-5-5 row in `llm_calls`. Owner call unchanged._
-
-_2026-10-15 weekly tune: re-verified, not fixed. `C.claude` / `C.anthropic` still [2,10] (`app.src.js` ~1221), `q()` still pins `claude-opus-5-5` [4,20]. Still no opus-5-5 row in `llm_calls` (no LLM call of any kind since 2026-09-28, 17 days). Owner call unchanged._
-
-_2026-10-08 weekly tune: re-verified, not fixed. `C.claude` / `C.anthropic` still [2,10] (`app.src.js` ~1221), `q()` still pins `claude-opus-5-5` [4,20]. No opus-5-5 row in `llm_calls` yet (no LLM call of any kind since 2026-09-28), so the served model on that path is still unobserved. Owner call unchanged: meter by the returned model id, app.js + cache-bust set in a shift lane._
-
-**Found by the weekly cost-quality desktop cross-check 2026-10-01 (step 1b(ii)).** The PWA `C` map (`pwa/app.src.js` ~1207) prices `anthropic` and `claude` at [2,10], the sonnet-5 rate. The dispatcher sends provider `claude` to `q()` (`app.src.js:1811`), whose request body pins `claude-opus-5-5` [4,20] since `1.51.4666-opus55-adopt`, and meters the call with `C[a]` (`app.src.js:3251`). When opus-5-5 serves the call, the client per-generation meter (GEN-COST-CEILING-001, `window.__antcvGenCost`) and the client-reported `cost_usd` are 2x low, so the cost ceiling trips late. Server telemetry is not affected: `estimateCostUsd()` prices from D1 then `rateForStrict()` and uses the client number only on a miss. The 09-28 calls on this provider logged `claude-sonnet-5`, so the served model depends on the proxy path; the first post-adoption `llm_calls` row will show which.
-
-**Owed:** meter by the model id the response returns (or the body's model) instead of the provider. `app.js` + `app.src.js` + full cache-bust set, in a shift lane. Owner call; not done in a cross-check run.
-
----
-
 ## Row 117 — CLUSTER-GLOBAL-SINGLE-JD-DOMINANCE-001
 
 _verified: 2026-12-07_

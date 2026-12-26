@@ -58,11 +58,12 @@
   if (window.__antcvVersionOverrideInstalled) return;
   window.__antcvVersionOverrideInstalled = '1.40.288';
 
-  const TARGET_VERSION = '1.51.7008-page2-jump';
+  const TARGET_VERSION = '1.51.7068-page2-jump';
 
   // The set of stale version tokens we'll rewrite in DOM text and
   // console output. Add older versions here as needed.
   const STALE_VERSIONS = [
+    '1.51.7009-section-list',
     '1.51.6988-diagrams-default',
     '1.51.6967-pub-title-year',
     '1.51.6947-chatbot-scope',

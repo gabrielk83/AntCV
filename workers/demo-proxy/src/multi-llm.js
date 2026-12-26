@@ -161,13 +161,16 @@ const PROVIDER_MODELS = {
     'gpt-3.5-turbo-0125',
   ],
   mistral: [
-    'mistral-large-latest',      // stable rolling tag
-    'mistral-large-2411',        // most recent dated pin
-    'mistral-large-2407',        // pinned stable fallback if the rolling tag drifts
-    'mistral-medium-latest',     // cheaper fallback
-    'mistral-medium-2312',       // legacy medium
-    'mistral-small-latest',      // last-resort current
-    'open-mistral-7b',           // legacy open-weights tier (still on some accounts)
+    // MISTRAL-CHAIN-2026-12-001 (owner 2026-12-26: "replace mistral models with new mistral models"). Was
+    // [large-latest, large-2411, large-2407, medium-latest, medium-2312, small-latest, open-mistral-7b]: 2411, 2407,
+    // medium-2312 and open-mistral-7b are retired (absent from GET /v1/models 2026-12-25). On 2026-12-24 an analysis
+    // request burned a failed call on 2411 and a 60 s timeout on 2407 before medium-latest answered (row 124).
+    // Every id below is live in /v1/models 2026-12-25. No same-model retry after the head: a timeout on Large 4
+    // goes straight to a different model.
+    'mistral-large-latest',      // rolling tag -> Mistral Large 4 [0.70,2.10] since 2026-11 (MISTRAL-LATEST-LARGE4-001); owner keeps Large 4
+    'mistral-medium-latest',     // Medium 3.5 (mistral-medium-2604) [1.50,7.50]; answered when the head timed out 2026-12-24
+    'mistral-5-flash',           // Mistral 5 Flash [0.21,0.60], new 2026-12 (RATES-2026-12-19-001)
+    'mistral-small-latest',      // Small 4 (mistral-small-2603) [0.15,0.60], last resort
   ],
   gemini: [
     // 2.x family (current as of mid-2026)

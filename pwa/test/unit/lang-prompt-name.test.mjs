@@ -21,7 +21,7 @@ const OLD_APP = ':"UK English",s=Fa[Ma]||Fa["nordic-minimal"]';
 test('app.src.js: the hardcoded UK-English fallback for the LANGUAGE line is gone', () => {
   assert.equal(src.includes(OLD_SRC), false, 'old hardcoded ternary removed');
   assert.equal(src.includes('function __langPromptName('), true, 'helper defined');
-  assert.equal(src.includes('i = __langPromptName(je)'), true, 'LANGUAGE line uses the helper');
+  assert.equal(src.includes('i = __langPromptName(__adl)'), true, 'LANGUAGE line uses the helper (DANISH-AD-CV-001: on the ad-aware language)');
   assert.equal(src.includes('BABEL-FISH-LANG-NAME-001'), true, 'fix is documented');
 });
 
@@ -38,7 +38,7 @@ test('app.src.js: the helper names the real target for zh/he/am and defaults to 
 test('app.js (deployed): same fix present, hardcode gone', () => {
   assert.equal(app.includes(OLD_APP), false, 'old hardcoded fallback removed from the deployed bundle');
   assert.equal(app.includes('function __langPromptName('), true, 'helper in the bundle');
-  assert.equal(app.includes('l=__langPromptName(Be)'), true, 'LANGUAGE line (minified) uses the helper');
+  assert.equal(app.includes('l=__langPromptName(__adl)'), true, 'LANGUAGE line (minified) uses the helper (DANISH-AD-CV-001)');
 });
 
 // ── BABEL-FISH-RELANG-001 (Phase 1b): the translate pass is exposed with a force

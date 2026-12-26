@@ -155,7 +155,8 @@
 
     function activeLangCode() {
       var v = '';
-      try { v = String(localStorage.getItem('language') || '').toLowerCase(); } catch (_) {}
+      // DANISH-AD-CV-001: the app stores JSON ("da" with quotes); strip them, or "da" reads as '"d'.
+      try { v = String(localStorage.getItem('language') || '').toLowerCase().replace(/["']/g, ''); } catch (_) {}
       if (!v) {
         try { v = String(localStorage.getItem('uiLang') || '').toLowerCase(); } catch (_) {}
       }
@@ -185,8 +186,9 @@
         if (appLang !== active) {
           var next = wanted[0];
           try {
-            localStorage.setItem('language', next);
+            localStorage.setItem('language', JSON.stringify(next));   // DANISH-AD-CV-001: JSON, as the app reads it
             localStorage.setItem('uiLang', next);
+            try { if (typeof window.__antcvLangState === 'function') window.__antcvLangState(next); } catch (_) {}
             window.dispatchEvent(new StorageEvent('storage', { key: 'language', newValue: next }));
             // source-tagged so babel-relang never treats this automated flip
             // as a user gesture that licenses an LLM translate.

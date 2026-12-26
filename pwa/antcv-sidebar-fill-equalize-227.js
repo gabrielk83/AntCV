@@ -17,7 +17,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.6968-page2-jump';
+  var VERSION = '1.51.7008-page2-jump';
   if (window.__antcvSidebarEqualize === VERSION) return;
   window.__antcvSidebarEqualize = VERSION;
 

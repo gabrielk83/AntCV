@@ -29,20 +29,25 @@
  */
 (function (root) {
   'use strict';
-  var VERSION = '1.51.6706-letter-diagram';
+  var VERSION = '1.51.6988-diagrams-default';
 
   var LEADS = {
     flow: { en: 'Workflow', da: 'Arbejdsgang', es: 'Flujo', zh: '工作流程' },
     layers: { en: 'Architecture', da: 'Arkitektur', es: 'Arquitectura', zh: '架构' },
-    loop: { en: 'Loop', da: 'Kredsløb', es: 'Ciclo', zh: '循环' }
+    loop: { en: 'Loop', da: 'Kredsløb', sv: 'Loop', es: 'Ciclo', zh: '循环' },
+    // DIAGRAMS-DEFAULT-001 / CV-CYCLE-001: the CV cycle (drawn by antcv-diagrams-default.js); dg 'cycle' always travels with it
+    cycle: { en: 'Cycle', da: 'Cyklus', sv: 'Cykel', es: 'Ciclo', zh: '循环' }
   };
+  LEADS.flow.sv = 'Arbetsflöde'; LEADS.layers.sv = 'Arkitektur';
   // every accepted lead (lower case) -> kind
   var LEAD_KIND = {
     'workflow': 'flow', 'arbejdsgang': 'flow', 'flujo': 'flow', 'flujo de trabajo': 'flow', '工作流程': 'flow', '工作流': 'flow',
     'architecture': 'layers', 'arkitektur': 'layers', 'arquitectura': 'layers', '架构': 'layers',
-    'loop': 'loop', 'feedback loop': 'loop', 'kredsløb': 'loop', 'ciclo': 'loop', '循环': 'loop'
+    'loop': 'loop', 'feedback loop': 'loop', 'kredsløb': 'loop', 'ciclo': 'loop', '循环': 'loop',
+    'arbetsflöde': 'flow', 'cycle': 'cycle', 'delivery cycle': 'cycle', 'cyklus': 'cycle', 'leverancecyklus': 'cycle', 'cykel': 'cycle'
   };
-  var KINDS = ['flow', 'loop', 'layers'];
+  var KINDS = ['flow', 'loop', 'layers'];      // the letter adder's kinds
+  var ALL = KINDS.concat(['cycle']);            // every kind a row may carry
   var MIN = 3, MAX = 6, UI_MAX = 5;
   var ARROW = /\s*(?:→|➔|➜|⟶|⇒|(?:-{1,2}|=)(?:>|&gt;))\s*/;
   var ARROW_G = /(?:→|➔|➜|⟶|⇒|(?:-{1,2}|=)(?:>|&gt;))/g;
@@ -70,7 +75,7 @@
     try {
       if (!row || typeof row !== 'object' || row.grp) return null;
       var b = norm(row.b), t = norm(row.t);
-      var kind = KINDS.indexOf(row.dg) >= 0 ? row.dg : null;
+      var kind = ALL.indexOf(row.dg) >= 0 ? row.dg : null;
       var name = '', body = t;
       var lb = b ? LEAD_RE.exec(b) : null;
       if (lb) {
@@ -94,14 +99,20 @@
   }
 
   function disabled() { try { return root.localStorage.getItem('antcv:disable-letter-diagram') === '1'; } catch (_) { return false; } }
-  function isDiagramRow(row) { return !disabled() && !!parse(row); }
+  function cycleSide() { return root && root.AntcvDiagramsDefault && typeof root.AntcvDiagramsDefault.render === 'function' ? root.AntcvDiagramsDefault : null; }
+  function cycleOff() { try { return root.localStorage.getItem('antcv:disable-cv-cycle') === '1'; } catch (_) { return false; } }
+  function isDiagramRow(row) {
+    var m = parse(row);
+    if (!m) return false;
+    return m.kind === 'cycle' ? !!cycleSide() && !cycleOff() : !disabled();
+  }
 
   function cleanField(s) {
     return norm(s).replace(ARROW_G, ',').replace(/[()|↺⟲]/g, ' ').replace(/\s*[–—]\s*/g, ', ').replace(/\s+/g, ' ').replace(/\s+,/g, ',').trim();
   }
   // model -> { b, t, dg } row fields (the only fields this file owns)
   function toText(model, lang) {
-    var kind = KINDS.indexOf(model && model.kind) >= 0 ? model.kind : 'flow';
+    var kind = ALL.indexOf(model && model.kind) >= 0 ? model.kind : 'flow';
     var l = String(lang || 'en').toLowerCase().slice(0, 2);
     var lead = LEADS[kind][l] || LEADS[kind].en;
     var name = cleanField(model.name).replace(/[:.]\s*$/, '');
@@ -128,7 +139,7 @@
       for (var ii = 0; ii < s.items.length; ii++) {
         if (s.hidden && s.hidden[ii]) continue;
         var m = parse(s.items[ii]);
-        if (m) return { si: si, ii: ii, sec: s, row: s.items[ii], model: m };
+        if (m && m.kind !== 'cycle') return { si: si, ii: ii, sec: s, row: s.items[ii], model: m };
       }
     }
     return null;
@@ -196,9 +207,10 @@
   // app.js rich_block row hook: a React node for a diagram row, or null (the row then prints as text)
   function render(React, env, row, i) {
     try {
-      if (disabled()) return null;
       var m = parse(row);
       if (!m) return null;
+      if (m.kind === 'cycle') { var cs = cycleSide(); return cs ? cs.render(React, env, row, i) : null; }   // DIAGRAMS-DEFAULT-001
+      if (disabled()) return null;
       return toReact(React, tree(m, env), {
         key: i, role: 'img', 'aria-label': toSentence(m), title: 'Click to edit the diagram',
         'data-antcv-letter-diagram-row': m.kind,
@@ -548,7 +560,7 @@
     } catch (_) { /* never break the preview */ }
   }
 
-  var API = { version: VERSION, KINDS: KINDS, LEADS: LEADS, parse: parse, isDiagramRow: isDiagramRow, toText: toText, toSentence: toSentence, findIn: findIn,
+  var API = { version: VERSION, KINDS: KINDS, ALL_KINDS: ALL, LEADS: LEADS, parse: parse, isDiagramRow: isDiagramRow, toText: toText, toSentence: toSentence, findIn: findIn,
     hosts: hosts, defaultHost: defaultHost, putDiagram: putDiagram, dropDiagram: dropDiagram, missing: missing, template: template,
     tree: tree, tint: tint, render: render, open: open, close: close, sync: sync };
   if (root) root.AntcvLetterDiagram = API;

@@ -23784,7 +23784,11 @@ function makePhotosCircular(documentXml, shape) {
   // "square" keeps the docx-js default rect — nothing to rewrite.
   if (prst === "rect") return { xml: documentXml, count: 0 };
   let count3 = 0;
-  const next = documentXml.replace(PIC_SP_PR_RE, (full, inner) => {
+  const next = documentXml.replace(PIC_SP_PR_RE, (full, inner, off, src) => {
+    // CV-CYCLE-001: the cycle diagram is a picture too, not a photo; the photo
+    // mask cut its corners off. renderCvCycle names its wp:docPr "cv-cycle".
+    const dp = src.lastIndexOf("<wp:docPr", off);
+    if (dp >= 0 && /^<wp:docPr\b[^>]*\bname="cv-cycle"/.test(src.slice(dp, dp + 400))) return full;
     const rewritten = inner.replace(
       /<a:prstGeom\s+prst="rect"\s*>/g,
       () => {
@@ -28121,9 +28125,11 @@ __name(renderFoundation, "renderFoundation");
 const LD_LEADS = {
   "workflow": "flow", "arbejdsgang": "flow", "flujo": "flow", "flujo de trabajo": "flow", "工作流程": "flow", "工作流": "flow",
   "architecture": "layers", "arkitektur": "layers", "arquitectura": "layers", "架构": "layers",
-  "loop": "loop", "feedback loop": "loop", "kredsløb": "loop", "ciclo": "loop", "循环": "loop"
+  "loop": "loop", "feedback loop": "loop", "kredsløb": "loop", "ciclo": "loop", "循环": "loop",
+  "arbetsflöde": "flow", "cycle": "cycle", "delivery cycle": "cycle", "cyklus": "cycle", "leverancecyklus": "cycle", "cykel": "cycle"
 };
 const LD_KINDS = ["flow", "loop", "layers"];
+const LD_ALL = LD_KINDS.concat(["cycle"]);   // DIAGRAMS-DEFAULT-001: + the CV cycle (CV-CYCLE-001)
 const LD_ARROW = /\s*(?:→|➔|➜|⟶|⇒|(?:-{1,2}|=)(?:>|&gt;))\s*/;
 const LD_ARROW_G = /(?:→|➔|➜|⟶|⇒|(?:-{1,2}|=)(?:>|&gt;))/g;
 const LD_LEAD_RE = new RegExp("^\\s*(" + Object.keys(LD_LEADS).sort((a, b) => b.length - a.length).join("|") +
@@ -28148,7 +28154,7 @@ function parseLetterDiagram(row) {
   try {
     if (!row || typeof row !== "object" || row.grp) return null;
     const b = ldNorm(row.b), t = ldNorm(row.t);
-    let kind = LD_KINDS.indexOf(row.dg) >= 0 ? row.dg : null, name = "", body = t;
+    let kind = LD_ALL.indexOf(row.dg) >= 0 ? row.dg : null, name = "", body = t;
     const lb = b ? LD_LEAD_RE.exec(b) : null;
     if (lb) {
       kind = kind || LD_LEADS[lb[1].toLowerCase()];
@@ -28230,6 +28236,28 @@ function renderLetterDiagram(m, ctx, isSidebar, accentHex) {
   return out;
 }
 __name(renderLetterDiagram, "renderLetterDiagram");
+// DIAGRAMS-DEFAULT-001 / CV-CYCLE-001 (owner 2026-12-19 + 2026-12-24): the margin CV's circular cycle diagram (rounded
+// cards on a ring, arrows, a hub, brand colours) as the last main-column block. The PWA renders the SVG it shows in the
+// preview to a PNG (row.png, base64; pwa/antcv-diagrams-default.js attachPngs) and this places it, centred, at the
+// column width (max 460 px = 345 pt, the house size). No PNG (a Node export, an old client) -> the same steps as a loop table.
+function renderCvCycle(m, row, ctx, isSidebar, accentHex) {
+  const png = typeof row.png === "string" && row.png.length > 200 && row.png.length < 2e6 && /^[A-Za-z0-9+/]+=*$/.test(row.png) ? row.png : null;
+  if (png) {
+    try {
+      const W = isSidebar ? ctx.sidebarW - 288 : ctx.mainW - 288;
+      const wpx = Math.max(240, Math.min(460, Math.floor(W / 15)));
+      const rw = Number(row.pngW) || 572, rh = Number(row.pngH) || 400;
+      const hpx = Math.round(wpx * rh / rw);
+      const desc = (m.name ? m.name + ". " : "") + m.steps.map((x, i) => (i + 1) + " " + x.label + (x.detail ? ", " + x.detail : "")).join("; ");
+      return [new Paragraph({ alignment: AlignmentType.CENTER, keepLines: true, spacing: { before: 100, after: 60 }, children: [new ImageRun({
+        type: "png", data: base64ToUint8Array(png), transformation: { width: wpx, height: hpx },
+        altText: { title: "Cycle diagram", description: desc.slice(0, 900), name: "cv-cycle" }
+      })] })];
+    } catch (_) { /* fall through to the table */ }
+  }
+  return renderLetterDiagram({ kind: "loop", name: "", steps: m.steps.slice(0, 5), note: [m.name, m.note].filter(Boolean).join(" ") }, ctx, isSidebar, accentHex);
+}
+__name(renderCvCycle, "renderCvCycle");
 function renderRichBlock(s, ctx, isSidebar) {
   const out = [];
   const { style, fs } = ctx;
@@ -28420,8 +28448,9 @@ function renderRichBlock(s, ctx, isSidebar) {
       }
     }
     // LETTER-DIAGRAM-001: a workflow / architecture / loop row is drawn, not typed (s.noDiagram = the user's kill switch)
-    const __ld = s.noDiagram ? null : parseLetterDiagram(row);
-    if (__ld) { out.push(...renderLetterDiagram(__ld, ctx, isSidebar, leadHex)); return; }
+    const __ld = parseLetterDiagram(row);
+    if (__ld && __ld.kind === "cycle") { if (!s.noCycle) out.push(...renderCvCycle(__ld, row, ctx, isSidebar, leadHex)); return; }   // DIAGRAMS-DEFAULT-001
+    if (__ld && !s.noDiagram) { out.push(...renderLetterDiagram(__ld, ctx, isSidebar, leadHex)); return; }
     const __cs = paraCondenseOpts(s, "items." + I);   // EXPORT-CONDENSE-001 / NO-ORPHAN-002/003 (spacing + width)
     if (row.mk === true) out.push(bulletParagraphRich(lead, body, ctx, isSidebar, align, void 0, void 0, leadUnderline, leadUlHex, __cs));
     else if (typeof row.mk === "string" && row.mk) out.push(make(lead, body, align, row.mk, __cs));
@@ -30095,7 +30124,7 @@ __name(convertPdfToDocx, "convertPdfToDocx");
 //   sidebarW − 420 (= −28px), matching the preview. Verified in document.xml:
 //   3389 + 8517 = 11906, text left 120, origin 3509 = sidebarW(3929) − 420. The
 //   page-anchored bridge medallion is unaffected (sidebar-column, page-relative).
-var VERSION = "1.14.179-pub-title-year";
+var VERSION = "1.14.180-cv-cycle";
 // AI-ACT-MARK-001 (EU AI Act Art. 50(2), Art. 111 transition to 2 Dec 2026):
 // machine-readable marking of AI-generated text in every DOCX, as custom
 // document properties. Interim layer under the visible AI notice footer

@@ -681,6 +681,8 @@
         if (!it || typeof it !== 'object') return;
         if (it.grp || it.group !== undefined) return;                    // group sub-heading
         if (typeof it.t !== 'string' || !it.t.trim() || isPlaceholder(it.t)) return;
+        // DIAGRAMS-DEFAULT-001: a diagram row (letter workflow, CV cycle) is drawn, not typed: never measured, bound or rewritten
+        try { if (it.dg || (window.AntcvLetterDiagram && window.AntcvLetterDiagram.parse(it))) return; } catch (_) {}
         var lead = String(it.b || '');
         if (/^\s*hidden\s*[-–—:]\s*/i.test(lead)) return;            // residue rows never ship (belt) — never measure
         // Worker LEAD-COLON-PERROW-001: a non-marker lead gets ': ' unless it already ends in punctuation,

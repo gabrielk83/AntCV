@@ -1,4 +1,4 @@
-const CACHE = 'antcv-1.51.6968-page2-jump';
+const CACHE = 'antcv-1.51.7008-page2-jump';
 const SHELL = [
   './manifest.json',
   './antcv-debug-logger.js',

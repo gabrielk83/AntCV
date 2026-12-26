@@ -2968,7 +2968,9 @@ unattended fix. Kept ACTIVE.
 
 ## Row 115 — PWA-COST-METER-OPUS55-001
 
-_verified: 2026-12-19_
+_verified: 2026-12-25_
+
+**2026-12-25.** off-cycle tune: `C.claude` still [2,10], `q()` still pins opus-5-5; no claude call since 11-08. Opus 5.6 is new at the same [4,20]; a pin swap (row 172) would not change this row's 2x gap.
 
 **2026-12-19.** monthly tune: `C.claude` still [2,10], `q()` still pins opus-5-5; no claude call since 11-08.
 
@@ -3178,7 +3180,9 @@ _verified: 2026-12-07_
 
 ## Row 124 — CASCADE-RETIRED-IDS-2026-10-001
 
-_verified: 2026-12-19_
+_verified: 2026-12-25_
+
+**2026-12-25.** off-cycle tune: tails unchanged. FIRST LIVE COST: the 12-24 analysis request fell to `mistral-large-2411` (failed, 159 ms) and `mistral-large-2407` (60 s timeout) before `mistral-medium-latest` answered.
 
 **2026-12-19.** monthly tune: `PROVIDER_MODELS` tails unchanged; `gemini-4-argon` off the vendor page (routes to Carbon since 12-15), key kept; naming `gemini-3.5-flash-lite` still an owner call.
 
@@ -3470,7 +3474,9 @@ _FIXED 2026-11-09 (desktop nightly, Gabo-PC, Opus 5.5, worktree-isolated; `scrip
 
 ## Row 147 — PROXY-POSTING-GUARD-UNDEPLOYED-001
 
-_verified: 2026-12-19_
+_verified: 2026-12-25_
+
+**2026-12-25.** off-cycle tune: cv-proxy + antcv-demo-proxy still on the 11-05 deployments; the demo cap now runs six rate tables behind (11-12 … 12-25). access-relay deployed 12-25 (`0860beb9`).
 
 **2026-12-19.** monthly tune: `wrangler deployments list` cv-proxy 11-05T10:07Z, antcv-demo-proxy 11-05T08:38Z; still undeployed; a deploy would carry five rate tables (11-12, 11-19, 11-25, 12-02, 12-19).
 
@@ -3606,7 +3612,9 @@ _OPEN (found by the desktop nightly, Gabo-PC, Opus 5.5, 2026-11-24; owner call; 
 
 ## Row 157 — MISTRAL-LATEST-LARGE4-001
 
-_verified: 2026-12-19_
+_verified: 2026-12-25_
+
+**2026-12-25.** off-cycle tune: `/v1/models` alias still Large 4 [0.70,2.10] (seventh check); the head timed out (60 s) on the only request this window; D1 INSERT still NOT applied, SQL in `COST_QUALITY_WEEKLY_2026-12-25.md` §2.
 
 **2026-12-19.** monthly tune: `/v1/models` alias still Large 4 [0.70,2.10]; D1 INSERT still NOT applied, SQL repeated in `COST_QUALITY_WEEKLY_2026-12-19.md` §2.
 
@@ -3726,3 +3734,15 @@ _OPEN (cloud routine 2026-12-24; test tooling, no code change)._
 **Found.** `node scripts/run-tests.mjs pwa` on one tree reported 2243 and then 2223 tests, 0 fail, exit 0 both times. The missing names differ per run and span several files. `--test-force-exit` is the suspect (not isolated): it ends the run before late results are reported. Run one file at a time without the flag, 299 of 300 files exit 0 with 2245 tests; `unit/prv004-procbusy.test.mjs` hangs on its watchdog timer (the reason for the flag) and passes with it. Not shown: whether a late FAILURE can be dropped the same way with exit 0.
 
 **To close.** Give `prv004-procbusy` its own forced exit (or unref the timer), drop the flag for the rest, and get the same count on 3 runs.
+
+## Row 172 — CLAUDE-56-PIN-SWAP-001
+
+_verified: 2026-12-25_
+
+_OPEN (relay cost-quality tune 2026-12-25, `COST_QUALITY_WEEKLY_2026-12-25.md` §4; owner call, writer/gen + cascade edits are owner-gated)._
+
+**Found.** The Anthropic models overview on 2026-12-25 lists Fable 5.2, **Opus 5.6**, **Sonnet 5.6** and Haiku 5.5 as the current lineup; Opus 5.6 is the vendor's "start here" model. Opus 5.6 bills [4,20], the same as the AntCV gen pin `claude-opus-5-5`; Sonnet 5.6 bills [2,10], the same as the cascade head `claude-sonnet-5`. Both have knowledge cutoff Oct 2026 and retirement not before 2027-12-21.
+
+**Proposed.** (1) Gen pin `claude-opus-5-5` → `claude-opus-5-6`: `pwa/app.src.js` `q()` + `app.js` (cache-bust set, shift lane) and both `multi-llm.js`. Thinking is always on, as on 5.5, so the `effort:'low'` path holds. (2) Cascade head `claude-sonnet-5` → `claude-sonnet-5-6`: thinking is "Adaptive (always on)", so `thinking:disabled` would 400 as on `sonnet-5-5`; check the OPUS55-ADOPT-001 regex in both `index.js` first. Run the gen benchmark (`COST_QUALITY_BENCHMARK_2026-07-11.md`) before either swap.
+
+**Done so far.** Both ids keyed in the three rate mirrors (RATES-2026-12-25-001). No pin or cascade changed. Close when the owner decides (swap shipped, or declined).

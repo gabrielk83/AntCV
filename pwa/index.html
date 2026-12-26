@@ -382,7 +382,7 @@
 <script type="module">
   import { exportDocxViaWorker } from './antcv-docx-client.js?v=1.51.7328-edge-bar';
   window.exportDocxViaWorker = exportDocxViaWorker;
-  window.ANTCV_VERSION = '1.51.7348-diagram-switch';  /* CACHE-BUST: keep current — early seed read by the login gate before version-override pins TARGET */
+  window.ANTCV_VERSION = '1.51.7349-diagram-editor';  /* CACHE-BUST: keep current — early seed read by the login gate before version-override pins TARGET */
   if (!window.ANTCV_DOCX_WORKER) window.ANTCV_DOCX_WORKER = '';
 </script>
 <!-- v1.40.354: anti-thinning guard (narrowed). MUST load before app.js restore
@@ -424,7 +424,7 @@
           app.src = 'app.js?v=1.51.7328-edge-bar';
           app.onload = function(){
             var vo = document.createElement('script');
-            vo.src = 'antcv-version-override.js?v=1.51.7348-diagram-switch';
+            vo.src = 'antcv-version-override.js?v=1.51.7349-diagram-editor';
             document.head.appendChild(vo);
           };
           document.head.appendChild(app);
@@ -793,9 +793,9 @@ const PHOTO_B64 = "iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAIqklEQVR4nO3dw
 <!-- CL-FORMAT-PANEL-001 (F3): distinct "COVER LETTER FORMAT" panel in Settings→Layout wrapping the CL signature + slogan/sign-off controls. Kill antcv:disable-cl-format-panel. -->
 <script src="antcv-cl-format-panel.js?v=1.51.82" defer></script>
 <!-- LETTER-DIAGRAM-001 (owner 2026-11-25): one workflow / architecture diagram per cover letter (text row -> drawn in preview + docx) and the "+ Diagram" adder in the CL preview bar. Kill antcv:disable-letter-diagram. -->
-<script src="antcv-letter-diagram.js?v=1.51.7348-diagram-switch" defer></script>
+<script src="antcv-letter-diagram.js?v=1.51.7349-diagram-editor" defer></script>
 <!-- DIAGRAMS-DEFAULT-001 (owner 2026-12-24): diagrams by default in generated applications - after antcv:generation-complete the letter gets its workflow row when it has none, and a margin CV gets the CV-CYCLE-001 circular cycle diagram (cv_cycle, last main block; preview <img>, PNG in the DOCX; switched off once when it lands on page 3). Kill antcv:disable-diagram-auto (no insert), antcv:disable-cv-cycle (no CV cycle). -->
-<script src="antcv-diagrams-default.js?v=1.51.7348-diagram-switch" defer></script>
+<script src="antcv-diagrams-default.js?v=1.51.7349-diagram-editor" defer></script>
 <!-- HEADER-ITEM-RULE-001 UI + preview parity: per-field header rule lines (on/off + pt + colour) writing headerItemRule; helpers __antcvHdrRuleDiv/Html/Style feed the live preview + HTML export. Kill antcv:disable-header-rule-control (UI only). -->
 <script src="antcv-header-rule-control.js?v=1.51.3181-rules-sig-brand" defer></script>
 <!-- SETTINGS-ROLLER-RESET-001: sentinel history state while Settings is open — a mouse side/tilt-button Back closes the panel like ✕ instead of navigating away (the "mini-reset"). Kill antcv:no-settings-history-guard. -->
@@ -953,9 +953,11 @@ const PHOTO_B64 = "iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAIqklEQVR4nO3dw
      external consumer of their APIs/attrs. Review: docs/refactor/SIDECAR_CONSOLIDATION_REVIEW.md -->
 <script src="antcv-section-panel-211.js?v=1.51.1224-headline-cjlr2" defer></script>
 <!-- SECTION-LIST-GROUPS-001 (2026-12-24): section list grouped + labelled in the CV language, switches, Extras group for blocks with no row of their own. Kill antcv:disable-section-list-groups=1 -->
-<script src="antcv-section-list-groups.js?v=1.51.7348-diagram-switch" defer></script>
+<script src="antcv-section-list-groups.js?v=1.51.7349-diagram-editor" defer></script>
 <!-- DIAGRAM-SWITCH-001 (owner 2026-12-26): the section-list diagram switches hide the diagram ROW (letter s.hidden[i], CV cv_cycle on) instead of the kill flag, which printed the row as text. Kill antcv:disable-diagram-controls. -->
-<script src="antcv-diagram-controls.js?v=1.51.7348-diagram-switch" defer></script>
+<script src="antcv-diagram-controls.js?v=1.51.7349-diagram-editor" defer></script>
+<!-- DIAGRAM-EDITOR-001 (owner 2026-12-26): inline editor under each diagram Extras row (kind, title, 3-5 steps with drag/AI/remove, hub, AI regenerate, reset, no-orphan check, live mini preview). Save writes only the row b/t/dg. Kill antcv:disable-diagram-editor. -->
+<script src="antcv-diagram-editor.js?v=1.51.7349-diagram-editor" defer></script>
 <script src="antcv-roles-richblock-adapter.js?v=1.51.7328-edge-bar" defer></script>
 <!-- ROLE-LOCATION-001 (1.51.4566): role.location + role-line format control (classic | meta) in PAGE FLOW; store antcv:roleLineFormat read by the roles adapter + docx-client. Kill antcv:disable-role-line-format -->
 <script src="antcv-role-line-format.js?v=1.51.7328-edge-bar" defer></script>

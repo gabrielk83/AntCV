@@ -122,24 +122,17 @@ export function filterVisionBlind(order, hasImages) {
 // a listed default is no longer returned by the provider's models endpoint.
 const PROVIDER_MODELS = {
   anthropic: [
-    // Current flagship + 4.x family (2025-2026)
-    'claude-sonnet-5',           // 2026-07 preferred: best speed/intelligence, drop-in for 4.6. Adaptive thinking is ON by default -> we send thinking:disabled (see callAnthropic); NO sampling params anywhere in AntCV, so no 400.
-    'claude-sonnet-4-20250514',  // stable, current production default for this proxy
-    'claude-opus-5-5',           // 2026-09-29 flagship (AntCV gen pin since 1.51.4666, OPUS55-ADOPT-001) — [4,20], cheaper than 4-8. Thinking is ALWAYS on (disabled = 400); callAnthropic sends effort:'low' so the 8000 budget still covers the JSON.
-    'claude-opus-4-8',           // 2026-07 previous flagship (gen pin 1.51.332 → 1.51.4666) — kept as the next fallback
-    'claude-opus-4-7',           // 2026-04 flagship, available with appropriate tier
-    'claude-sonnet-4-6',         // 2026-02 mainline
-    'claude-haiku-4-5',          // fast/cheap current
-    // 3.x family (still on many production accounts)
-    'claude-3-7-sonnet-20250219',// late-2024 generation
-    'claude-3-5-sonnet-20241022',// previous-gen stable fallback
-    'claude-3-5-sonnet-20240620',// older 3.5 dated pin (some keys still scoped here)
-    'claude-3-5-haiku-20241022',
-    'claude-3-haiku-20240307',   // legacy compatibility
-    // 2.x family (legacy enterprise contracts may only see these)
-    'claude-2.1',
-    'claude-2.0',
-    'claude-instant-1.2',
+    // CLAUDE-56-PIN-SWAP-001 (owner 2026-12-26: "move to opus 5.6 sonnet 5.5"). Was [sonnet-5, sonnet-4-20250514, opus-5-5,
+    // opus-4-8, opus-4-7, sonnet-4-6, haiku-4-5, 3.x x5, 2.x x3]. sonnet-4-20250514 and every 3.x / 2.x id are absent from
+    // GET /v1/models 2026-12-26 (retired), so a fall past the head burned a failed call on each. Live ids only now.
+    'claude-sonnet-5-5',         // 2026-12-26 head [2,10]. Thinking ALWAYS on (disabled = 400): callAnthropic sends effort:'low' (probe 2026-12-26: 78 out-tokens, 1.1 s on a 3-line rewrite; no effort = 1,130 out-tokens, 6.9 s)
+    'claude-sonnet-5',           // previous head (2026-07 .. 2026-12-26) [2,10]; thinking:disabled
+    'claude-opus-5-6',           // 2026-12-26 flagship [4,20] (gen pin since 1.51.7048). Thinking ALWAYS on; effort:'low' here
+    'claude-opus-5-5',           // previous gen pin (1.51.4666 .. 1.51.7048) [4,20]
+    'claude-opus-4-8',           // [5,25]
+    'claude-opus-4-7',           // [5,25]
+    'claude-sonnet-4-6',         // [3,15]
+    'claude-haiku-4-5',          // [1,5] last resort
   ],
   openai: [
     // GPT-5 family (2025+ flagship)
@@ -173,18 +166,12 @@ const PROVIDER_MODELS = {
     'mistral-small-latest',      // Small 4 (mistral-small-2603) [0.15,0.60], last resort
   ],
   gemini: [
-    // 2.x family (current as of mid-2026)
-    'gemini-2.5-pro',            // current flagship
-    'gemini-2.5-flash',          // current fast tier
-    'gemini-2.0-flash',          // 2025 fast tier
-    // 1.5 family (still serves many production keys)
-    'gemini-1.5-pro',            // stable
-    'gemini-1.5-pro-002',        // pinned variant
-    'gemini-1.5-flash',          // cheaper fallback
-    'gemini-1.5-flash-002',
-    // 1.0 legacy (early-access / older keys)
-    'gemini-1.0-pro',
-    'gemini-pro',                // alias the API still accepts
+    // GEMINI-CHAIN-2026-12-001 (owner 2026-12-26). Was [2.5-pro, 2.5-flash, 2.0-flash, 1.5-pro, 1.5-pro-002, 1.5-flash,
+    // 1.5-flash-002, 1.0-pro, gemini-pro]; every id after 2.5-flash is absent from GET v1beta/models 2026-12-26 (shut down).
+    'gemini-2.5-pro',            // served by gemini-3.8-flash since 2026-12-01: [0.75,3.75], [1.50,7.50] from 2027-01-01
+    'gemini-2.5-flash',          // served by gemini-3.5-flash-lite since 2026-12-01: [0.30,2.50]
+    'gemini-3.6-flash',          // [0.75,3.75], [1.50,7.50] from 2027-01-01
+    'gemini-3.1-flash-lite',     // [0.25,1.50] last resort
   ],
 };
 
@@ -225,14 +212,14 @@ async function getKeyForProvider(env, provider) {
 // OPUS55-ADOPT-001 (2026-09-29). Sonnet 5.0 only: NOT followed by a version suffix (-5, .1, …).
 export const SONNET5_THINK_OFF = /claude-sonnet-5(?![-.]?\d)/;
 // Thinking cannot be disabled on these; sampling params 400 on them too.
-export const ALWAYS_THINKING = /claude-(opus-5-5|sonnet-5-5|fable-5|mythos-5)/;
+export const ALWAYS_THINKING = /claude-(opus-5-[56]|sonnet-5-[56]|fable-5|mythos-5)/; // CLAUDE-56-PIN-SWAP-001: opus-5-6 / sonnet-5-6 400 on thinking:disabled (probe 2026-12-26)
 export function anthropicText(data) {
   const c = Array.isArray(data?.content) ? data.content : [];
   return c.filter((b) => b && b.type === 'text').map((b) => b.text || '').join('');
 }
 
 async function callAnthropic(key, system, userPrompt, model) {
-  const m = model || 'claude-sonnet-5';
+  const m = model || 'claude-sonnet-5-5';
   const { signal, cleanup } = withTimeout(null, PER_CALL_TIMEOUT_MS, 'anthropic');
   // SONNET-5-DROP-IN-001 (2026-07): claude-sonnet-5 turns ADAPTIVE THINKING ON BY DEFAULT, and
   // max_tokens is a HARD cap on thinking+response COMBINED — so a fixed 8000 budget could starve

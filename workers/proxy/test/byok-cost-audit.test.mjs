@@ -93,11 +93,11 @@ test('a known xAI Grok model id is priced from the real Grok rate table entry, n
   assert.deepEqual(result.provider_rate_per_million_usd, { input: inRate, output: outRate });
 });
 
-test('canonical_reference compares against claude-sonnet-5 using the SAME token counts (apples-to-apples)', async (t) => {
+test('canonical_reference compares against claude-sonnet-5-5 using the SAME token counts (apples-to-apples)', async (t) => {
   installFetchStub(t);
   const result = await qualifyEndpoint({ url: 'https://example.test/v1/chat', apiKey: 'sk-test', modelId: 'gpt-4o-mini' }, {});
-  assert.equal(result.canonical_reference.model, 'claude-sonnet-5');
-  const expectedCanonicalCost = estimateCostUsd('claude-sonnet-5', TOTAL_IN, TOTAL_OUT);
+  assert.equal(result.canonical_reference.model, 'claude-sonnet-5-5'); // CLAUDE-56-PIN-SWAP-001 (2026-12-26)
+  const expectedCanonicalCost = estimateCostUsd('claude-sonnet-5-5', TOTAL_IN, TOTAL_OUT);
   assert.equal(result.canonical_reference.cost_usd_est_same_usage, expectedCanonicalCost);
 });
 

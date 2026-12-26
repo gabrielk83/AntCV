@@ -247,9 +247,7 @@ test('the 2026-09-29 ids are priced but stay OUT of the default cascades', () =>
     assert.ok(!PROVIDER_MODELS.openai.includes(id), `${id} must stay out of the default openai chain`);
   }
   // claude-opus-5-5 WAS here until the owner adopted it the same day (OPUS55-ADOPT-001) — see the cascade test below.
-  for (const id of ['claude-sonnet-5-5']) {
-    assert.ok(!PROVIDER_MODELS.anthropic.includes(id), `${id} adoption is an owner call, not a pricing side effect`);
-  }
+  // claude-sonnet-5-5 WAS here until the owner adopted it as the cascade head on 2026-12-26 (CLAUDE-56-PIN-SWAP-001).
 });
 
 // ------------------------------------------------------------
@@ -259,16 +257,21 @@ test('the 2026-09-29 ids are priced but stay OUT of the default cascades', () =>
 // content[0], which is the thinking block.
 import { SONNET5_THINK_OFF, ALWAYS_THINKING, anthropicText } from '../src/multi-llm.js';
 
-test('claude-opus-5-5 heads the opus tier of the anthropic cascade; opus-4-8 stays as the next fallback', () => {
+// CLAUDE-56-PIN-SWAP-001 (owner 2026-12-26: "move to opus 5.6 sonnet 5.5"): sonnet-5-5 heads the cascade, opus-5-6 heads
+// the opus tier, the previous pins stay as the next fallbacks, and no retired id is left in the chain.
+test('the anthropic cascade: sonnet-5-5 head, opus-5-6 opus tier, previous pins as fallbacks, live ids only', () => {
   const a = PROVIDER_MODELS.anthropic;
-  assert.ok(a.includes('claude-opus-5-5'));
-  assert.ok(a.indexOf('claude-opus-5-5') < a.indexOf('claude-opus-4-8'));
-  assert.equal(a[0], 'claude-sonnet-5', 'the cascade head is unchanged — adoption is the opus slot only');
+  assert.deepEqual(a, ['claude-sonnet-5-5', 'claude-sonnet-5', 'claude-opus-5-6', 'claude-opus-5-5',
+    'claude-opus-4-8', 'claude-opus-4-7', 'claude-sonnet-4-6', 'claude-haiku-4-5']);
+  for (const dead of ['claude-sonnet-4-20250514', 'claude-3-7-sonnet-20250219', 'claude-3-5-sonnet-20241022', 'claude-2.1', 'claude-instant-1.2']) {
+    assert.ok(!a.includes(dead), dead + ' is retired (absent from /v1/models 2026-12-26)');
+  }
+  for (const m of a) assert.ok(rateFor(m)[0] > 0, m + ' must be priced');
 });
 
 test('thinking:disabled is sent to Sonnet 5.0 only — never to the always-thinking 5.5 / Fable / Mythos ids', () => {
   assert.ok(SONNET5_THINK_OFF.test('claude-sonnet-5'));
-  for (const m of ['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-fable-5-1', 'claude-mythos-5']) {
+  for (const m of ['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-opus-5-6', 'claude-sonnet-5-6', 'claude-fable-5-1', 'claude-mythos-5']) {
     assert.ok(!SONNET5_THINK_OFF.test(m), m + ' would get thinking:disabled and 400');
     assert.ok(ALWAYS_THINKING.test(m), m + ' must be treated as always-thinking');
   }
@@ -303,7 +306,8 @@ test('gemini-3.7-flash / 3.6-flash are priced instead of inheriting the [3,15] f
 });
 
 test('the 2026-10-01 Gemini ids are priced but stay OUT of the default gemini cascade', () => {
-  for (const id of ['gemini-3.7-flash', 'gemini-3.6-flash']) {
+  // gemini-3.6-flash WAS here until the owner adopted it into the gemini tail on 2026-12-26 (GEMINI-CHAIN-2026-12-001).
+  for (const id of ['gemini-3.7-flash']) {
     assert.ok(!PROVIDER_MODELS.gemini.includes(id), `${id} adoption is an owner call, not a pricing side effect`);
   }
 });
@@ -683,6 +687,7 @@ test('the 2026-12-25 new vendor ids resolve to their vendor rate', () => {
 
 test('the 2026-12-25 new ids stay OUT of the default cascades (pricing is not adoption)', () => {
   for (const [id] of VENDOR_CATALOGUE_2026_12_25.slice(0, 4)) {
+    if (id === 'claude-opus-5-6') continue; // adopted by the owner 2026-12-26 (CLAUDE-56-PIN-SWAP-001)
     for (const [prov, list] of Object.entries(PROVIDER_MODELS)) {
       assert.ok(!list.includes(id), id + ' entered the ' + prov + ' cascade — adoption is an owner call');
     }
@@ -701,3 +706,14 @@ test('the mistral cascade is the owner-approved live chain, no retired id', () =
   assert.deepEqual(rateFor('mistral-5-flash'), [0.21, 0.60]);
   assert.deepEqual(rateFor('mistral-small-latest'), [0.15, 0.60]);
 });
+
+// GEMINI-CHAIN-2026-12-001 (owner 2026-12-26): the gemini cascade carries live ids only.
+test('the gemini cascade is the owner-approved live chain, no shut-down id', () => {
+  assert.deepEqual(PROVIDER_MODELS.gemini, ['gemini-2.5-pro', 'gemini-2.5-flash', 'gemini-3.6-flash', 'gemini-3.1-flash-lite']);
+  for (const dead of ['gemini-2.0-flash', 'gemini-1.5-pro', 'gemini-1.5-pro-002', 'gemini-1.5-flash', 'gemini-1.0-pro', 'gemini-pro']) {
+    assert.ok(!PROVIDER_MODELS.gemini.includes(dead), dead + ' is shut down (absent from v1beta/models 2026-12-26)');
+  }
+  assert.deepEqual(rateFor('gemini-3.6-flash'), [0.75, 3.75]);
+  assert.deepEqual(rateFor('gemini-3.1-flash-lite'), [0.25, 1.50]);
+});
+

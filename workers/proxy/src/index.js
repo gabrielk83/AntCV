@@ -1,4 +1,4 @@
-const VERSION='3.8.5-mistral-chain';
+const VERSION='3.8.6-claude-56';
 // Cloudflare Worker — multi-provider LLM proxy with streaming for Anthropic
 // Includes /preferences route for AntCV cloud save.
 //
@@ -1611,8 +1611,15 @@ async function handleRequest(request, env = {}) {
     if (typeof body.model === 'string' && /claude-sonnet-5(?![-.]?\d)/.test(body.model)) {
       if (body.thinking == null) body.thinking = { type: 'disabled' };
       delete body.temperature; delete body.top_p; delete body.top_k;
-    } else if (typeof body.model === 'string' && /claude-(opus-5-5|sonnet-5-5|fable-5|mythos-5)/.test(body.model)) {
+    } else if (typeof body.model === 'string' && /claude-(opus-5-[56]|sonnet-5-[56]|fable-5|mythos-5)/.test(body.model)) {
       if (body.thinking && body.thinking.type !== 'adaptive') delete body.thinking;
+      // CLAUDE-56-PIN-SWAP-001 (2026-12-26): Sonnet 5.5 / 5.6 cannot disable thinking, and with no effort set it spent
+      // 1,130 of a 1,600-token budget thinking on a 3-line rewrite (probe). For a Sonnet call that chose no effort, send
+      // effort:'low' — the always-thinking analogue of the sonnet-5 thinking:disabled default above. Opus / Fable keep the
+      // model default: the thorough gen path wants its thinking.
+      if (/claude-sonnet-5-[56]/.test(body.model) && !(body.output_config && body.output_config.effort)) {
+        body.output_config = Object.assign({}, body.output_config || {}, { effort: 'low' });
+      }
       delete body.temperature; delete body.top_p; delete body.top_k;
     }
     bodyText = JSON.stringify(body);

@@ -23948,6 +23948,18 @@ function postProcessDocx(input, opts = {}) {
          'mso-position-horizontal-relative:page;mso-position-vertical-relative:page;z-index:-251656000;mso-wrap-style:square" fillcolor="#' + __spineColor + '" stroked="f">' +
          '<w10:wrap anchorx="page" anchory="page"/></v:rect></w:pict></w:r>')
       : "";
+    // EDGE-BAR-001 (owner 2026-12-26, "outer paper edge"): the margin CV's 4 pt accent bar on the sidebar's
+    // outer paper edge, every page, hosted in the header like the spine (just above it). Body content paints
+    // over header shapes, so this rect shows above and below the rows; the sidebar cell's outer border
+    // (buildTwoColumnDocument, ctx.edgeBar) draws the bar along the rows.
+    const __barColor = (opts && opts.edgeBarColor ? String(opts.edgeBarColor).trim().replace(/[^0-9A-Fa-f]/g, "") : "").slice(0, 6);
+    const __barMl = opts && opts.spineSide === "right" ? Math.round(PAGE_W / 20) - 4 : 0;
+    const edgeBarRun = (spineRun && __barColor)
+      ? ('<w:r><w:rPr><w:noProof/></w:rPr><w:pict>' +
+         '<v:rect id="AntCVEdgeBar" o:spid="_x0000_s6099" style="position:absolute;margin-left:' + __barMl + 'pt;margin-top:0;width:4pt;height:842pt;' +
+         'mso-position-horizontal-relative:page;mso-position-vertical-relative:page;z-index:-251655900;mso-wrap-style:square" fillcolor="#' + __barColor + '" stroked="f">' +
+         '<w10:wrap anchorx="page" anchory="page"/></v:rect></w:pict></w:r>')
+      : "";
     const hasWm = !!(opts && opts.watermark && String(opts.watermark).trim());
     const headerBgHex = (opts && opts.headerBg ? String(opts.headerBg).trim().replace(/[^0-9A-Fa-f]/g, "") : "").slice(0, 6);
     // COPENHAGEN-STAGE4 (spec "Stage 4" item 1): the rounded navy header box.
@@ -24013,7 +24025,7 @@ function postProcessDocx(input, opts = {}) {
         '<w:p><w:pPr>' +
         (headerBgHex ? '<w:shd w:val="clear" w:color="auto" w:fill="' + headerBgHex + '"/>' : '') +
         '<w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/>' +
-        '<w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr></w:pPr>' + spineRun + watermarkRun + '</w:p></w:hdr>';
+        '<w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr></w:pPr>' + spineRun + edgeBarRun + watermarkRun + '</w:p></w:hdr>';
       files["word/header1.xml"] = strToU8(headerXml);
       // Relationship (choose a non-colliding rId).
       const relsName = "word/_rels/document.xml.rels";
@@ -24807,6 +24819,11 @@ async function generateDocx(payload) {
     // survives CloudConvert/LibreOffice. Never participates in row pagination
     // -> zero blank-page risk. Kill: style_config sidebarSpine:false.
     sidebarSpine: !(payload.style && payload.style.sidebarSpine === false),
+    // EDGE-BAR-001 (owner 2026-12-26, "outer paper edge"): the margin CV's 4 pt accent bar on the sidebar's
+    // outer paper edge. Header and footer bands: a header-hosted rect (postProcessDocx edgeBarColor). Body rows:
+    // the sidebar cell's outer border - body content paints over header shapes in Word and LibreOffice, so
+    // a header rect alone shows only above and below the rows. Kill: style_config edgeBar:false.
+    edgeBar: (payload.doc === "cv" && layout === "margin" && !(payload.style && payload.style.edgeBar === false) && style && String(style.sidebarHeadColor || style.accent || "").replace(/[^0-9A-Fa-f]/g, "").slice(0, 6)) || "",
     // contCounter is incremented inside `headingParagraph` to allocate
     // a unique placeholder + bookmark id per section heading. The
     // post-processor pairs each placeholder with its bookmark by this
@@ -24834,7 +24851,11 @@ async function generateDocx(payload) {
       // sidebar (two-column CVs only; kill: style_config sidebarSpine:false)
       spineColor: ((layout === "two_column" || layout === "margin") && ctx.sidebarSpine && style && style.sidebarBg) || "",
       spineSide: (style && (style._rtl || style.sidebarPosition === "right")) ? "right" : "left",
-      spineWidthPt: Math.round(PAGE_W * (Number(payload.sidebar_ratio) > 0.1 && Number(payload.sidebar_ratio) < 0.7 ? Number(payload.sidebar_ratio) : 0.36) / 20) });
+      // EDGE-BAR-001: margin CVs only (kill: style_config edgeBar:false)
+      edgeBarColor: ctx.edgeBar || "",
+      // EDGE-BAR-001: LibreOffice widens the sidebar cell by half the 4 pt border; the spine follows (+2 pt) so its
+      // edge meets the cell shading below the rows.
+      spineWidthPt: Math.round(PAGE_W * (Number(payload.sidebar_ratio) > 0.1 && Number(payload.sidebar_ratio) < 0.7 ? Number(payload.sidebar_ratio) : 0.36) / 20) + (ctx.edgeBar ? 2 : 0) });
     buffer2 = result.buffer;
     replacements = result.replacements || 0;
     if (replacements > 0) {
@@ -25257,10 +25278,12 @@ function buildTwoColumnDocument(ctx) {
   const __seamBorders = (__seamSame && !marginHdr)   // MARGIN-LAYOUT-001: no header above the columns, no seam
     ? bodyTopBorder(seamContourColor(style.photoBorderColor || "00746E", style.headerBg))
     : noBorders();
+  // EDGE-BAR-001: the body-row half of the margin CV's 4 pt edge bar (sz 32 = 4 pt) on the outer side.
+  const __edgeBorders = (b) => ctx.edgeBar ? Object.assign({}, b, { [sidebarOnRight ? "right" : "left"]: { style: BorderStyle.SINGLE, size: 32, color: ctx.edgeBar } }) : b;
   const makeSidebarCell = (els, withHeader) => new TableCell({
     width: { size: ctx.sidebarW, type: WidthType.DXA },
     shading: { type: ShadingType.CLEAR, fill: style.sidebarBg, color: "auto" },
-    borders: withHeader ? __seamBorders : noBorders(),
+    borders: __edgeBorders(withHeader ? __seamBorders : noBorders()),
     // PREVIEW-PDF-SIDEBAR-GEOM-001 (owner 2026-06-10): the preview sidebar uses
     // 8px (=120 DXA) L/R padding; the worker used 144 (9.6px), so the export
     // text column was ~3px narrower each side and wrapped more (e.g. a
@@ -30126,7 +30149,7 @@ __name(convertPdfToDocx, "convertPdfToDocx");
 //   sidebarW − 420 (= −28px), matching the preview. Verified in document.xml:
 //   3389 + 8517 = 11906, text left 120, origin 3509 = sidebarW(3929) − 420. The
 //   page-anchored bridge medallion is unaffected (sidebar-column, page-relative).
-var VERSION = "1.14.181-photo-center";
+var VERSION = "1.14.182-edge-bar";
 // AI-ACT-MARK-001 (EU AI Act Art. 50(2), Art. 111 transition to 2 Dec 2026):
 // machine-readable marking of AI-generated text in every DOCX, as custom
 // document properties. Interim layer under the visible AI notice footer

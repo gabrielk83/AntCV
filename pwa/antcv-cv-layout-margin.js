@@ -19,6 +19,12 @@
  *   2. body[data-antcv-cv-margin="1"] + a scoped <style> that restyles those nodes for the pale
  *      panel: photo centred (PHOTO-CENTER-001), left-aligned dark ink, name 16 pt, title 10 pt bold in the sidebar head colour, the
  *      CONTACT heading like a sidebar section headline, one contact item per line (flex column).
+ *      EDGE-BAR-001 (owner 2026-12-26, "outer paper edge"): a 4 pt (5.33 px) bar in the sidebar head
+ *      colour on the sidebar's outer paper edge of every page row (the house panel bar).
+ *   1b. window.__antcvMarginLastFull() - SIDEBAR-FULL-001 (owner 2026-12-26): in the margin layout the
+ *      LAST preview page keeps the full sheet height and its sidebar shading runs to the bottom, like the
+ *      DOCX spine. antcv-page-fit.js and antcv-sidebar-fill-equalize-227.js read it; band and linear keep
+ *      TOOLS-CONT-WHITESPACE-001 (last page sized to content). Kill: antcv:disable-margin-last-full=1.
  *   3. Paginator budgets (antcv-auto-pagebreak-block-001.js): page 1 has no band, so the main
  *      column deducts 0 (was 152) and the sidebar deducts the measured card height + 78 (the
  *      non-band residue of the tuned 230). Restored when the band is back. CV only.
@@ -26,7 +32,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.7148-photo-center';
+  var VERSION = '1.51.7328-edge-bar';
   if (window.__antcvCvLayoutMargin === VERSION) return;
   window.__antcvCvLayoutMargin = VERSION;
 
@@ -44,6 +50,10 @@
     return killed() ? 'two_column' : 'margin';
   }
   window.__antcvCvLayout = layout;
+  window.__antcvMarginLastFull = function () {
+    try { var k = localStorage.getItem('antcv:disable-margin-last-full'); if (k === '1' || k === 'true') return false; } catch (_) {}
+    return layout() === 'margin' && docNow() === 'cv';
+  };
   window.__antcvCvLayoutIs = function (name) { return layout() === name; };
 
   function docNow() {
@@ -66,6 +76,16 @@
       return { font: cs.fontFamily, size: cs.fontSize, color: cs.color, track: cs.letterSpacing, align: cs.textAlign };
     } catch (_) { return null; }
   }
+  // EDGE-BAR-001: the bar sits on the sidebar's side of the sheet (right for sidebarPosition right / RTL).
+  function sidebarSide() {
+    try {
+      var row = document.querySelector('.antcv-preview-paper .antcv-page-row');
+      var sb = row && row.querySelector('.antcv-document-sidebar');
+      if (row && sb) { var r = row.getBoundingClientRect(), b = sb.getBoundingClientRect(); if (r.width > 0) return (b.left + b.width / 2) > (r.left + r.width / 2) ? 'right' : 'left'; }
+    } catch (_) {}
+    try { return localStorage.getItem('sidebarPosition') === 'right' ? 'right' : 'left'; } catch (_) { return 'left'; }
+  }
+  var EDGE_BAR_PX = 5.33;   // 4 pt at 96 dpi
   function buildCSS() {
     var sc = readJson('styleConfig') || {};
     var fsz = fontSizes();
@@ -92,7 +112,8 @@
       CARD + ' > div[data-antcv-card-head]{font-family:' + headFont + ' !important;font-weight:700 !important;font-size:' + headSize + ' !important;line-height:1 !important;color:' + headColor + ' !important;text-transform:uppercase !important;letter-spacing:' + headTrack + ' !important;text-align:' + headAlign + ' !important;border-bottom:' + rule + ' solid ' + headColor + ' !important;padding-bottom:2px !important;margin:8px 0 4px !important;}' +
       CARD + ' > div:not([style*="font-weight: 700"]):not([title]):not([style*="border-bottom"]):not([data-antcv-card-head]){display:flex !important;flex-direction:column !important;align-items:flex-start !important;gap:2px !important;font-size:' + bodyPx + 'px !important;line-height:1.2 !important;}' +
       CARD + ' span, ' + CARD + ' a, ' + CARD + ' [contenteditable]{color:' + ink + ' !important;}' +
-      CARD + ' a{text-decoration:none !important;}';
+      CARD + ' a{text-decoration:none !important;}' +
+      (docNow() === 'cv' ? 'body[data-antcv-cv-margin="1"] .antcv-preview-paper .antcv-page-row:has(.antcv-document-sidebar)::before{content:"";position:absolute;top:0;bottom:0;' + sidebarSide() + ':0;width:' + EDGE_BAR_PX + 'px;background:' + head + ';z-index:3;pointer-events:none;}' : '');
   }
   function setStyle(on) {
     var el = document.getElementById(STYLE_ID);

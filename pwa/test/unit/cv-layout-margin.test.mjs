@@ -77,6 +77,18 @@ test('default (no store) is margin: body flag, card CSS, paginator budgets witho
   assert.equal(last.SIDEBAR_PAGE1_BAND, 240 + 10 + 78, 'sidebar: card height + residue');
 });
 
+test('EDGE-BAR-001 + SIDEBAR-FULL-001: 4 pt edge bar on every sidebar page row; margin keeps the last page full', () => {
+  const sb = sandbox({}, { card: true });
+  assert.ok(/\.antcv-page-row:has\(\.antcv-document-sidebar\)::before\{content:"";position:absolute;top:0;bottom:0;left:0;width:5\.33px;background:var\(--sidebar-head-color/.test(sb.css()), 'bar on the left paper edge, 4 pt, sidebar head colour');
+  const r = sandbox({ sidebarPosition: 'right' }, { card: true });
+  assert.ok(/::before\{[^}]*right:0;width:5\.33px/.test(r.css()), 'sidebar on the right: bar on the right edge');
+  assert.equal(sb.ctx.window.__antcvMarginLastFull(), true, 'margin CV: last page full');
+  assert.equal(sandbox({ 'antcv:disable-margin-last-full': '1' }).ctx.window.__antcvMarginLastFull(), false, 'kill switch');
+  assert.equal(sandbox({ 'antcv:cvLayout': 'two_column' }).ctx.window.__antcvMarginLastFull(), false, 'band keeps TOOLS-CONT-WHITESPACE-001');
+  assert.equal(sandbox({ doc: '"cl"' }).ctx.window.__antcvMarginLastFull(), false, 'letters untouched');
+  assert.ok(!/page-row/.test(sandbox({ doc: '"cl"' }).css()), 'no bar on the letter');
+});
+
 test('two_column (explicit) and the kill switch keep the band: no card CSS, band budgets restored', () => {
   const a = sandbox({ 'antcv:cvLayout': 'two_column' });
   assert.equal(a.ctx.window.__antcvCvLayout(), 'two_column');

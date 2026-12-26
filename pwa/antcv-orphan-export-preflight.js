@@ -1423,7 +1423,7 @@
       return fetchImpl(base + '/', {
         method: 'POST', credentials: 'include',
         headers: { 'Content-Type': 'application/json', 'x-provider': 'anthropic' },
-        body: JSON.stringify({ model: 'claude-sonnet-5', max_tokens: 3000, stream: false, system: L3_SYSTEM, messages: [{ role: 'user', content: JSON.stringify(inputs) }] }),
+        body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 3000, stream: false, system: L3_SYSTEM, messages: [{ role: 'user', content: JSON.stringify(inputs) }] }),
         ...(ac ? { signal: ac.signal } : {}),
       }).then(function (res) { return res.json().catch(function () { return null; }); }).then(function (j) {
         clearTimeout(timer);

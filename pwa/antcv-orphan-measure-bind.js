@@ -108,7 +108,7 @@
   // line SHORTER. The prior L3 clicked the app's "Fix Orphans" button, but that button
   // is not reliably in the DOM (live diagnosis: `antcv:orphanL3Attempted` stayed null —
   // L3 never fired). So L3 now calls the LLM DIRECTLY via the proxy (same path the doc
-  // chatbot uses; model claude-sonnet-5), sends the residue lines, and writes the
+  // chatbot uses; model claude-sonnet-5-5 since 2026-12-26), sends the residue lines, and writes the
   // shortened result back to the STORED text — so the DOCX export inherits it. Every
   // rewrite passes a STRICT safety gate (non-empty, actually shorter, not < 45% of the
   // original, and preserves EVERY number and ACRONYM verbatim) before it is accepted;
@@ -206,7 +206,7 @@
       window.fetch(base + '/', {
         method: 'POST', credentials: 'include',
         headers: { 'Content-Type': 'application/json', 'x-provider': 'anthropic' },
-        body: JSON.stringify({ model: 'claude-sonnet-5', max_tokens: 1600, stream: false, system: L3_SYSTEM, messages: [{ role: 'user', content: JSON.stringify(inputs) }] }),
+        body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 1600, stream: false, system: L3_SYSTEM, messages: [{ role: 'user', content: JSON.stringify(inputs) }] }),
       }).then(function (res) { return res.json().catch(function () { return null; }); }).then(function (j) {
         var raw = (j && j.content && j.content[0] && j.content[0].text) || '';
         var arr; try { arr = JSON.parse(String(raw).replace(/```json|```/g, '').trim()); } catch (_) { arr = null; }
@@ -221,7 +221,7 @@
         if (wrote) {
           try { localStorage.setItem('sections', JSON.stringify(secs)); } catch (_) {}
           try { window.dispatchEvent(new CustomEvent('antcv:sections-updated', { detail: { reason: 'orphan-l3-retighten' } })); } catch (_) {}
-          try { console.log('[orphan-l3] re-tightened ' + wrote + '/' + fresh.length + ' orphan line(s) via ' + ((j && j.model) || 'claude-sonnet-5')); } catch (_) {}
+          try { console.log('[orphan-l3] re-tightened ' + wrote + '/' + fresh.length + ' orphan line(s) via ' + ((j && j.model) || 'claude-sonnet-5-5')); } catch (_) {}
         }
       }).catch(function (e) { try { console.warn('[orphan-l3] failed', e && e.message); } catch (_) {} })
         .then(function () { window.__antcvOrphanL3InFlight = false; });

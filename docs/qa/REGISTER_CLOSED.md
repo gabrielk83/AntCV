@@ -4,6 +4,98 @@ Finished rows and their evidence. Split out of `OPEN_REGISTER.md` on 2026-08-26.
 Nothing here needs a nightly slot; it is kept so a back-reference to an old row number still
 resolves. Row text is verbatim.
 
+## Row 124 — CASCADE-RETIRED-IDS-2026-10-001 — CLOSED 2026-12-26 (evidence: every cascade id live in the vendor model lists 2026-12-26)
+
+_verified: 2026-12-26_
+
+**CLOSED 2026-12-26.** All three dead tails replaced on the owner's word. Mistral (MISTRAL-CHAIN-2026-12-001, `9bbd0c74`): large-latest, medium-latest, mistral-5-flash, small-latest. Gemini (GEMINI-CHAIN-2026-12-001): 2.5-pro, 2.5-flash, 3.6-flash, 3.1-flash-lite; 2.0-flash, 1.5-*, 1.0-pro, gemini-pro dropped (absent from v1beta/models). Anthropic: sonnet-4-20250514 and every 3.x / 2.x id dropped (absent from /v1/models). `8c4fbc83`, cv-proxy + antcv-demo-proxy `3.8.6-claude-56` (deploy runs 51982029979 + 51982159140). Freshness tests pin all three chains.
+
+_prev verified 2026-12-26_
+
+**2026-12-26.** owner call made for MISTRAL: chain is now large-latest, medium-latest, mistral-5-flash, small-latest (MISTRAL-CHAIN-2026-12-001, `9bbd0c74`, deployed to both proxies); 2411 / 2407 / medium-2312 / open-mistral-7b gone. STILL OPEN: the Gemini tails (`gemini-2.0-flash`, `gemini-1.5-pro`/`-002`).
+
+**2026-12-25.** off-cycle tune: tails unchanged. FIRST LIVE COST: the 12-24 analysis request fell to `mistral-large-2411` (failed, 159 ms) and `mistral-large-2407` (60 s timeout) before `mistral-medium-latest` answered.
+
+**2026-12-19.** monthly tune: `PROVIDER_MODELS` tails unchanged; `gemini-4-argon` off the vendor page (routes to Carbon since 12-15), key kept; naming `gemini-3.5-flash-lite` still an owner call.
+
+**2026-12-02.** weekly tune: tails unchanged; Gemini 2.5 routing LANDED 12-01: `gemini-2.5-flash` head now served by 3.5 Flash-Lite at the same rate, `gemini-2.5-pro` re-keyed to 3.8 Flash [0.75,3.75].
+
+_2026-11-25 weekly tune: re-verified, tails unchanged. `/v1/models` lists none of `mistral-large-2411` / `-2407` / `mistral-medium-2312`. The Gemini 2.5 routing switch is 2026-12-01 (read verbatim); this was the last tune before it. Owner call._
+
+_2026-11-19 weekly tune: re-verified, tails unchanged. Google routes `gemini-2.5-flash` → `gemini-3.5-flash-lite` (same billed rate) and `gemini-2.5-pro` → `gemini-3.8-flash` on 2026-12-01; the 11-26 tune is the last before it. Owner call._
+
+_2026-11-12 weekly tune: re-verified, tails unchanged (`mistral-large-2411`, `mistral-medium-2312`, `gemini-2.0-flash`, `gemini-1.5-pro` still in `workers/proxy/src/multi-llm.js`). The Gemini 2.5 routing switch on 2026-12-01 is one tune away. Owner call unchanged._
+
+_2026-11-05 weekly tune: re-verified, tails unchanged. Related vendor change: from 2026-12-01 Google routes every `gemini-2.5-pro` request to `gemini-3.8-flash` and every `gemini-2.5-flash` request to `gemini-3.5-flash-lite`, so `gemini-2.5-pro` in a tail stops being the model it names. Owner call unchanged._
+
+_2026-10-23 weekly tune: re-verified, unchanged. Mistral `GET /v1/models` (63 ids) still lists none of `mistral-large-2411` / `-2407` / `mistral-medium-2312`; the cascade tails still carry them. Owner call._
+
+**Filed 2026-10-15 (weekly cost-quality tune, owner follow-up catalogue sweep).** While diffing the
+vendor model pages against the rate table, the `PROVIDER_MODELS` fallback cascades in
+`workers/proxy/src/multi-llm.js` and `workers/demo-proxy/src/multi-llm.js` turned out to carry ids
+the vendors have retired:
+
+- `mistral-large-2411` (Mistral Large 2.1, retired 2026-05-31), `mistral-large-2407` (Large 2.0,
+  retired 2025-03-30), `mistral-medium-2312` (Medium 1.0, retired 2025-06-16) — per
+  docs.mistral.ai models overview "Deprecated and retired"; `GET /v1/models` (2026-10-15, 54 ids)
+  lists none of them. Live equivalents: `mistral-large-2512` (= `mistral-large-latest`),
+  `mistral-medium-2604` (= `mistral-medium-latest`), `mistral-small-2603`.
+- `gemini-2.0-flash`, `gemini-1.5-pro`, `gemini-1.5-pro-002` — under "Previous models" (shut down)
+  on ai.google.dev/gemini-api/docs/models; the 2.5 line is "access limited to past users", the
+  live fast tiers are `gemini-3.6-flash` / `gemini-3.8-flash` / `gemini-3.5-flash-lite`.
+
+Effect: a request that falls past the cascade head reaches a dead id, fails, and burns a retry
+before the next provider — a latency + retry-rate cost that the weekly tune then scores against
+that provider. The head ids (`mistral-large-latest`, `gemini-2.5-pro`/`-flash`) are live, so
+nothing is broken today; this is tail hygiene.
+
+**Owner call (not done by the tune):** per SCHEDULED_ROUTINES 1a-bis(ii), editing `PROVIDER_MODELS`
+is adoption, not pricing. Proposed: replace the three Mistral ids with `mistral-large-2512` +
+`mistral-medium-2604`, replace the Gemini 2.0/1.5 ids with `gemini-3.6-flash` + `gemini-3.5-flash-lite`
+(both keyed in the rate table), keep the current heads. Worker deploy ×2 after. Severity LOW.
+
+---
+
+## Row 157 — MISTRAL-LATEST-LARGE4-001 — CLOSED 2026-12-26 (evidence: D1 row written, Large 4 kept)
+
+_verified: 2026-12-26_
+
+**CLOSED 2026-12-26.** Owner 2026-12-26 "update d1": the `llm_provider_costs` row (`mistral`, `mistral-large-latest`, 0.70, 2.10, 1795564800) is written (9-row INSERT, 34 → 43 rows; SELECT count confirmed). Owner also chose new Mistral models over pinning `mistral-large-2512`: `mistral-large-latest` (Large 4) stays head.
+
+_prev verified 2026-12-26_
+
+**2026-12-26.** owner "replace mistral models with new mistral models" read as keep Large 4: `mistral-large-latest` stays head, `mistral-large-2512` not added; the D1 `llm_provider_costs` INSERT is the one call left (SQL in `COST_QUALITY_WEEKLY_2026-12-25.md` §2).
+
+**2026-12-25.** off-cycle tune: `/v1/models` alias still Large 4 [0.70,2.10] (seventh check); the head timed out (60 s) on the only request this window; D1 INSERT still NOT applied, SQL in `COST_QUALITY_WEEKLY_2026-12-25.md` §2.
+
+**2026-12-19.** monthly tune: `/v1/models` alias still Large 4 [0.70,2.10]; D1 INSERT still NOT applied, SQL repeated in `COST_QUALITY_WEEKLY_2026-12-19.md` §2.
+
+**2026-12-02.** weekly tune: alias still Large 4 [0.70,2.10]; D1 INSERT NOT applied, still owed, now with a second row for gemini-2.5-pro in `COST_QUALITY_WEEKLY_2026-12-02.md` §2.
+
+_CODE SHIPPED 2026-11-25 (weekly cost-quality tune, Gabo-PC, Opus 5.5, worktree-isolated; commit `09d14274`, PWA `1.51.6685-mistral-large4`); two owner calls open._
+
+**Found.** `GET /v1/models` 2026-11-25 lists `mistral-large-latest` under `mistral-large-4`. The 11-05 probe had it on `mistral-large-2512` (Large 3). The 11-12 and 11-19 tunes skipped the probe, so the switch date is 11-05 < date ≤ 11-25. The id is the mistral cascade head and leads `supervisor` and `analysis`. Price [0.5,1.5] → [0.70,2.10], +40%.
+
+**Fixed.** Explicit key in all three `RATES` mirrors, PWA `C.mistral` [0.7,2.1] in `app.js` + `app.src.js`, tests. PWA and access-relay live. `SCHEDULED_ROUTINES.md` step 1a-quinquies makes the probe unconditional.
+
+**Open, owner.** (1) D1 `llm_provider_costs` still holds `('mistral','mistral-large-latest',0.5,1.5)`, which wins over the table; the superseding INSERT is in `COST_QUALITY_WEEKLY_2026-11-25.md` §2. (2) Keep Large 4, or pin `mistral-large-2512` (Large 3; retires 2027-03-05 by the models page, day-first dates inferred). No quality evidence for Large 4 on our prompts. (3) proxy + demo-proxy carry the old rate until row 147 deploys.
+
+## Row 172 — CLAUDE-56-PIN-SWAP-001 — CLOSED 2026-12-26 (evidence: workers + PWA shipped, live probe through cv-proxy)
+
+_verified: 2026-12-26_
+
+**CLOSED 2026-12-26.** Owner 2026-12-26 "move to opus 5.6 sonnet 5.5" (Sonnet 5.5, not the proposed 5.6; both [2,10]). Workers `8c4fbc83`, cv-proxy + antcv-demo-proxy `3.8.6-claude-56` (deploy runs 51982029979 + 51982159140): cascade head `claude-sonnet-5-5`, opus tier `claude-opus-5-6`, previous pins as next fallbacks; callAnthropic default, supervisor, gen-coherence and byok canonical on sonnet-5-5; ALWAYS_THINKING covers opus-5-6 / sonnet-5-6; the pass-through sends `effort:'low'` to a Sonnet 5.5/5.6 call that set none. PWA `1.51.7128-claude-56`: gen pin `q()` + key test → `claude-opus-5-6`, router table anthropic model + 4 sidecars (data importer, doc chatbot, orphan export preflight, orphan measure bind) → `claude-sonnet-5-5`. Probes 2026-12-26: opus-5-6 400s on thinking:disabled; sonnet-5-5 with no effort spent 1,130 of 1,600 tokens thinking (6.9 s), with effort low 78 (1.1 s); live through cv-proxy after deploy: sonnet-5-5 83 out-tokens 975 ms, opus-5-6 78 out-tokens 1,363 ms, text block first. D1 rows for both ids written. Gen quality on Opus 5.6 not benchmarked.
+
+_prev verified 2026-12-25_
+
+_OPEN (relay cost-quality tune 2026-12-25, `COST_QUALITY_WEEKLY_2026-12-25.md` §4; owner call, writer/gen + cascade edits are owner-gated)._
+
+**Found.** The Anthropic models overview on 2026-12-25 lists Fable 5.2, **Opus 5.6**, **Sonnet 5.6** and Haiku 5.5 as the current lineup; Opus 5.6 is the vendor's "start here" model. Opus 5.6 bills [4,20], the same as the AntCV gen pin `claude-opus-5-5`; Sonnet 5.6 bills [2,10], the same as the cascade head `claude-sonnet-5`. Both have knowledge cutoff Oct 2026 and retirement not before 2027-12-21.
+
+**Proposed.** (1) Gen pin `claude-opus-5-5` → `claude-opus-5-6`: `pwa/app.src.js` `q()` + `app.js` (cache-bust set, shift lane) and both `multi-llm.js`. Thinking is always on, as on 5.5, so the `effort:'low'` path holds. (2) Cascade head `claude-sonnet-5` → `claude-sonnet-5-6`: thinking is "Adaptive (always on)", so `thinking:disabled` would 400 as on `sonnet-5-5`; check the OPUS55-ADOPT-001 regex in both `index.js` first. Run the gen benchmark (`COST_QUALITY_BENCHMARK_2026-07-11.md`) before either swap.
+
+**Done so far.** Both ids keyed in the three rate mirrors (RATES-2026-12-25-001). No pin or cascade changed. Close when the owner decides (swap shipped, or declined).
+
 ## Row 147 — PROXY-POSTING-GUARD-UNDEPLOYED-001 — CLOSED 2026-12-26 (owner: "update proxy and demo proxy"; evidence: both workers deployed, `/health` 3.8.5-mistral-chain)
 
 _verified: 2026-12-26_

@@ -233,7 +233,7 @@
     const url = resolveProxyUrl();
     if (!url) throw new Error('No proxy URL configured. Open Settings → API and set the cv-proxy URL.');
     const body = {
-      model: 'claude-sonnet-5',   // SONNET-5-DROP-IN-001 (2026-07): same-price upgrade over 4.5 for accuracy-critical DOCX->kernel extraction; proxy normalizer sends thinking:disabled so the 4096 budget stays on the response
+      model: 'claude-sonnet-5-5',   // CLAUDE-56-PIN-SWAP-001 (2026-12-26; proxy 3.8.6 sends effort:'low'). Was claude-sonnet-5, SONNET-5-DROP-IN-001 (2026-07): same-price upgrade over 4.5 for accuracy-critical DOCX->kernel extraction; proxy normalizer sends thinking:disabled so the 4096 budget stays on the response
       max_tokens: 4096,
       messages: [{ role: 'user', content: prompt }],
     };

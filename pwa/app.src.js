@@ -1221,7 +1221,7 @@ window.__antcvTxtSame =
         // (docs/qa/LLM_ROUTER_PROPOSAL_2026-07-11.md) scored gpt-5.4-mini 7.67 ~
         // opus-4-8's 7.83 at ~1/13 the cost ($0.75/$4.5 vs $30/$60). Thorough gen
         // stays on opus-4-8 (the max_tokens:32768 flagship path below).
-        model: "claude-sonnet-5",
+        model: "claude-sonnet-5-5", // CLAUDE-56-PIN-SWAP-001 (owner 2026-12-26; was claude-sonnet-5)
         quality: 9,
         danish: 8,
         cost: 2,
@@ -1873,7 +1873,7 @@ window.__antcvTxtSame =
         u = __antcvAbortBudget(p);
       let m;
       const f = JSON.stringify({
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
           max_tokens: 32768,
           system: t,
           messages: e,
@@ -34270,14 +34270,14 @@ window.__antcvTxtSame =
                               (S && S[t] && S[t].model) ||
                               null ||
                               ("anthropic" === t
-                                ? "claude-opus-5-5"
+                                ? "claude-opus-5-6"
                                 : "openai" === t
                                   ? "gpt-5.5"
                                   : "mistral" === t
                                     ? "mistral-large-latest"
                                     : "gemini" === t
                                       ? "gemini-2.5-flash"
-                                      : "claude-opus-5-5"),
+                                      : "claude-opus-5-6"),
                             max_tokens: 20,
                             messages: [
                               {
@@ -37076,7 +37076,7 @@ window.__antcvTxtSame =
                                         "x-api-key": t || "sk-ant-test",
                                       },
                                       body: JSON.stringify({
-                                        model: "claude-opus-5-5",
+                                        model: "claude-opus-5-6",
                                         max_tokens: 10,
                                         messages: [
                                           { role: "user", content: "Say hi" },

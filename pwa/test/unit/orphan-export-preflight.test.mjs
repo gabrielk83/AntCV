@@ -176,7 +176,7 @@ test('L3: batched rewrite applied when safeRewrite + re-measure pass', async () 
   assert.equal(sum.residue, 1);
   assert.equal(sum.rewritten, 1);
   assert.equal(payload.sections[0].roles[0].bullets[0], short);
-  assert.equal(body.model, 'claude-sonnet-5');
+  assert.equal(body.model, 'claude-sonnet-5-5'); // CLAUDE-56-PIN-SWAP-001
   // v3 request shape: each residue item carries the line + its kernel FACTS
   // (empty here — no personalInfo in storage). NO-ORPHAN-005: plus the measured character budget for one line
   // fewer: 175 chars over 3 lines = 83.9 chars/line -> max floor(2 x 83.9 x 0.9) = 151 (each break loses ~10%),

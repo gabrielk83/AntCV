@@ -654,6 +654,7 @@ test('the 2026-12-19 new vendor ids resolve to their vendor rate', () => {
 
 test('the 2026-12-19 new ids stay OUT of the default cascades (pricing is not adoption)', () => {
   for (const [id] of VENDOR_CATALOGUE_2026_12_19.slice(0, 7)) {
+    if (id === 'mistral-5-flash') continue; // adopted by the owner 2026-12-26 (MISTRAL-CHAIN-2026-12-001)
     for (const [prov, list] of Object.entries(PROVIDER_MODELS)) {
       assert.ok(!list.includes(id), id + ' entered the ' + prov + ' cascade — adoption is an owner call');
     }
@@ -686,4 +687,17 @@ test('the 2026-12-25 new ids stay OUT of the default cascades (pricing is not ad
       assert.ok(!list.includes(id), id + ' entered the ' + prov + ' cascade — adoption is an owner call');
     }
   }
+});
+
+// MISTRAL-CHAIN-2026-12-001 (owner 2026-12-26): the mistral cascade carries live ids only.
+test('the mistral cascade is the owner-approved live chain, no retired id', () => {
+  assert.deepEqual(PROVIDER_MODELS.mistral,
+    ['mistral-large-latest', 'mistral-medium-latest', 'mistral-5-flash', 'mistral-small-latest']);
+  for (const dead of ['mistral-large-2411', 'mistral-large-2407', 'mistral-medium-2312', 'open-mistral-7b']) {
+    assert.ok(!PROVIDER_MODELS.mistral.includes(dead), dead + ' is retired (absent from /v1/models 2026-12-25)');
+  }
+  // Every chain id is priced strictly at its vendor rate.
+  assert.deepEqual(rateFor('mistral-medium-latest'), [1.50, 7.50]);
+  assert.deepEqual(rateFor('mistral-5-flash'), [0.21, 0.60]);
+  assert.deepEqual(rateFor('mistral-small-latest'), [0.15, 0.60]);
 });

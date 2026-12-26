@@ -32,7 +32,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.7149-edge-bar';
+  var VERSION = '1.51.7328-edge-bar';
   if (window.__antcvCvLayoutMargin === VERSION) return;
   window.__antcvCvLayoutMargin = VERSION;
 

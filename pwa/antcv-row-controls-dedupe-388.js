@@ -30,7 +30,7 @@
   'use strict';
 
   if (window.__antcvRowControlsDedupeInstalled) return;
-  var VERSION = '1.50.388';
+  var VERSION = '1.51.7308';
   window.__antcvRowControlsDedupeInstalled = VERSION;
 
   function off() { try { return localStorage.getItem('antcv:rowdedupe:off') === '1'; } catch (_) { return false; } }
@@ -47,10 +47,26 @@
     return null;
   }
 
+  // PANEL-CHURN-001 (1.51.7308): row boundaries. A section row's header
+  // (▲ ▼ ▶ ✨ ⇥ ON ✕) holds no text field, so the walk used to climb past the
+  // row into the list that holds every row, pool all rows' ✕ / ✨ / ⇥ into one
+  // host and hide all but the first; the panel headline rows (Undo, Fit-it,
+  // Fit, Enr., + Add) pooled their two different "Fit" buttons the same way.
+  // That never showed while the section-panel churn kept this debounced sweep
+  // from running; once the panel went quiet it did. Item rows (a field below
+  // the row) still dedupe; header controls and headline rows are out of scope.
+  function isRowBoundary(n) {
+    if (!n.matches) return false;
+    if (n.matches('[data-section-row-index]')) return true;
+    if (n.querySelector(':scope > [data-candidate-drop-loc]')) return true;
+    return n.querySelectorAll('[data-section-row-index]').length > 1;
+  }
+
   function hostOf(btn) {
     var n = btn.parentElement, hops = 0;
     while (n && hops++ < 7) {
       if (n.classList && n.classList.contains('antcv-editor-side-panel')) return null; // reached panel root: no field host
+      if (isRowBoundary(n)) return null; // reached a row (or the row list) with no field host below it
       if (n.querySelector && n.querySelector(':scope input, :scope textarea, :scope > * > input, :scope > * > textarea')) return n;
       n = n.parentElement;
     }

@@ -17,7 +17,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.7149-edge-bar';
+  var VERSION = '1.51.7328-edge-bar';
   if (window.__antcvSidebarEqualize === VERSION) return;
   window.__antcvSidebarEqualize = VERSION;
 

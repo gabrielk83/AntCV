@@ -1221,7 +1221,7 @@ window.__antcvTxtSame =
         // (docs/qa/LLM_ROUTER_PROPOSAL_2026-07-11.md) scored gpt-5.4-mini 7.67 ~
         // opus-4-8's 7.83 at ~1/13 the cost ($0.75/$4.5 vs $30/$60). Thorough gen
         // stays on opus-4-8 (the max_tokens:32768 flagship path below).
-        model: "claude-sonnet-5-5", // CLAUDE-56-PIN-SWAP-001 (owner 2026-12-26; was claude-sonnet-5)
+        model: "claude-sonnet-5-6", // SONNET-56-001 (owner 2026-12-26 "use 5.6"; was claude-sonnet-5-5, before that claude-sonnet-5)
         quality: 9,
         danish: 8,
         cost: 2,
@@ -1989,7 +1989,7 @@ window.__antcvTxtSame =
             t = n.match(/"output_tokens"\s*:\s*(\d+)/g);
           O = {
             provider: "anthropic",
-            model: (null == (i = S.anthropic) ? void 0 : i.model) || "claude",
+            model: ((i = S.anthropic), "claude-opus-5-6"), // PWA-COST-METER-OPUS55-001: the model q() sends, not the router label
             input_tokens: e ? parseInt(e[1]) : null,
             output_tokens: t ? parseInt(t[t.length - 1].match(/\d+/)[0]) : null,
           };
@@ -2001,7 +2001,7 @@ window.__antcvTxtSame =
       return (
         (O = {
           provider: "anthropic",
-          model: (null == (l = S.anthropic) ? void 0 : l.model) || "claude",
+          model: ((l = S.anthropic), (w && w.model) || "claude-opus-5-6"), // PWA-COST-METER-OPUS55-001: the served model
           input_tokens:
             (null == (s = w.usage) ? void 0 : s.input_tokens) || null,
           output_tokens:
@@ -3334,6 +3334,9 @@ window.__antcvTxtSame =
           g = u.input_tokens || Math.round(m / 4),
           f = u.output_tokens || Math.round((n || "").length / 4),
           h =
+            // PWA-COST-METER-OPUS55-001 (row 115, owner 2026-12-26): price by the model id in the usage record;
+            // C[a] (provider level) is the fallback. q() sends claude-opus-5-6 [4,20] while C.claude is [2,10].
+            (function(m){m=String(m||"").toLowerCase();var R=/*ANTCV-MODEL-RATES*/{"claude-fable-5-2":[8,40],"claude-mythos-5-2":[8,40],"claude-fable-5-1":[10,50],"claude-fable-5":[10,50],"claude-opus-5-6":[4,20],"claude-opus-5-5":[4,20],"claude-opus-5":[5,25],"claude-opus-4-8":[5,25],"claude-opus-4-7":[5,25],"claude-sonnet-5-6":[2,10],"claude-sonnet-5-5":[2,10],"claude-sonnet-5":[2,10],"claude-sonnet-4-6":[3,15],"claude-haiku-5-5":[0.1,0.5],"claude-haiku-4-5":[1,5],"gpt-5.5":[5,30],"gpt-5.4-mini":[0.75,4.5]}/*END-ANTCV-MODEL-RATES*/,k=Object.keys(R).sort(function(x,y){return y.length-x.length});for(var j=0;j<k.length;j++)if(m.indexOf(k[j])>-1)return{inputPer1M:R[k[j]][0],outputPer1M:R[k[j]][1]};return null})(u.model) ||
             C[a] ||
             (0 === String(a).indexOf("custom:") &&
               (__customLlmById(a) || {}).pricing) || {
@@ -5276,6 +5279,7 @@ window.__antcvTxtSame =
       "CERTIFICATES & COURSES": "CERTIFIKATER & KURSER",
       EDUCATION: "UDDANNELSE",
       "PUBLICATIONS & PATENT": "PUBLIKATIONER & PATENT",
+      "PUBLICATIONS & PATENTS": "PUBLIKATIONER & PATENTER", // DANISH-AD-CV-001b: the template + publications sidecar title is plural; the singular key missed it, so a Danish CV kept the English heading
       "REGULATORY CONTEXT": "STANDARDER OG COMPLIANCE",
       "ADDITIONAL INFORMATION": "SUPPLERENDE OPLYSNINGER",
       INTERESTS: "INTERESSER",
@@ -5490,6 +5494,7 @@ window.__antcvTxtSame =
       RECOMMENDATIONS: "RECOMENDACIONES",
         EDUCATION: "FORMACIÓN",
         "PUBLICATIONS & PATENT": "PUBLICACIONES Y PATENTE",
+        "PUBLICATIONS & PATENTS": "PUBLICACIONES Y PATENTES",
         "REGULATORY CONTEXT": "CONTEXTO REGULATORIO",
         "ADDITIONAL INFORMATION": "INFORMACIÓN ADICIONAL",
         "WHO I AM": "QUIÉN SOY",
@@ -5579,6 +5584,7 @@ window.__antcvTxtSame =
       RECOMMENDATIONS: "推荐人",
         EDUCATION: "教育背景",
         "PUBLICATIONS & PATENT": "出版物与专利",
+        "PUBLICATIONS & PATENTS": "出版物与专利",
         "REGULATORY CONTEXT": "合规背景",
         "ADDITIONAL INFORMATION": "其他信息",
         "WHO I AM": "个人介绍",
@@ -16660,9 +16666,11 @@ window.__antcvTxtSame =
             Qn({ geminiModel: e });
           } catch (e) {}
         },
-        It = (e) => {
+        // DANISH-AD-CV-001: window.__antcvLangState = the selector state setter, so app-load and the
+        // babel-relang ribbon snap move the React selector (and the generate/export language) too.
+        It = (window.__antcvLangState = Ge, (e) => {
           (Ge(e), u.set("language", e), Qn({ language: e }));
-        },
+        }),
         Ot = (e) => {
           (Je(e), u.set("useChatGPT", e));
           try {
@@ -27244,8 +27252,15 @@ window.__antcvTxtSame =
               foundation: "working",
               closure: "working",
             }));
-          const a = "da" === je,
-            i = __langPromptName(je),
+          // DANISH-AD-CV-001 (owner 2026-12-24 "in the tab we opened in Danish, we get the CV in
+          // English"): the prompt language used to be the tab setting `je` alone, so a Danish ad
+          // under an English setting generated English. AntcvAdLang.pick (antcv-ad-lang.js, same
+          // stopword test as gen-runner.py) returns "da" for a Danish ad unless the user picked a
+          // language by hand in this tab for this ad; It() then moves the selector, prefs and export.
+          // No JD file attached: the ad is in the signals (textarea Ut or signal files Yt), so read those.
+          const __adl = (() => { try { var __pk = window.AntcvAdLang && window.AntcvAdLang.pick(je, (Bt && zt && zt.text) || [Ut || ""].concat((Yt || []).map((e) => (e && e.text) || "")).join("\n")); if (__pk && __pk.lang && __pk.lang !== je) { try { console.info("[DANISH-AD-CV-001] Danish ad: output language " + je + " -> " + __pk.lang + " (" + __pk.reason + ")"); } catch (_) {} try { It(__pk.lang); } catch (_) {} return __pk.lang; } } catch (_) {} return je; })(),
+            a = "da" === __adl,
+            i = __langPromptName(__adl),
             l = da[pa] || da["nordic-minimal"],
             s = a
               ? "Skriv som en dansker skriver professionelt: direkte, konkret og præcist. Undgå buzzwords og anglicismer. Kaldt og faktuelt. Undgå salgsord og ros til dig selv. Testspørgsmål: ville dette sætte lyde naturligt sagt roligt på et møde i København?"
@@ -42488,7 +42503,7 @@ window.__antcvTxtSame =
                                                     // so the selector always matches; fall back to jd_language when the content
                                                     // is Latin/empty. Detects only the wide-script langs the bar supports.
                                                     var __cl = (function(){ /* APP-SWITCH-CONTENT-LANG-DETECT-001 (owner 2026-07-22 "every CV starts in Chinese and switches to English — zh is the only Chinese CV we should have"): the old test returned "zh" on a SINGLE CJK codepoint in JSON.stringify(sections), so any babel RESIDUE flipped the whole app to Chinese (and drove babel-relang to translate + persist it). Use babel-relang's OWN vetted detector — VALUES only (JSON keys never dilute), prose-ratio with acronyms/proper-nouns excluded — so the selector AGREES with what the healer will do. Conservative inline fallback (majority wide-script over lowercase-Latin prose, residue-proof) covers the pre-boot window before the sidecar loads. */ try { if (typeof window.__antcvContentScript === "function") return window.__antcvContentScript((n && n.cv_sections) || [], (n && n.cl_sections) || []); var V = []; (function w(x){ if (x == null) return; if (typeof x === "string") { if (x.trim()) V.push(x); return; } if (typeof x === "object") { for (var k in x) w(x[k]); } })([(n && n.cv_sections) || [], (n && n.cl_sections) || []]); var s = V.join(" "); var lat = (s.match(/[a-z]{3,}/g) || []).join("").length; var SC = [["zh", /[一-鿿㐀-䶿]/g], ["he", /[֐-׿]/g], ["am", /[ሀ-፿]/g]]; for (var i = 0; i < SC.length; i++) { var c = (s.match(SC[i][1]) || []).length; if (c >= 30 && c >= 0.3 * (c + lat)) return SC[i][0]; } return ""; } catch (_) { return ""; } })();
-                                                    var __al = __cl || (function(){ /* APP-LOAD-NO-RETRANSLATE-001 (owner 2026-07-24): positively identify LATIN content (en/da/es) too — the wide-script detector returns "" for Latin, and falling straight to jd_language could set a ribbon the content is NOT in, which drove babel-relang to LLM-re-translate the loaded app. */ /* CONTENT-LANG-STAMP-001 (register row 94, 2026-08-27): the STORED stamp is authoritative - it was written by whoever produced this content, so it outranks the fuzzy Latin prose-ratio sniff below (which returns "" on a short or mixed document and then falls through to jd_language, the JD's language, not the content's). It does NOT outrank __cl: a positive WIDE-SCRIPT detection is near-certain and reflects what the sections say RIGHT NOW, so a stale stamp can never re-pin a document that has since been translated into zh/he/am. Rows written before the stamp existed carry null and fall straight through to the old chain. */ try { var __st = String((n && n.content_language) || "").toLowerCase().replace(/[^a-z]/g, "").slice(0, 2); if (["en", "da", "es", "zh", "he", "am"].indexOf(__st) >= 0) return __st; } catch (_) {} try { return (typeof window.__antcvContentLang === "function" ? window.__antcvContentLang((n && n.cv_sections) || [], (n && n.cl_sections) || []) : "") || ""; } catch (_) { return ""; } })() || String((n && n.jd_language) || "").toLowerCase().replace(/[^a-z]/g, "").slice(0, 2); try { localStorage.setItem("antcv:app-load-lang", JSON.stringify({ lang: __al || "", at: Date.now() })); } catch (_) {} /* PAGEMAP-PER-APP-001 (owner 2026-07-25 "aimpoint apps assumed to have nothing from main in 2nd page"): the sticky pagination maps (antcv:autoPages / antcv:autoPagesPreview) are keyed by SECTION ID and SHARED across applications, so switching apps kept the PREVIOUS app's page breaks - a longer app then crammed its main column onto page 1 and page 2 rendered sidebar-only. Stamp the maps with the owning app id; on a different app, drop both so the measurer re-runs for THIS app (same reset Hard Refresh does). */ try { var __pgk = "antcv:autoPagesApp", __pgid = String((n && n.id) || ""); if (__pgid && localStorage.getItem(__pgk) !== __pgid) { localStorage.removeItem("antcv:autoPages"); localStorage.removeItem("antcv:autoPagesPreview"); localStorage.setItem(__pgk, __pgid); } } catch (_) {} if (__al && ["en", "da", "es", "zh", "he", "am"].indexOf(__al) >= 0) { try { u.set("language", __al); } catch (_) {} try { localStorage.setItem("language", __al); localStorage.setItem("uiLang", __al); } catch (_) {} try { window.dispatchEvent(new CustomEvent("antcv:language-changed", { detail: { language: __al, source: "app-load" } })); } catch (_) {} try { window.dispatchEvent(new CustomEvent("antcv:language-prefs-changed", { detail: {} })); } catch (_) {} } } catch (_) {} })(),
+                                                    var __al = __cl || (function(){ /* APP-LOAD-NO-RETRANSLATE-001 (owner 2026-07-24): positively identify LATIN content (en/da/es) too — the wide-script detector returns "" for Latin, and falling straight to jd_language could set a ribbon the content is NOT in, which drove babel-relang to LLM-re-translate the loaded app. */ /* CONTENT-LANG-STAMP-001 (register row 94, 2026-08-27): the STORED stamp is authoritative - it was written by whoever produced this content, so it outranks the fuzzy Latin prose-ratio sniff below (which returns "" on a short or mixed document and then falls through to jd_language, the JD's language, not the content's). It does NOT outrank __cl: a positive WIDE-SCRIPT detection is near-certain and reflects what the sections say RIGHT NOW, so a stale stamp can never re-pin a document that has since been translated into zh/he/am. Rows written before the stamp existed carry null and fall straight through to the old chain. */ try { var __st = String((n && n.content_language) || "").toLowerCase().replace(/[^a-z]/g, "").slice(0, 2); if (["en", "da", "es", "zh", "he", "am"].indexOf(__st) >= 0) return __st; } catch (_) {} try { return (typeof window.__antcvContentLang === "function" ? window.__antcvContentLang((n && n.cv_sections) || [], (n && n.cl_sections) || []) : "") || ""; } catch (_) { return ""; } })() || String((n && n.jd_language) || "").toLowerCase().replace(/[^a-z]/g, "").slice(0, 2); try { localStorage.setItem("antcv:app-load-lang", JSON.stringify({ lang: __al || "", at: Date.now() })); } catch (_) {} /* PAGEMAP-PER-APP-001 (owner 2026-07-25 "aimpoint apps assumed to have nothing from main in 2nd page"): the sticky pagination maps (antcv:autoPages / antcv:autoPagesPreview) are keyed by SECTION ID and SHARED across applications, so switching apps kept the PREVIOUS app's page breaks - a longer app then crammed its main column onto page 1 and page 2 rendered sidebar-only. Stamp the maps with the owning app id; on a different app, drop both so the measurer re-runs for THIS app (same reset Hard Refresh does). */ try { var __pgk = "antcv:autoPagesApp", __pgid = String((n && n.id) || ""); if (__pgid && localStorage.getItem(__pgk) !== __pgid) { localStorage.removeItem("antcv:autoPages"); localStorage.removeItem("antcv:autoPagesPreview"); localStorage.setItem(__pgk, __pgid); } } catch (_) {} if (__al && ["en", "da", "es", "zh", "he", "am"].indexOf(__al) >= 0) { try { u.set("language", __al); } catch (_) {} try { /* DANISH-AD-CV-001: JSON, as u.get reads it - a raw "da" parsed to the "en" default at the next boot */ localStorage.setItem("language", JSON.stringify(__al)); localStorage.setItem("uiLang", __al); } catch (_) {} try { window.__antcvLangState && window.__antcvLangState(__al); } catch (_) {} try { window.dispatchEvent(new CustomEvent("antcv:language-changed", { detail: { language: __al, source: "app-load" } })); } catch (_) {} try { window.dispatchEvent(new CustomEvent("antcv:language-prefs-changed", { detail: {} })); } catch (_) {} } } catch (_) {} })(),
                                                   (() => {
                                                     try {
                                                       // 1.50.252: stamp the
@@ -43436,6 +43451,7 @@ window.__antcvTxtSame =
                   size: "landing",
                   resetPreviewToFit: _i,
                   onSelect: (l) => {
+                    try { window.AntcvAdLang && window.AntcvAdLang.markManual(l); } catch (_) {} // DANISH-AD-CV-001: a hand pick wins over the ad language
                     // UPLOAD-LANG-DEFER-001 (owner 2026-07-11): in the upload / input menu,
                     // switching the output language must NOT pop the translate modal. Just set
                     // the language silently (dropdown shows it + Generate uses it natively) and
@@ -48510,7 +48526,7 @@ window.__antcvTxtSame =
             translating: Rr,
             size: "compact",
             resetPreviewToFit: _i,
-            onSelect: Pr,
+            onSelect: (l) => { try { window.AntcvAdLang && window.AntcvAdLang.markManual(l); } catch (_) {} Pr(l); }, // DANISH-AD-CV-001 (app.js also carries the UPLOAD-LANG-DEFER-001 branch here)
           }),
           Y &&
             Y.email &&
@@ -49135,7 +49151,7 @@ window.__antcvTxtSame =
                                         // script (what the CV is written in) so a zh-content app flips the bar to zh, not
                                         // from jd_language (the JD's language). Falls back to jd_language for Latin/empty.
                                         var __cl = (function(){ /* APP-SWITCH-CONTENT-LANG-DETECT-001 (owner 2026-07-22 "every CV starts in Chinese and switches to English — zh is the only Chinese CV we should have"): the old test returned "zh" on a SINGLE CJK codepoint in JSON.stringify(sections), so any babel RESIDUE flipped the whole app to Chinese (and drove babel-relang to translate + persist it). Use babel-relang's OWN vetted detector — VALUES only (JSON keys never dilute), prose-ratio with acronyms/proper-nouns excluded — so the selector AGREES with what the healer will do. Conservative inline fallback (majority wide-script over lowercase-Latin prose, residue-proof) covers the pre-boot window before the sidecar loads. */ try { if (typeof window.__antcvContentScript === "function") return window.__antcvContentScript((n && n.cv_sections) || [], (n && n.cl_sections) || []); var V = []; (function w(x){ if (x == null) return; if (typeof x === "string") { if (x.trim()) V.push(x); return; } if (typeof x === "object") { for (var k in x) w(x[k]); } })([(n && n.cv_sections) || [], (n && n.cl_sections) || []]); var s = V.join(" "); var lat = (s.match(/[a-z]{3,}/g) || []).join("").length; var SC = [["zh", /[一-鿿㐀-䶿]/g], ["he", /[֐-׿]/g], ["am", /[ሀ-፿]/g]]; for (var i = 0; i < SC.length; i++) { var c = (s.match(SC[i][1]) || []).length; if (c >= 30 && c >= 0.3 * (c + lat)) return SC[i][0]; } return ""; } catch (_) { return ""; } })();
-                                        var __al = __cl || (function(){ /* APP-LOAD-NO-RETRANSLATE-001: positive Latin detection before the jd_language fallback (see the switch-path site). */ /* CONTENT-LANG-STAMP-001 (register row 94, 2026-08-27): the STORED stamp is authoritative - it was written by whoever produced this content, so it outranks the fuzzy Latin prose-ratio sniff below (which returns "" on a short or mixed document and then falls through to jd_language, the JD's language, not the content's). It does NOT outrank __cl: a positive WIDE-SCRIPT detection is near-certain and reflects what the sections say RIGHT NOW, so a stale stamp can never re-pin a document that has since been translated into zh/he/am. Rows written before the stamp existed carry null and fall straight through to the old chain. */ try { var __st = String((n && n.content_language) || "").toLowerCase().replace(/[^a-z]/g, "").slice(0, 2); if (["en", "da", "es", "zh", "he", "am"].indexOf(__st) >= 0) return __st; } catch (_) {} try { return (typeof window.__antcvContentLang === "function" ? window.__antcvContentLang((n && n.cv_sections) || [], (n && n.cl_sections) || []) : "") || ""; } catch (_) { return ""; } })() || String((n && n.jd_language) || "").toLowerCase().replace(/[^a-z]/g, "").slice(0, 2); try { localStorage.setItem("antcv:app-load-lang", JSON.stringify({ lang: __al || "", at: Date.now() })); } catch (_) {} /* PAGEMAP-PER-APP-001 (owner 2026-07-25 "aimpoint apps assumed to have nothing from main in 2nd page"): the sticky pagination maps (antcv:autoPages / antcv:autoPagesPreview) are keyed by SECTION ID and SHARED across applications, so switching apps kept the PREVIOUS app's page breaks - a longer app then crammed its main column onto page 1 and page 2 rendered sidebar-only. Stamp the maps with the owning app id; on a different app, drop both so the measurer re-runs for THIS app (same reset Hard Refresh does). */ try { var __pgk = "antcv:autoPagesApp", __pgid = String((n && n.id) || ""); if (__pgid && localStorage.getItem(__pgk) !== __pgid) { localStorage.removeItem("antcv:autoPages"); localStorage.removeItem("antcv:autoPagesPreview"); localStorage.setItem(__pgk, __pgid); } } catch (_) {} if (__al && ["en","da","es","zh","he","am"].indexOf(__al) >= 0) { try { u.set("language", __al); localStorage.setItem("language", __al); localStorage.setItem("uiLang", __al); window.dispatchEvent(new CustomEvent("antcv:language-changed", { detail: { language: __al, source: "app-load" } })); window.dispatchEvent(new CustomEvent("antcv:language-prefs-changed", { detail: {} })); } catch (_) {} }
+                                        var __al = __cl || (function(){ /* APP-LOAD-NO-RETRANSLATE-001: positive Latin detection before the jd_language fallback (see the switch-path site). */ /* CONTENT-LANG-STAMP-001 (register row 94, 2026-08-27): the STORED stamp is authoritative - it was written by whoever produced this content, so it outranks the fuzzy Latin prose-ratio sniff below (which returns "" on a short or mixed document and then falls through to jd_language, the JD's language, not the content's). It does NOT outrank __cl: a positive WIDE-SCRIPT detection is near-certain and reflects what the sections say RIGHT NOW, so a stale stamp can never re-pin a document that has since been translated into zh/he/am. Rows written before the stamp existed carry null and fall straight through to the old chain. */ try { var __st = String((n && n.content_language) || "").toLowerCase().replace(/[^a-z]/g, "").slice(0, 2); if (["en", "da", "es", "zh", "he", "am"].indexOf(__st) >= 0) return __st; } catch (_) {} try { return (typeof window.__antcvContentLang === "function" ? window.__antcvContentLang((n && n.cv_sections) || [], (n && n.cl_sections) || []) : "") || ""; } catch (_) { return ""; } })() || String((n && n.jd_language) || "").toLowerCase().replace(/[^a-z]/g, "").slice(0, 2); try { localStorage.setItem("antcv:app-load-lang", JSON.stringify({ lang: __al || "", at: Date.now() })); } catch (_) {} /* PAGEMAP-PER-APP-001 (owner 2026-07-25 "aimpoint apps assumed to have nothing from main in 2nd page"): the sticky pagination maps (antcv:autoPages / antcv:autoPagesPreview) are keyed by SECTION ID and SHARED across applications, so switching apps kept the PREVIOUS app's page breaks - a longer app then crammed its main column onto page 1 and page 2 rendered sidebar-only. Stamp the maps with the owning app id; on a different app, drop both so the measurer re-runs for THIS app (same reset Hard Refresh does). */ try { var __pgk = "antcv:autoPagesApp", __pgid = String((n && n.id) || ""); if (__pgid && localStorage.getItem(__pgk) !== __pgid) { localStorage.removeItem("antcv:autoPages"); localStorage.removeItem("antcv:autoPagesPreview"); localStorage.setItem(__pgk, __pgid); } } catch (_) {} if (__al && ["en","da","es","zh","he","am"].indexOf(__al) >= 0) { try { u.set("language", __al); /* DANISH-AD-CV-001: JSON write + selector state */ localStorage.setItem("language", JSON.stringify(__al)); localStorage.setItem("uiLang", __al); try { window.__antcvLangState && window.__antcvLangState(__al); } catch (_) {} window.dispatchEvent(new CustomEvent("antcv:language-changed", { detail: { language: __al, source: "app-load" } })); window.dispatchEvent(new CustomEvent("antcv:language-prefs-changed", { detail: {} })); } catch (_) {} }
                                       } catch (_e) {} })(),
                                       // 1.50.243: always overwrite so the
                                       // Analysis panel doesn't keep stale

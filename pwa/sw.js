@@ -1,4 +1,4 @@
-const CACHE = 'antcv-1.51.7409-list-by-settings';
+const CACHE = 'antcv-1.51.7428-gen-screen';
 const SHELL = [
   './manifest.json',
   './antcv-debug-logger.js',

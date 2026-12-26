@@ -14906,7 +14906,12 @@ window.__antcvTxtSame =
                                           .filter(Boolean)
                                           .join(" ")
                                           .slice(0, 220)
-                                      : ""
+                                      : // GEN-SCREEN-001 (owner 2026-12-26): rich_block, list_italic and the other types
+                                        // this chain does not know get their excerpt from antcv-gen-screen.js.
+                                        (window.AntcvGenScreen &&
+                                          window.AntcvGenScreen.excerpt &&
+                                          window.AntcvGenScreen.excerpt(e)) ||
+                                        ""
                   : "";
               } catch (t) {
                 return (
@@ -14925,6 +14930,9 @@ window.__antcvTxtSame =
           return React.createElement(
             "div",
             {
+              // GEN-SCREEN-001: the cards carry their section id and status for antcv-gen-screen.js
+              "data-antcv-gen-card": (e && e.id) || "",
+              "data-status": t || "queued",
               style: {
                 padding: "8px 10px",
                 background: y(t),

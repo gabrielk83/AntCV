@@ -67,9 +67,9 @@ test('preview: the margin CV shows the place beside the company (ROLE-LOCATION-0
 
 test('index.html: the adapter moves in lockstep with app.js; the rules load after it', () => {
   const v = (name) => (index.match(new RegExp(name.replace(/\./g, '\\.') + '\\?v=([^"\']+)')) || [])[1];
-  assert.equal(v('antcv-roles-richblock-adapter.js'), '1.51.7408-gen-cards');
+  assert.equal(v('antcv-roles-richblock-adapter.js'), '1.51.7428-gen-screen');
   assert.equal(v('antcv-roles-richblock-adapter.js'), v('app.js'));
-  assert.equal(v('antcv-academy-format.js'), '1.51.7408-gen-cards');
+  assert.equal(v('antcv-academy-format.js'), '1.51.7428-gen-screen');
   assert.ok(index.indexOf('antcv-roles-richblock-adapter.js?v=') < index.indexOf('antcv-academy-format.js?v='), 'adapter reads the rules at render time');
 });
 

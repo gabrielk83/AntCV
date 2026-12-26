@@ -28,7 +28,7 @@
  */
 (function (root) {
   'use strict';
-  var VERSION = '1.51.7389-diagram-editor';
+  var VERSION = '1.51.7428-gen-screen';
   var W = 572, H = 400, CW = 182, CH = 66, R0 = 138, MAXN = 5;
   var FONT = 'Segoe UI, Calibri, Arial, sans-serif';
   var SECTION_ID = 'cv_cycle';
@@ -257,10 +257,16 @@
     var v = raw('antcv:cvLayout').replace(/"/g, '');
     return !v || v === 'margin';
   }
+  // GEN-SCREEN-001 (owner 2026-12-26, D2): the per-run choice from the upload screen (antcv-gen-screen.js).
+  // It only decides whether a run INSERTS a diagram; unlike the kill flags it never hides one that exists.
+  // antcv:gen:cv-cycle = 'on' | 'off' (absent: on for the margin layout, off elsewhere);
+  // antcv:gen:letter-diagram = 'off' (absent: on).
+  function genPref(k) { var v = raw('antcv:gen:' + k).replace(/"/g, ''); return v === 'on' ? true : v === 'off' ? false : null; }
+  function cycleWanted() { var p = genPref('cv-cycle'); return p === null ? marginOn() : p; }
   function needs(secs) {
     var l = L();
-    var cl = !!(l && !flag('antcv:disable-letter-diagram') && Array.isArray(secs.cl) && l.missing(secs.cl));
-    var cv = !!(!cycleOff() && marginOn() && Array.isArray(secs.cv) && secs.cv.length && !findCycle(secs.cv));
+    var cl = !!(l && !flag('antcv:disable-letter-diagram') && genPref('letter-diagram') !== false && Array.isArray(secs.cl) && l.missing(secs.cl));
+    var cv = !!(!cycleOff() && cycleWanted() && Array.isArray(secs.cv) && secs.cv.length && !findCycle(secs.cv));
     return { cl: cl, cv: cv };
   }
   function apply(r, nd, action) {

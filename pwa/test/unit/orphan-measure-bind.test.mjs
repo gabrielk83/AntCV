@@ -186,7 +186,7 @@ function stubFetch(win, shortArr) {
   const calls = [];
   win.fetch = async (url, opts) => {
     calls.push({ url, body: JSON.parse(opts.body) });
-    return { json: async () => ({ content: [{ text: JSON.stringify(shortArr) }], model: 'claude-sonnet-5-5' }) };
+    return { json: async () => ({ content: [{ text: JSON.stringify(shortArr) }], model: 'claude-sonnet-5-6' }) };
   };
   return calls;
 }
@@ -213,7 +213,7 @@ test('_maybeEscalateToL3 calls the LLM and writes the shortened bullet back', as
   l.api._maybeEscalateToL3([R('Implemented image-quality and autofocus optimization using MATLAB, Imatest, and Qualcomm tools.')]);
   await flush();
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].body.model, 'claude-sonnet-5-5'); // CLAUDE-56-PIN-SWAP-001
+  assert.equal(calls[0].body.model, 'claude-sonnet-5-6'); // CLAUDE-56-PIN-SWAP-001
   const out = JSON.parse(l.store.get('sections')).cv[0].roles[0].bullets[1];
   assert.equal(out, 'Optimized image quality and autofocus with MATLAB, Imatest, Qualcomm tools.');
 });

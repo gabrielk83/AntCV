@@ -30,7 +30,7 @@
   'use strict';
 
   if (window.__antcvRowControlsDedupeInstalled) return;
-  var VERSION = '1.51.7208';
+  var VERSION = '1.51.7248';
   window.__antcvRowControlsDedupeInstalled = VERSION;
 
   function off() { try { return localStorage.getItem('antcv:rowdedupe:off') === '1'; } catch (_) { return false; } }
@@ -47,7 +47,7 @@
     return null;
   }
 
-  // PANEL-CHURN-001 (1.51.7208): row boundaries. A section row's header
+  // PANEL-CHURN-001 (1.51.7248): row boundaries. A section row's header
   // (▲ ▼ ▶ ✨ ⇥ ON ✕) holds no text field, so the walk used to climb past the
   // row into the list that holds every row, pool all rows' ✕ / ✨ / ⇥ into one
   // host and hide all but the first; the panel headline rows (Undo, Fit-it,

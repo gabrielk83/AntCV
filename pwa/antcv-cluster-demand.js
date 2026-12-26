@@ -52,7 +52,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.5139';
+  var VERSION = '1.51.7228';
   if (window.AntcvClusterDemand && window.AntcvClusterDemand.version === VERSION) return;
 
   // Embedded seed (verbatim ranks/share from the analyst-reviewed JSON). Keeping it
@@ -161,8 +161,8 @@
     ] },
     data_analytics: { label: "Data & Analytics", top20: [
       [1, "SQL & data querying", "ABC"],
-      [2, "Excel / spreadsheet modelling", "ABC"],
-      [3, "Data visualisation & BI (Power BI / Tableau / Looker)", "AC"],
+      [2, "Data visualisation & BI (Power BI / Tableau / Looker)", "AC"],
+      [3, "Excel / spreadsheet modelling", "ABC"],
       [4, "Python / R for analysis", "AB"],
       [5, "Statistics & probability (hypothesis testing)", "AB"],
       [6, "Data cleaning, wrangling & quality", "none"],
@@ -232,9 +232,9 @@
       [4, "Business partnering & stakeholder communication", "BC"],
       [5, "Data analysis, SQL & Python fundamentals", "AB"],
       [6, "Financial reporting & month-end close", "none"],
-      [7, "BI & data visualisation (Power BI / Tableau)", "AB"],
-      [8, "ERP & finance systems (SAP / Oracle / NetSuite / Tagetik)", "none"],
-      [9, "Budgeting, planning & variance analysis", "none"],
+      [7, "Budgeting, planning & variance analysis", "none"],
+      [8, "BI & data visualisation (Power BI / Tableau)", "AB"],
+      [9, "ERP & finance systems (SAP / Oracle / NetSuite / Tagetik)", "none"],
       [10, "Scenario modelling & sensitivity analysis", "none"],
       [11, "Professional qualification (CPA / ACCA / CFA / CIMA) or MBA", "none"],
       [12, "Accounting standards (IFRS / GAAP)", "none"],
@@ -251,10 +251,10 @@
       [1, "HR business partnering & stakeholder advisory", "none"],
       [2, "Business acumen & commercial understanding", "ABC"],
       [3, "People analytics, data storytelling & data-driven HR", "AB"],
-      [4, "AI literacy & AI-fluency in HR / recruiting automation", "AB"],
-      [5, "Critical thinking, complex problem-solving & judgment", "ABC"],
-      [6, "Talent acquisition & full-cycle recruiting, incl. skills-based hiring", "none"],
-      [7, "Employee relations & labour-law compliance", "none"],
+      [4, "Critical thinking, complex problem-solving & judgment", "ABC"],
+      [5, "Talent acquisition & full-cycle recruiting, incl. skills-based hiring", "none"],
+      [6, "Employee relations & labour-law compliance", "none"],
+      [7, "AI literacy & AI-fluency in HR / recruiting automation", "AB"],
       [8, "HRIS & people-analytics systems (Workday / SuccessFactors / Oracle / Visier / Power BI)", "none"],
       [9, "Performance management & development", "none"],
       [10, "Coaching, influencing, emotional intelligence & learning agility", "AB"],
@@ -277,23 +277,23 @@
     medical_secretary: { label: "Medical Secretary / Healthcare Administration", top20: [
       [1, "Reception, telephone & front-desk patient contact (skranke, patientmottagning)", "none"],
       [2, "Interdisciplinary teamwork with doctors, nurses & fellow secretaries", "ABC"],
-      [3, "Service-minded, respectful patient communication (imødekommende, gott bemötande)", "ABC"],
+      [3, "Administrative support to clinicians & clinic management (post, attester, recepter, henvisninger, chefsstöd)", "none"],
       [4, "Trained medical secretary: sundhedsadministrativ koordinator (SAK) / lægesekretær / medicinsk sekreterare (YH vårdadministration 400p / KY 80p)", "none"],
-      [5, "Journal documentation, dictation transcription & clinical notes (journalføring, diktat, Medspeech)", "none"],
-      [6, "Administrative support to clinicians & clinic management (post, attester, recepter, henvisninger, chefsstöd)", "none"],
-      [7, "Electronic patient-record & practice systems (Sundhedsplatformen / Epic, Melior, PASiS, XMO / Novax / Clinea)", "none"],
+      [5, "Service-minded, respectful patient communication (imødekommende, gott bemötande)", "ABC"],
+      [6, "Electronic patient-record & practice systems (Sundhedsplatformen / Epic, Melior, PASiS, XMO / Novax / Clinea)", "none"],
+      [7, "Prior experience as medical secretary in general practice, hospital or psychiatry", "none"],
       [8, "Flexibility & readiness for change (forandringsparat, omstillingsparat)", "AB"],
       [9, "Independent, responsible working & initiative", "ABC"],
-      [10, "Danish / Swedish in speech & writing incl. medical terminology", "none"],
-      [11, "IT literacy & digital work methods (digital post, e-Boks, 1177 e-tjänster)", "AB"],
+      [10, "Journal documentation, dictation transcription & clinical notes (journalføring, diktat, Medspeech)", "none"],
+      [11, "Prioritising under pressure & staying calm in a busy clinic (mødestabil, stresstålig)", "ABC"],
       [12, "Coordination of patient pathways & clinic planning (forløbskoordinering)", "none"],
-      [13, "Confidentiality, patient rights & data protection (tavshedspligt, sekretess, GDPR, forvaltningsret)", "none"],
-      [14, "Prior experience as medical secretary in general practice, hospital or psychiatry", "none"],
-      [15, "Patient scheduling & booking: tidsbestilling, indkaldelser / kallelser, visitation", "none"],
-      [16, "Prioritising under pressure & staying calm in a busy clinic (mødestabil, stresstålig)", "ABC"],
+      [13, "Patient scheduling & booking: tidsbestilling, indkaldelser / kallelser, visitation", "none"],
+      [14, "IT literacy & digital work methods (digital post, e-Boks, 1177 e-tjänster)", "AB"],
+      [15, "Danish / Swedish in speech & writing incl. medical terminology", "none"],
+      [16, "Diagnosis & procedure coding, registration & settlement (ICD / KVÅ / DRG, ydelsesregistrering, afregning)", "none"],
       [17, "Structured, accurate & detail-oriented working (overblik, noggrannhet)", "ABC"],
       [18, "Referral handling & correspondence with other care providers (henvisninger, remisser)", "none"],
-      [19, "Diagnosis & procedure coding, registration & settlement (ICD / KVÅ / DRG, ydelsesregistrering, afregning)", "none"],
+      [19, "Confidentiality, patient rights & data protection (tavshedspligt, sekretess, GDPR, forvaltningsret)", "none"],
       [20, "Clinic-assistant tasks in general practice (prøvetagning, blodprøver, EKG, podning)", "none"]
     ] }
   };

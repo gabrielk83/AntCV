@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '1.51.7208';
+  const VERSION = '1.51.7248';
   if (window.__antcvSectionMainPanelFixInstalled === VERSION) return;
   window.__antcvSectionMainPanelFixInstalled = VERSION;
 
@@ -80,7 +80,7 @@
     return null;
   }
 
-  // PANEL-CHURN-001 (1.51.7208): write on change only. This pass runs on every
+  // PANEL-CHURN-001 (1.51.7248): write on change only. This pass runs on every
   // rAF its MutationObserver schedules, and the observer watches
   // data-antcv-main-action / data-antcv-panel-label / style. setAttribute with
   // an unchanged value still queues a mutation record, so the old unconditional

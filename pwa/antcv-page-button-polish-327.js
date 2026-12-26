@@ -5,7 +5,7 @@
  */
 (function(){
   'use strict';
-  const VERSION='1.51.7208';
+  const VERSION='1.51.7248';
   if(window.__antcvPageButtonPolish324===VERSION) return;
   window.__antcvPageButtonPolish324=VERSION;
   const COLORS={1:'#C9B9F5',2:'#F0B35A',3:'#00746E',4:'#4A8FA8'};
@@ -13,7 +13,7 @@
   function clean(s){return String(s||'').replace(/\s+/g,' ').trim();}
   function pageNo(b){const m=clean(b.textContent||b.title||b.getAttribute('aria-label')||'').match(/(?:📄|page)\s*([1-4])/i);return m?Number(m[1]):1;}
   function isPageButton(b){const t=clean((b.textContent||'')+' '+(b.title||'')+' '+(b.getAttribute('aria-label')||''));return b.matches('[data-antcv-core-page],[data-antcv-hiwc-page],[data-antcv-wib264="page"]')||/📄\s*[1-4]/.test(t);}
-  // PANEL-CHURN-001 (1.51.7208): paint on change only. paint() runs from a
+  // PANEL-CHURN-001 (1.51.7248): paint on change only. paint() runs from a
   // MutationObserver that watches 'style', and it used to rewrite four style
   // properties and data-antcv-page-color on every page button every pass, so
   // its own writes (and any other sidecar's style write) re-armed it each frame.

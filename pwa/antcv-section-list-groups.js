@@ -43,7 +43,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.6969-section-list';
+  var VERSION = '1.51.7009-section-list';
   if (window.__antcvSectionListGroups === VERSION) return;
   window.__antcvSectionListGroups = VERSION;
 

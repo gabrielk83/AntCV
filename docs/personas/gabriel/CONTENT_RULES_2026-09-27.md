@@ -241,6 +241,27 @@ Owner, 2026-11-25: "in all future cover letters ... always add some impressive w
 
 House packages (manual letters) follow the same rule with their own generator.
 
+## 2026-12-25 - Diagrams on by default (DIAGRAMS-DEFAULT-001, CV-CYCLE-001)
+
+Owner, 2026-12-19 (DTU Skylab default): every margin CV gets a cycle diagram as the last main-column block. Parent task 2026-12-25: the letter diagram and the CV cycle are part of every generated application, on the job-tracker path and in the app.
+
+| Rule | Content |
+|---|---|
+| Letter | LETTER-DIAGRAM-001 is now added on its own: the generator puts one diagram row in every letter, with no click. The "＋ Diagram" control still edits it. |
+| CV cycle | Margin CV: one cycle of 4-5 rounded cards around a hub, brand colours, as the last block of the main column. Steps come from the role and the CV; with nothing usable it falls back to a delivery cycle (Listen, Plan, Build, Verify, Improve; users and customers in the hub). |
+| Truth | No invented numbers: a number counts only if the CV or the job ad already has it, otherwise the template is used. |
+| Page 2 full | An automatic cycle that would start page 3 is switched off once (`fullOff`). The user can turn it back on with the eye. |
+| No orphans | Card details split into two lines with at least two words on the last line (NO-ORPHAN-001); the export preflight never rewrites a diagram row. |
+
+| In the app | Where |
+|---|---|
+| Data | CV section `{id: "cv_cycle", type: "rich_block", loc: "main", auto: true}` with one row `b` = "Cycle: hub", `t` = "Step (detail) → … \| hub line", `dg` = "cycle". Leads Cycle / Cyklus / Cykel. |
+| Generation (app) | `pwa/antcv-diagrams-default.js` listens for `antcv:generation-complete`, waits for the kernel and consensus passes, makes one AI call for both diagrams and falls back to templates. One write, one re-apply after 6 s if a stale writer dropped the rows. |
+| Generation (job tracker) | `scripts/job-tracker/gen-runner.py`: plan sections `cv_cycle` + `cl_diagram`, `add_diagrams()` at the end of `build_structured_sections`; `--no-diagrams` turns both off. Test `test_diagrams_default.py`. |
+| Preview | The letter sidecar hands cycle rows to `AntcvDiagramsDefault.render` (SVG drawn as an image, at most 460 px). |
+| Export | `antcv-docx-client.js` draws the SVG to a PNG (`row.png`, 572×400) before the DOCX and PDF calls. docx-worker 1.14.180 `renderCvCycle` prints it centred, outside the photo mask; with no PNG it prints the loop table. An older worker prints the text row. |
+| Off | `antcv:disable-diagram-auto` = `1`: nothing added on its own. `antcv:disable-cv-cycle` = `1`: no cycle in the preview or the export. `antcv:disable-letter-diagram` as before. |
+
 ## 2026-11-25 - Cover-letter length (LETTER-LENGTH-002)
 
 Owner, 2026-11-25: "keep it 2 pages when it is a real academic position/phd. if it is not keep it one page and very relevant to the job. the academic work ad in sweden is not a real academic work."

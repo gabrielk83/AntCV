@@ -380,9 +380,9 @@
   })();
 </script>
 <script type="module">
-  import { exportDocxViaWorker } from './antcv-docx-client.js?v=1.51.6967-pub-title-year';
+  import { exportDocxViaWorker } from './antcv-docx-client.js?v=1.51.6988-diagrams-default';
   window.exportDocxViaWorker = exportDocxViaWorker;
-  window.ANTCV_VERSION = '1.51.6969-section-list';  /* CACHE-BUST: keep current — early seed read by the login gate before version-override pins TARGET */
+  window.ANTCV_VERSION = '1.51.7009-section-list';  /* CACHE-BUST: keep current — early seed read by the login gate before version-override pins TARGET */
   if (!window.ANTCV_DOCX_WORKER) window.ANTCV_DOCX_WORKER = '';
 </script>
 <!-- v1.40.354: anti-thinning guard (narrowed). MUST load before app.js restore
@@ -421,10 +421,10 @@
         auth.src = 'antcv-auth.js?v=1.51.92-analytics-401-scope';
         auth.onload = function(){
           var app = document.createElement('script');
-          app.src = 'app.js?v=1.51.6967-pub-title-year';
+          app.src = 'app.js?v=1.51.6988-diagrams-default';
           app.onload = function(){
             var vo = document.createElement('script');
-            vo.src = 'antcv-version-override.js?v=1.51.6969-section-list';
+            vo.src = 'antcv-version-override.js?v=1.51.7009-section-list';
             document.head.appendChild(vo);
           };
           document.head.appendChild(app);
@@ -793,7 +793,9 @@ const PHOTO_B64 = "iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAIqklEQVR4nO3dw
 <!-- CL-FORMAT-PANEL-001 (F3): distinct "COVER LETTER FORMAT" panel in Settings→Layout wrapping the CL signature + slogan/sign-off controls. Kill antcv:disable-cl-format-panel. -->
 <script src="antcv-cl-format-panel.js?v=1.51.82" defer></script>
 <!-- LETTER-DIAGRAM-001 (owner 2026-11-25): one workflow / architecture diagram per cover letter (text row -> drawn in preview + docx) and the "+ Diagram" adder in the CL preview bar. Kill antcv:disable-letter-diagram. -->
-<script src="antcv-letter-diagram.js?v=1.51.6747-cph-bridge-live" defer></script>
+<script src="antcv-letter-diagram.js?v=1.51.6988-diagrams-default" defer></script>
+<!-- DIAGRAMS-DEFAULT-001 (owner 2026-12-24): diagrams by default in generated applications - after antcv:generation-complete the letter gets its workflow row when it has none, and a margin CV gets the CV-CYCLE-001 circular cycle diagram (cv_cycle, last main block; preview <img>, PNG in the DOCX; switched off once when it lands on page 3). Kill antcv:disable-diagram-auto (no insert), antcv:disable-cv-cycle (no CV cycle). -->
+<script src="antcv-diagrams-default.js?v=1.51.6988-diagrams-default" defer></script>
 <!-- HEADER-ITEM-RULE-001 UI + preview parity: per-field header rule lines (on/off + pt + colour) writing headerItemRule; helpers __antcvHdrRuleDiv/Html/Style feed the live preview + HTML export. Kill antcv:disable-header-rule-control (UI only). -->
 <script src="antcv-header-rule-control.js?v=1.51.3181-rules-sig-brand" defer></script>
 <!-- SETTINGS-ROLLER-RESET-001: sentinel history state while Settings is open — a mouse side/tilt-button Back closes the panel like ✕ instead of navigating away (the "mini-reset"). Kill antcv:no-settings-history-guard. -->
@@ -804,7 +806,7 @@ const PHOTO_B64 = "iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAIqklEQVR4nO3dw
      Sidecar-owned DOM. Kill: antcv:disable-style-kernels-table. -->
 <script src="antcv-app-history-style-kernels.js?v=1.51.349-kernel-table-time" defer></script>
 <script src="antcv-preview-header-tokens.js?v=1.50.41" defer></script>
-<script src="antcv-copenhagen-v2-001.js?v=1.51.6967-pub-title-year" defer></script>
+<script src="antcv-copenhagen-v2-001.js?v=1.51.6988-diagrams-default" defer></script>
 <!-- CL-NO-PHOTO-001 (preview): hide the candidate headshot inside the band on the cover letter (export already suppresses it) -->
 <script src="antcv-cl-no-photo-001.js?v=1.51.2561-cl-spec-center" defer></script>
 <!-- HEADER-ELEM-COLORS-001: per-element BRAND colours (name/spec/contact/slogan/application) from brandV2 -->
@@ -821,7 +823,7 @@ const PHOTO_B64 = "iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAIqklEQVR4nO3dw
      style (var(--package-base) cascade), matching the DOCX. Companion to
      preview-header-tokens (which deliberately skips the sidebar). -->
 <script src="antcv-sidebar-bg-token.js?v=1.51.883-editable-marks" defer></script>
-<script src="antcv-pdf-preview-gate.js?v=1.51.6967-pub-title-year" defer></script>
+<script src="antcv-pdf-preview-gate.js?v=1.51.6988-diagrams-default" defer></script>
 <!-- EXPORT-SETTLED-001: defer the FIRST export until the doc is settled (cloud-restore + migrations
      converged) so it isn't stale — the real fix for "refresh twice for a good PDF". -->
 <script src="antcv-export-settled-gate.js?v=1.51.14" defer></script>
@@ -951,14 +953,14 @@ const PHOTO_B64 = "iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAIqklEQVR4nO3dw
      external consumer of their APIs/attrs. Review: docs/refactor/SIDECAR_CONSOLIDATION_REVIEW.md -->
 <script src="antcv-section-panel-211.js?v=1.51.1224-headline-cjlr2" defer></script>
 <!-- SECTION-LIST-GROUPS-001 (2026-12-24): section list grouped + labelled in the CV language, switches, Extras group for blocks with no row of their own. Kill antcv:disable-section-list-groups=1 -->
-<script src="antcv-section-list-groups.js?v=1.51.6969-section-list" defer></script>
-<script src="antcv-roles-richblock-adapter.js?v=1.51.6967-pub-title-year" defer></script>
+<script src="antcv-section-list-groups.js?v=1.51.7009-section-list" defer></script>
+<script src="antcv-roles-richblock-adapter.js?v=1.51.6988-diagrams-default" defer></script>
 <!-- ROLE-LOCATION-001 (1.51.4566): role.location + role-line format control (classic | meta) in PAGE FLOW; store antcv:roleLineFormat read by the roles adapter + docx-client. Kill antcv:disable-role-line-format -->
-<script src="antcv-role-line-format.js?v=1.51.6967-pub-title-year" defer></script>
+<script src="antcv-role-line-format.js?v=1.51.6988-diagrams-default" defer></script>
 <script src="antcv-references-mode.js?v=1.51.5445-sections-storm" defer></script>
 <script src="antcv-cv-layout-linear.js?v=1.51.4913-demand-seed-refresh" defer></script>
 <!-- MARGIN-LAYOUT-001 (1.51.5865, docs/design/MARGIN_LAYOUT_SPEC.md): CV layout "margin" (DEFAULT) - header card inside the sidebar panel, no band; store antcv:cvLayout absent|margin, control in antcv-role-line-format.js, export layout "margin". Kill antcv:disable-cv-layout-margin=1 -->
-<script src="antcv-cv-layout-margin.js?v=1.51.6967-pub-title-year" defer></script>
+<script src="antcv-cv-layout-margin.js?v=1.51.6988-diagrams-default" defer></script>
 <script src="antcv-cl-close-space.js?v=1.51.5013-grab-zone-scroll-target" defer></script>
 <script src="antcv-experience-role-cjlr-230.js?v=1.51.1126-cjlr-persist" defer></script>
 <script src="antcv-core-competencies-row-controls-234.js?v=1.51.5033-cc-headers-plain" defer></script>
@@ -981,7 +983,7 @@ const PHOTO_B64 = "iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAIqklEQVR4nO3dw
 <!-- RICH-BLOCK-001 (2026-06-22): editor surface for the universal composite section
      type:"rich_block" (headline/rule toggles + section CJLR + {lead-in, body} rows with
      per-row CJLR/Page/Enhance/Fit/Delete). app.js delegates to window.AntcvRichBlockEditor. -->
-<script src="antcv-rich-block-editor.js?v=1.51.6967-pub-title-year" defer></script>
+<script src="antcv-rich-block-editor.js?v=1.51.6988-diagrams-default" defer></script>
 <!-- TABLE-TYPE-001 (2026-06-23): editor surface for the universal `table` type (CORE COMPETENCIES /
      WHAT I BRING + any 2-col table): whole-table CJLR/enhance/fit, heading/rule toggles, header-row
      CJLR (fixes the missing-header-CJLR + alignment-drift report) + header B/I, column-ratio,
@@ -1023,7 +1025,7 @@ const PHOTO_B64 = "iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAIqklEQVR4nO3dw
 <script src="antcv-core-comp-compress.js?v=1.51.6747-cph-bridge-live" defer></script>
 <script src="antcv-orphan-measure-bind.js?v=1.51.52" defer></script>
 <!-- ORPHANS v2 (owner 2026-07-03): export-metric measurer + export preflight (EXPORT-METRIC-MEASURE-001 / EXPORT-PREFLIGHT-ORPHANS-001). Awaited from antcv-docx-client before the POST; kill antcv:disable-orphan-preflight. -->
-<script src="antcv-orphan-export-preflight.js?v=1.51.6571-role-line-one" defer></script>
+<script src="antcv-orphan-export-preflight.js?v=1.51.6988-diagrams-default" defer></script>
 <!-- ACADEMY-FORMAT-001 (owner 2026-11-05): the house margin package shape (pkgs_1051) for the margin CV export - <=6 roles + Earlier career, 3 bullets + Results, 5 proof points, 4 tools rows, 4 certificates, Danish-first languages, volunteer row + one interests strip, labels in the CV language. Pure (never writes sections); called from antcv-docx-client buildPayload; its language detector also gates English Results in da/es CVs (applyOutcomesMode). Kill antcv:disable-academy-format -->
 <script src="antcv-academy-format.js?v=1.51.6571-role-line-one" defer></script>
 <!-- ACADEMY-EMPTY-001 (owner 2026-11-06, "notice that you lest sub headings empty"): the margin CV PREVIEW hides headings without real content, placeholder / template rows, and another person's rows, from the export projection (AntcvAcademyFormat.apply). ELMA-PREVIEW-001 (owner 2026-11-08, #3536 "bleeping the Elma eftersøger table", "CV Preview is 5 pages, while the pdfs are actually 1.5 pages"): hidden sections, folded roles and cut bullets come from a stylesheet (no flash when app.js re-mounts a busy section) and the preview drops what the export drops. DOM-only, never writes storage. Kill antcv:disable-academy-format -->

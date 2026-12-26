@@ -28,7 +28,7 @@
  */
 (function (root) {
   'use strict';
-  var VERSION = '1.51.7388-diagram-switch';
+  var VERSION = '1.51.7389-diagram-editor';
   var W = 572, H = 400, CW = 182, CH = 66, R0 = 138, MAXN = 5;
   var FONT = 'Segoe UI, Calibri, Arial, sans-serif';
   var SECTION_ID = 'cv_cycle';
@@ -236,7 +236,7 @@
       var cy = o.cycle;
       if (needCv && cy && Array.isArray(cy.nodes) && numbersOk(cy, source)) {
         var nd = cy.nodes.map(function (s) { return { label: clean(s && s.title, 18), detail: clean(s && s.detail, 52) }; }).filter(function (s) { return s.label; }).slice(0, MAXN);
-        if (nd.length >= 4 && clean(cy.hub, 14)) out.cycle = { kind: 'cycle', name: clean(cy.hub, 14), note: clean(cy.hubLine, 40), steps: nd };
+        if (nd.length >= 3 && clean(cy.hub, 14))   /* owner 2026-12-26: 3-5 boxes */ out.cycle = { kind: 'cycle', name: clean(cy.hub, 14), note: clean(cy.hubLine, 40), steps: nd };
       }
       return out;
     }, function () { return fb; });

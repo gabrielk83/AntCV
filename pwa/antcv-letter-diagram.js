@@ -26,10 +26,11 @@
  * WRITES. Only on a user action (Insert / Update / Remove), one sections write and one
  * antcv:sections-updated each, and only when an owned field (b, t, dg) changes.
  * Kill switch: localStorage['antcv:disable-letter-diagram'] = '1' (rows print as text).
+ * It is a developer switch: no UI sets it (DIAGRAM-SWITCH-001 - the section-list switch hides the row).
  */
 (function (root) {
   'use strict';
-  var VERSION = '1.51.6988-diagrams-default';
+  var VERSION = '1.51.7388-diagram-switch';
 
   var LEADS = {
     flow: { en: 'Workflow', da: 'Arbejdsgang', es: 'Flujo', zh: '工作流程' },
@@ -289,8 +290,18 @@
   }
   function dropDiagram(cl) { var cur = findIn(cl); return cur ? removeFrom(cl, cur) : cl; }
   // a letter with real text in three or more sections and no diagram row
+  // DIAGRAM-SWITCH-001: a diagram row the user hid (s.hidden[i], or its section off) is an
+  // explicit off, not a missing diagram: the auto insert must not add a second one.
+  function anyIn(cl) {
+    for (var si = 0; si < cl.length; si++) {
+      var s = cl[si];
+      if (!s || s.type !== 'rich_block' || !Array.isArray(s.items)) continue;
+      for (var ii = 0; ii < s.items.length; ii++) { var m = parse(s.items[ii]); if (m && m.kind !== 'cycle') return true; }
+    }
+    return false;
+  }
   function missing(cl) {
-    if (!Array.isArray(cl) || findIn(cl)) return false;
+    if (!Array.isArray(cl) || findIn(cl) || anyIn(cl)) return false;
     var real = cl.filter(function (s) {
       if (!s || s.on === false) return false;
       if (Array.isArray(s.items)) return s.items.some(function (r) { return realText(r && typeof r === 'object' ? r.t : r); });

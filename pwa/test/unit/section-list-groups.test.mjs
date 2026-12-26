@@ -58,13 +58,15 @@ test('never writes sections, meta or the tab document', () => {
 test('CV extras cover every projected block, in order, house format first', () => {
   const { api } = load({ doc: '"cv"', sections: JSON.stringify({ cv: [], cl: [] }) });
   assert.deepEqual([...api.entries('cv')], ['house-format', 'requirement-match', 'proof-points', 'communication',
-    'foreningsarbejde', 'interests-strip', 'earlier-career', 'patent', 'cycle-diagram']);
-  assert.deepEqual([...api.entries('cl')], ['letter-diagram']);
+    'foreningsarbejde', 'interests-strip', 'earlier-career', 'patent']);
+  // the two diagram entries come from antcv-diagram-controls.js (DIAGRAM-SWITCH-001)
+  assert.deepEqual([...api.entries('cl')], []);
 });
 
 test('register() replaces an entry by id (the diagrams sidecar plugs in here)', () => {
   const { api } = load({ doc: '"cv"' });
   api.register({ id: 'cycle-diagram', doc: 'cv', order: 8, label: { en: 'Cycle diagram' }, isOn: () => true, setOn: () => {} });
+  api.register({ id: 'cycle-diagram', doc: 'cv', order: 8, label: (L) => (L === 'da' ? 'Cyklusdiagram' : 'Cycle diagram'), isOn: () => false, setOn: () => {} });
   assert.equal(api.entries('cv').filter((x) => x === 'cycle-diagram').length, 1);
   api.register({ id: 'research-page', doc: 'cv', order: 9, label: { en: 'Research page' }, isOn: () => false });
   assert.equal(api.entries('cv').slice(-1)[0], 'research-page');

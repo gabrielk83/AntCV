@@ -60,7 +60,7 @@
 
   var LAUNCH_ID = 'antcv-doc-chatbot-launch';
   var PANEL_ID = 'antcv-doc-chatbot-panel';
-  var MODEL = 'claude-sonnet-5-5';   // CLAUDE-56-PIN-SWAP-001 (2026-12-26; proxy 3.8.6 sends effort:'low'). Was claude-sonnet-5, SONNET-5-DROP-IN-001 (2026-07): cheaper ($3/$15 vs Opus $5/$25) AND faster for interactive Q&A; proxy normalizer sends thinking:disabled so the 1100 budget stays on the response
+  var MODEL = 'claude-sonnet-5-6';   // SONNET-56-001 (owner 2026-12-26; proxy sends effort:'low'; was sonnet-5-5). Was claude-sonnet-5, SONNET-5-DROP-IN-001 (2026-07): cheaper ($3/$15 vs Opus $5/$25) AND faster for interactive Q&A; proxy normalizer sends thinking:disabled so the 1100 budget stays on the response
 
   function readJSON(k) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : null; } catch (_) { return null; } }
   function activeDoc() { var d = readJSON('doc'); return d === 'cl' ? 'cl' : 'cv'; }

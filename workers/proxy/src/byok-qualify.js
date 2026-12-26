@@ -64,7 +64,7 @@ const PROBE_TIMEOUT_MS = 30_000;
 // is the preferred first Anthropic model) — the reference point a new BYOK
 // provider's cost is compared against so "approved but 6x the price" is
 // visible, not just "approved".
-const CANONICAL_REFERENCE_MODEL = 'claude-sonnet-5-5'; // CLAUDE-56-PIN-SWAP-001 (2026-12-26; was claude-sonnet-5)
+const CANONICAL_REFERENCE_MODEL = 'claude-sonnet-5-6'; // SONNET-56-001 (owner 2026-12-26 "use 5.6"); was sonnet-5-5, before that claude-sonnet-5
 
 // PERF-QUALIFY-CACHE-001: qualifyEndpoint runs the full probe battery (6 real
 // LLM calls) against the user's endpoint. Routing/model-picker code paths

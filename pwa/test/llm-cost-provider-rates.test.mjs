@@ -122,3 +122,44 @@ for (const [name, bundle] of [['app.src.js', src], ['app.js', app]]) {
     assert.deepEqual(rateOf(bundle, 'claude'), rateFor(modelOf(bundle, 'anthropic')));
   });
 }
+
+/* ------------------------------------------------------------------
+ * PWA-COST-METER-OPUS55-001 (row 115, owner 2026-12-26 "fix row 115"): the meter
+ * priced every call by PROVIDER, so a claude call that q() sent to claude-opus-5-6
+ * [4,20] metered at C.claude [2,10] (2x low). The meter now looks the usage record's
+ * model id up in an inline table first (longest key wins, same rule as the worker
+ * rateFor) and keeps C[provider] as the fallback. Every key in that table must
+ * price exactly as the access-relay rateForStrict() does.
+ */
+import { rateForStrict } from '../../workers/access-relay/src/model-rates.js';
+
+function meterFn(bundle) {
+  const m = bundle.match(/\(function\(m\)\{m=String\(m\|\|""\)\.toLowerCase\(\);var R=\/\*ANTCV-MODEL-RATES\*\/[\s\S]*?return null\}\)/);
+  return m ? (0, eval)(m[0]) : null;
+}
+
+for (const [name, bundle] of [['app.src.js', src], ['app.js', app]]) {
+  test(`${name}: the meter's model table appears once and matches rateForStrict per key`, () => {
+    assert.equal(bundle.split('/*ANTCV-MODEL-RATES*/').length - 1, 1);
+    const table = JSON.parse(bundle.match(/\/\*ANTCV-MODEL-RATES\*\/(\{[^}]*\})\/\*END-ANTCV-MODEL-RATES\*\//)[1]);
+    for (const [id, rate] of Object.entries(table)) {
+      assert.deepEqual(rate, rateForStrict(id), id + ': meter table ' + JSON.stringify(rate) + ' vs relay ' + JSON.stringify(rateForStrict(id)));
+    }
+  });
+
+  test(`${name}: the meter prices by model id first (opus-5-6 at [4,20], not C.claude [2,10])`, () => {
+    const f = meterFn(bundle);
+    assert.equal(typeof f, 'function');
+    assert.deepEqual(f('claude-opus-5-6'), { inputPer1M: 4, outputPer1M: 20 });
+    assert.deepEqual(f('claude-sonnet-5-6'), { inputPer1M: 2, outputPer1M: 10 });
+    assert.deepEqual(f('claude-opus-5'), { inputPer1M: 5, outputPer1M: 25 }, 'longest key wins: opus-5 is not opus-5-6');
+    assert.equal(f('mistral-large-latest'), null, 'an id outside the table falls back to C[provider]');
+    assert.equal(f(''), null);
+    assert.ok(/\(function\(m\)\{[\s\S]*?return null\}\)\((g|u)\.model\)\s*\|\|\s*(G|C)\[a\]/.test(bundle), 'meter tries the model table before C[a]');
+  });
+
+  test(`${name}: q() labels its usage with the model it sends, not the router-table model`, () => {
+    assert.ok(!/model:\s*\(null\s*==\s*\((i|l)\s*=\s*(V|S)\.anthropic\)/.test(bundle), 'no usage record still reads the router label');
+    assert.equal(bundle.split('"claude-opus-5-6"').length - 1, 7, 'q() body + key test + provider default + 2 usage records + the meter table key');
+  });
+}

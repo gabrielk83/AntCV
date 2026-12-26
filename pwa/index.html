@@ -380,9 +380,9 @@
   })();
 </script>
 <script type="module">
-  import { exportDocxViaWorker } from './antcv-docx-client.js?v=1.51.7169-danish-ad';
+  import { exportDocxViaWorker } from './antcv-docx-client.js?v=1.51.7268-danish-ad';
   window.exportDocxViaWorker = exportDocxViaWorker;
-  window.ANTCV_VERSION = '1.51.7169-danish-ad';  /* CACHE-BUST: keep current — early seed read by the login gate before version-override pins TARGET */
+  window.ANTCV_VERSION = '1.51.7268-danish-ad';  /* CACHE-BUST: keep current — early seed read by the login gate before version-override pins TARGET */
   if (!window.ANTCV_DOCX_WORKER) window.ANTCV_DOCX_WORKER = '';
 </script>
 <!-- v1.40.354: anti-thinning guard (narrowed). MUST load before app.js restore
@@ -421,10 +421,10 @@
         auth.src = 'antcv-auth.js?v=1.51.92-analytics-401-scope';
         auth.onload = function(){
           var app = document.createElement('script');
-          app.src = 'app.js?v=1.51.7169-danish-ad';
+          app.src = 'app.js?v=1.51.7268-danish-ad';
           app.onload = function(){
             var vo = document.createElement('script');
-            vo.src = 'antcv-version-override.js?v=1.51.7169-danish-ad';
+            vo.src = 'antcv-version-override.js?v=1.51.7268-danish-ad';
             document.head.appendChild(vo);
           };
           document.head.appendChild(app);
@@ -706,7 +706,7 @@ const PHOTO_B64 = "iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAIqklEQVR4nO3dw
 <script src="antcv-stale-status.js?v=1.50.810" defer></script>
 <script src="antcv-publication-titles.js?v=1.40.178" defer></script>
 <script src="antcv-overlay.js?v=1.51.6645-idle-churn" defer></script>
-<script src="antcv-data-importer.js?v=1.51.7128-claude-56" defer></script>
+<script src="antcv-data-importer.js?v=1.51.7188-sonnet-56" defer></script>
 <script src="antcv-jd-pdf-to-docx-341.js?v=1.40.341-p0f" defer></script>
 <script src="antcv-malformed-detect.js?v=1.51.580-detection-gap" defer></script>
 <script src="antcv-personality.js?v=1.40.296-loopgate" defer></script>
@@ -725,7 +725,7 @@ const PHOTO_B64 = "iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAIqklEQVR4nO3dw
      scheduler + ONE MutationObserver. The owner-touched wizard-language-slide,
      i18n, translation-patch, and language-ui-fixes stay separate. The three old
      files stay on disk, unreferenced. -->
-<script src="antcv-language-ui-429.js?v=1.51.7169-danish-ad" defer></script>
+<script src="antcv-language-ui-429.js?v=1.51.7268-danish-ad" defer></script>
 <script src="antcv-section-align.js?v=1.51.1604-align-storm-001" defer></script>
 <script src="antcv-subsection-reorder.js?v=1.50.702" defer></script>
 <script src="antcv-disclosure-triangle.js?v=1.50.703" defer></script>
@@ -749,7 +749,7 @@ const PHOTO_B64 = "iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAIqklEQVR4nO3dw
 <!-- DOC-WIDE-CHATBOT-001 (1.50.440): always-visible "🤖 Ask AI" launcher +
      document-wide chat with cross-section apply. Fixes the mobile long-press /
      invisible-pill problem (no text selection needed). Demo-aware LLM. -->
-<script src="antcv-doc-chatbot-440.js?v=1.51.7128-claude-56" defer></script>
+<script src="antcv-doc-chatbot-440.js?v=1.51.7188-sonnet-56" defer></script>
 <!-- LLM-ONBOARD-001: add a new LLM, audit it (instruction/JSON/banned/latency/
      cost battery), approve it into the routing ladder. Anchors into the
      Settings API-keys form. -->
@@ -762,7 +762,7 @@ const PHOTO_B64 = "iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAIqklEQVR4nO3dw
 <!-- CLUSTER-QUAL-001: 20-most-demanded-skills model (read half); loaded before the
      normalizer + docx-client so its window.AntcvClusterDemand is available to the
      blended numeric+demand ordering. -->
-<script src="antcv-cluster-demand.js?v=1.51.5139-demand-seed-refresh" defer></script>
+<script src="antcv-cluster-demand.js?v=1.51.7228-demand-seed-refresh" defer></script>
 <!-- CLUSTER-QUAL-001 stage 2b (section 3.4): real D1-backed top-20 for the CURRENT
      application's category, preferred by __clusterRule over the static seed above. -->
 <script src="antcv-cluster-demand-live.js?v=1.51.167" defer></script>
@@ -806,7 +806,7 @@ const PHOTO_B64 = "iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAIqklEQVR4nO3dw
      Sidecar-owned DOM. Kill: antcv:disable-style-kernels-table. -->
 <script src="antcv-app-history-style-kernels.js?v=1.51.349-kernel-table-time" defer></script>
 <script src="antcv-preview-header-tokens.js?v=1.50.41" defer></script>
-<script src="antcv-copenhagen-v2-001.js?v=1.51.7169-danish-ad" defer></script>
+<script src="antcv-copenhagen-v2-001.js?v=1.51.7268-danish-ad" defer></script>
 <!-- CL-NO-PHOTO-001 (preview): hide the candidate headshot inside the band on the cover letter (export already suppresses it) -->
 <script src="antcv-cl-no-photo-001.js?v=1.51.2561-cl-spec-center" defer></script>
 <!-- HEADER-ELEM-COLORS-001: per-element BRAND colours (name/spec/contact/slogan/application) from brandV2 -->
@@ -823,7 +823,7 @@ const PHOTO_B64 = "iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAIqklEQVR4nO3dw
      style (var(--package-base) cascade), matching the DOCX. Companion to
      preview-header-tokens (which deliberately skips the sidebar). -->
 <script src="antcv-sidebar-bg-token.js?v=1.51.883-editable-marks" defer></script>
-<script src="antcv-pdf-preview-gate.js?v=1.51.7169-danish-ad" defer></script>
+<script src="antcv-pdf-preview-gate.js?v=1.51.7268-danish-ad" defer></script>
 <!-- EXPORT-SETTLED-001: defer the FIRST export until the doc is settled (cloud-restore + migrations
      converged) so it isn't stale — the real fix for "refresh twice for a good PDF". -->
 <script src="antcv-export-settled-gate.js?v=1.51.14" defer></script>
@@ -954,13 +954,13 @@ const PHOTO_B64 = "iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAIqklEQVR4nO3dw
 <script src="antcv-section-panel-211.js?v=1.51.1224-headline-cjlr2" defer></script>
 <!-- SECTION-LIST-GROUPS-001 (2026-12-24): section list grouped + labelled in the CV language, switches, Extras group for blocks with no row of their own. Kill antcv:disable-section-list-groups=1 -->
 <script src="antcv-section-list-groups.js?v=1.51.7009-section-list" defer></script>
-<script src="antcv-roles-richblock-adapter.js?v=1.51.7169-danish-ad" defer></script>
+<script src="antcv-roles-richblock-adapter.js?v=1.51.7268-danish-ad" defer></script>
 <!-- ROLE-LOCATION-001 (1.51.4566): role.location + role-line format control (classic | meta) in PAGE FLOW; store antcv:roleLineFormat read by the roles adapter + docx-client. Kill antcv:disable-role-line-format -->
-<script src="antcv-role-line-format.js?v=1.51.7169-danish-ad" defer></script>
+<script src="antcv-role-line-format.js?v=1.51.7268-danish-ad" defer></script>
 <script src="antcv-references-mode.js?v=1.51.5445-sections-storm" defer></script>
 <script src="antcv-cv-layout-linear.js?v=1.51.4913-demand-seed-refresh" defer></script>
 <!-- MARGIN-LAYOUT-001 (1.51.5865, docs/design/MARGIN_LAYOUT_SPEC.md): CV layout "margin" (DEFAULT) - header card inside the sidebar panel, no band; store antcv:cvLayout absent|margin, control in antcv-role-line-format.js, export layout "margin". Kill antcv:disable-cv-layout-margin=1 -->
-<script src="antcv-cv-layout-margin.js?v=1.51.7169-danish-ad" defer></script>
+<script src="antcv-cv-layout-margin.js?v=1.51.7268-danish-ad" defer></script>
 <script src="antcv-cl-close-space.js?v=1.51.5013-grab-zone-scroll-target" defer></script>
 <script src="antcv-experience-role-cjlr-230.js?v=1.51.1126-cjlr-persist" defer></script>
 <script src="antcv-core-competencies-row-controls-234.js?v=1.51.5033-cc-headers-plain" defer></script>
@@ -983,7 +983,7 @@ const PHOTO_B64 = "iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAIqklEQVR4nO3dw
 <!-- RICH-BLOCK-001 (2026-06-22): editor surface for the universal composite section
      type:"rich_block" (headline/rule toggles + section CJLR + {lead-in, body} rows with
      per-row CJLR/Page/Enhance/Fit/Delete). app.js delegates to window.AntcvRichBlockEditor. -->
-<script src="antcv-rich-block-editor.js?v=1.51.7169-danish-ad" defer></script>
+<script src="antcv-rich-block-editor.js?v=1.51.7268-danish-ad" defer></script>
 <!-- TABLE-TYPE-001 (2026-06-23): editor surface for the universal `table` type (CORE COMPETENCIES /
      WHAT I BRING + any 2-col table): whole-table CJLR/enhance/fit, heading/rule toggles, header-row
      CJLR (fixes the missing-header-CJLR + alignment-drift report) + header B/I, column-ratio,
@@ -1023,9 +1023,9 @@ const PHOTO_B64 = "iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAIqklEQVR4nO3dw
 <script src="antcv-final-role-condense.js?v=1.50.924" defer></script>
 <!-- CORE-COMP-COMPRESS-001: cap Strategic Expertise cells at 105 chars + abbreviate Focus Area labels. -->
 <script src="antcv-core-comp-compress.js?v=1.51.6747-cph-bridge-live" defer></script>
-<script src="antcv-orphan-measure-bind.js?v=1.51.7128-claude-56" defer></script>
+<script src="antcv-orphan-measure-bind.js?v=1.51.7188-sonnet-56" defer></script>
 <!-- ORPHANS v2 (owner 2026-07-03): export-metric measurer + export preflight (EXPORT-METRIC-MEASURE-001 / EXPORT-PREFLIGHT-ORPHANS-001). Awaited from antcv-docx-client before the POST; kill antcv:disable-orphan-preflight. -->
-<script src="antcv-orphan-export-preflight.js?v=1.51.7128-claude-56" defer></script>
+<script src="antcv-orphan-export-preflight.js?v=1.51.7188-sonnet-56" defer></script>
 <!-- ACADEMY-FORMAT-001 (owner 2026-11-05): the house margin package shape (pkgs_1051) for the margin CV export - <=6 roles + Earlier career, 3 bullets + Results, 5 proof points, 4 tools rows, 4 certificates, Danish-first languages, volunteer row + one interests strip, labels in the CV language. Pure (never writes sections); called from antcv-docx-client buildPayload; its language detector also gates English Results in da/es CVs (applyOutcomesMode). Kill antcv:disable-academy-format -->
 <script src="antcv-academy-format.js?v=1.51.6571-role-line-one" defer></script>
 <!-- ACADEMY-EMPTY-001 (owner 2026-11-06, "notice that you lest sub headings empty"): the margin CV PREVIEW hides headings without real content, placeholder / template rows, and another person's rows, from the export projection (AntcvAcademyFormat.apply). ELMA-PREVIEW-001 (owner 2026-11-08, #3536 "bleeping the Elma eftersøger table", "CV Preview is 5 pages, while the pdfs are actually 1.5 pages"): hidden sections, folded roles and cut bullets come from a stylesheet (no flash when app.js re-mounts a busy section) and the preview drops what the export drops. DOM-only, never writes storage. Kill antcv:disable-academy-format -->
@@ -1198,9 +1198,9 @@ const PHOTO_B64 = "iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAIqklEQVR4nO3dw
 <script src="antcv-data-export-360.js?v=1.51.5425-gdpr-rights" defer></script>
 <script src="antcv-personal-dedup-hide.js?v=1.50.861" defer></script>
 <script src="antcv-settings-sync-extra.js?v=1.51.381-sig-backfill" defer></script>
-  <script src="antcv-babel-relang.js?v=1.51.7169-danish-ad" defer></script>
-  <!-- DANISH-AD-CV-001 (1.51.7169): a Danish job ad sets the CV/CL output language to Danish unless the user picked one by hand in this tab (same stopword test as gen-runner.py). -->
-  <script src="antcv-ad-lang.js?v=1.51.7169-danish-ad" defer></script>
+  <script src="antcv-babel-relang.js?v=1.51.7268-danish-ad" defer></script>
+  <!-- DANISH-AD-CV-001 (1.51.7268): a Danish job ad sets the CV/CL output language to Danish unless the user picked one by hand in this tab (same stopword test as gen-runner.py). -->
+  <script src="antcv-ad-lang.js?v=1.51.7268-danish-ad" defer></script>
   <!-- TITLE-LANG-HEAL-001: reset a wrong-SCRIPT section title (CJK/HE/AR/AM on a
        Latin-target doc) to its English canonical — the ratio detector above ignores
        short wrong-language titles, so they stranded (the 3Shape Chinese-headings bug). -->

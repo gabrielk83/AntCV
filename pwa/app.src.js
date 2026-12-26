@@ -1221,7 +1221,7 @@ window.__antcvTxtSame =
         // (docs/qa/LLM_ROUTER_PROPOSAL_2026-07-11.md) scored gpt-5.4-mini 7.67 ~
         // opus-4-8's 7.83 at ~1/13 the cost ($0.75/$4.5 vs $30/$60). Thorough gen
         // stays on opus-4-8 (the max_tokens:32768 flagship path below).
-        model: "claude-sonnet-5-5", // CLAUDE-56-PIN-SWAP-001 (owner 2026-12-26; was claude-sonnet-5)
+        model: "claude-sonnet-5-6", // SONNET-56-001 (owner 2026-12-26 "use 5.6"; was claude-sonnet-5-5, before that claude-sonnet-5)
         quality: 9,
         danish: 8,
         cost: 2,
@@ -1989,7 +1989,7 @@ window.__antcvTxtSame =
             t = n.match(/"output_tokens"\s*:\s*(\d+)/g);
           O = {
             provider: "anthropic",
-            model: (null == (i = S.anthropic) ? void 0 : i.model) || "claude",
+            model: ((i = S.anthropic), "claude-opus-5-6"), // PWA-COST-METER-OPUS55-001: the model q() sends, not the router label
             input_tokens: e ? parseInt(e[1]) : null,
             output_tokens: t ? parseInt(t[t.length - 1].match(/\d+/)[0]) : null,
           };
@@ -2001,7 +2001,7 @@ window.__antcvTxtSame =
       return (
         (O = {
           provider: "anthropic",
-          model: (null == (l = S.anthropic) ? void 0 : l.model) || "claude",
+          model: ((l = S.anthropic), (w && w.model) || "claude-opus-5-6"), // PWA-COST-METER-OPUS55-001: the served model
           input_tokens:
             (null == (s = w.usage) ? void 0 : s.input_tokens) || null,
           output_tokens:
@@ -3334,6 +3334,9 @@ window.__antcvTxtSame =
           g = u.input_tokens || Math.round(m / 4),
           f = u.output_tokens || Math.round((n || "").length / 4),
           h =
+            // PWA-COST-METER-OPUS55-001 (row 115, owner 2026-12-26): price by the model id in the usage record;
+            // C[a] (provider level) is the fallback. q() sends claude-opus-5-6 [4,20] while C.claude is [2,10].
+            (function(m){m=String(m||"").toLowerCase();var R=/*ANTCV-MODEL-RATES*/{"claude-fable-5-2":[8,40],"claude-mythos-5-2":[8,40],"claude-fable-5-1":[10,50],"claude-fable-5":[10,50],"claude-opus-5-6":[4,20],"claude-opus-5-5":[4,20],"claude-opus-5":[5,25],"claude-opus-4-8":[5,25],"claude-opus-4-7":[5,25],"claude-sonnet-5-6":[2,10],"claude-sonnet-5-5":[2,10],"claude-sonnet-5":[2,10],"claude-sonnet-4-6":[3,15],"claude-haiku-5-5":[0.1,0.5],"claude-haiku-4-5":[1,5],"gpt-5.5":[5,30],"gpt-5.4-mini":[0.75,4.5]}/*END-ANTCV-MODEL-RATES*/,k=Object.keys(R).sort(function(x,y){return y.length-x.length});for(var j=0;j<k.length;j++)if(m.indexOf(k[j])>-1)return{inputPer1M:R[k[j]][0],outputPer1M:R[k[j]][1]};return null})(u.model) ||
             C[a] ||
             (0 === String(a).indexOf("custom:") &&
               (__customLlmById(a) || {}).pricing) || {

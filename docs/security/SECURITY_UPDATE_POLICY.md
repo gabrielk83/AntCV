@@ -43,8 +43,12 @@ When a supplier issues a **critical** update, or the audit returns exit 2:
   GHSA-67mh-4wv8-2f99, GHSA-gv7w-rqvm-qjhr, GHSA-4w7w-66w2-5vf9) is NOT
   escalated: the shipped `app.js` is built with **terser**, the vite dev
   server is never run in CI/prod, and `npm audit --omit=dev` = 0. Tracked
-  in `package.json` `comment:security`; a breaking vite-6 major is
-  deliberately deferred.
+  in `package.json` `comment:security`. The vite-6 major was taken on
+  2026-12-24 (vite 6.4.6) once a CRITICAL dev-server RCE
+  (GHSA-p4f5-76q4-ffq7) had no 5.x fix; `comment:security` predates it.
+- Every npm project counts, not only the root: each `workers/*` with a
+  lockfile ships its `dependencies` in the worker bundle
+  (`workers/antcv-mcp` held the 2026-12-24 production criticals).
 - A **production** vulnerability (anything in `npm audit --omit=dev`, or a
   Cloudflare/LLM-provider/CloudConvert critical) IS escalated immediately.
 
@@ -84,3 +88,4 @@ are set, the failing GitHub run + this policy are the escalation signal.
 | Date | Finding | Production impact | Action | Admin notified |
 |------|---------|-------------------|--------|----------------|
 | 2026-06-13 | esbuild/vite dev-server advisories (3) | **none** (0 prod) | bumped vite 5.4.11→5.4.21; documented dev-only accepted risk; deferred breaking vite-6 | weekly report (no escalation — dev-only) |
+| 2026-12-24 | root: vite CRITICAL dev-server RCE + 4 high dev transitives; antcv-mcp: 2 critical + 10 high PROD (cross-spawn, proxy-addr, MCP SDK, hono, zod, fast-uri, ip-address, js-yaml, body-parser, nanoid); pwa + c2pa-worker: high dev (wrangler/miniflare/undici/ws/sharp) | antcv-mcp bundle only (needs a deploy) | npm audit fix; vite 5.4.21 -> 6.4.6; MCP SDK 1.29.0 -> 1.32.3 via override; c2pa-worker wrangler 3 -> 4. npm audit = 0 in every lockfile project; open: vendored fflate 0.8.2 in docx-worker (moderate, not reachable). See AUDIT_2026-12-24.md | owner asked for the updates (2026-12-24); PR, not merged |

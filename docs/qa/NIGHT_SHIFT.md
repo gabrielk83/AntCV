@@ -44,7 +44,6 @@ range. A claim older than its heartbeat + 6h with no activity may be reaped by a
 {"id":"sh_my3pqo7k_7287","started":"2026-12-26T01:00:42.939Z","host":"Gabo-PC","worktree":"diagrams-default","branch":"shift-tmp","range":"1.51.6988-1.51.7007","task":"DIAGRAMS-DEFAULT-001 (re-claim, overtaken): letter diagram + CV cycle diagram default-on (gen-runner + PWA)","beat":"2026-12-26T01:00:42.987Z"}
 {"id":"sh_my4pwt74_fzu0","started":"2026-12-26T17:53:15.509Z","host":"Gabo-PC","worktree":"preview-sidebar","branch":"HEAD","range":"1.51.7348-1.51.7367","task":"DIAGRAM-SWITCH-001 + diagram editor + settings-driven panels (owner 2026-12-26)","beat":"2026-12-26T17:53:15.560Z"}
 {"id":"sh_my4pwrnd_80p1","started":"2026-12-26T17:53:28.898Z","host":"Gabo-PC","worktree":"charming-montalcini-9c15a7","branch":"shift-tmp","range":"1.51.7368-1.51.7387","task":"SKYLAB-MARGIN-DEFAULT-001 (re-claim, 7148 overtaken): PR #421 edge bar + margin main blocks","beat":"2026-12-26T17:53:28.947Z"}
-{"id":"sh_my4qeehu_ge9x","started":"2026-12-26T18:06:56.266Z","host":"Gabo-PC","worktree":"shift-422","branch":"shift-422","range":"1.51.7388-1.51.7407","task":"DIAGRAM-SWITCH-001 PR #422 conflict resolve (re-claim above 7368); then #424","beat":"2026-12-26T18:06:56.310Z"}
 <!-- SHIFT:END -->
 
 _No active claims when the block above is empty. Each line is

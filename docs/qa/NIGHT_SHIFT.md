@@ -46,6 +46,7 @@ range. A claim older than its heartbeat + 6h with no activity may be reaped by a
 {"id":"sh_my4or6ql_7u2","started":"2026-12-26T17:20:53.511Z","host":"Gabo-PC","worktree":"preview-sidebar","branch":"HEAD","range":"1.51.7068-1.51.7087","task":"PREVIEW-PAGE2-JUMP-001 re-land: #415 closed unmerged, quartet re-bump above 1.51.7028","beat":"2026-12-26T17:20:53.564Z"}
 {"id":"sh_my4osff3_8bom","started":"2026-12-26T17:21:51.407Z","host":"Gabo-PC","worktree":"danish-cv-lang","branch":"shift-ops","range":"1.51.7088-1.51.7107","task":"DANISH-AD-CV-001 (re-claim, overtaken): Danish ad gives a Danish CV; app-load language JSON + selector sync","beat":"2026-12-26T17:21:51.449Z"}
 {"id":"sh_my4oslft_g92n","started":"2026-12-26T17:21:59.215Z","host":"Gabo-PC","worktree":"adoring-diffie-f90334","branch":"claude/adoring-diffie-f90334","range":"1.51.7108-1.51.7127","task":"PANEL-CHURN-001: idle section-panel mutation churn (main-panel-fix / item-align loop, polish-327, 279)","beat":"2026-12-26T17:21:59.257Z"}
+{"id":"sh_my4oyikb_8m9z","started":"2026-12-26T17:26:35.460Z","host":"Gabo-PC","worktree":"admiring-ritchie-92144f","branch":"claude/mystifying-khayyam-b871bc","range":"1.51.7128-1.51.7147","task":"CLAUDE-56-PIN-SWAP-001 PWA: gen pin opus-5-6, sonnet-5-5 sidecars (re-claim, 7048 overtaken)","beat":"2026-12-26T17:26:35.552Z"}
 <!-- SHIFT:END -->
 
 _No active claims when the block above is empty. Each line is

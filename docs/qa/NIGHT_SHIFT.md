@@ -45,6 +45,7 @@ range. A claim older than its heartbeat + 6h with no activity may be reaped by a
 {"id":"sh_my3pqo7k_7287","started":"2026-12-26T01:00:42.939Z","host":"Gabo-PC","worktree":"diagrams-default","branch":"shift-tmp","range":"1.51.6988-1.51.7007","task":"DIAGRAMS-DEFAULT-001 (re-claim, overtaken): letter diagram + CV cycle diagram default-on (gen-runner + PWA)","beat":"2026-12-26T01:00:42.987Z"}
 {"id":"sh_my4opn0d_eu20","started":"2026-12-26T17:19:41.292Z","host":"Gabo-PC","worktree":"charming-montalcini-9c15a7","branch":"claude/charming-montalcini-9c15a7","range":"1.51.7028-1.51.7047","task":"SKYLAB-MARGIN-DEFAULT-001: margin CV photo centred, accent bar/full-height p2, Tools+Personal main blocks","beat":"2026-12-26T17:19:41.344Z"}
 {"id":"sh_my4oqqhu_6w6b","started":"2026-12-26T17:20:32.453Z","host":"Gabo-PC","worktree":"admiring-ritchie-92144f","branch":"claude/mystifying-khayyam-b871bc","range":"1.51.7048-1.51.7067","task":"CLAUDE-56-PIN-SWAP-001: gen pin opus-5-6, sonnet-5-5 default, gemini/anthropic cascade tails live-only","beat":"2026-12-26T17:20:32.501Z"}
+{"id":"sh_my4or6ql_7u2","started":"2026-12-26T17:20:53.511Z","host":"Gabo-PC","worktree":"preview-sidebar","branch":"HEAD","range":"1.51.7068-1.51.7087","task":"PREVIEW-PAGE2-JUMP-001 re-land: #415 closed unmerged, quartet re-bump above 1.51.7028","beat":"2026-12-26T17:20:53.564Z"}
 <!-- SHIFT:END -->
 
 _No active claims when the block above is empty. Each line is

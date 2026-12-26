@@ -55,7 +55,7 @@
 (function () {
   'use strict';
 
-  const SCRIPT_VERSION = '1.51.1604-align-storm-001';
+  const SCRIPT_VERSION = '1.51.7108-panel-churn';
   const STORAGE_KEY = 'antcvItemAlignment';
   const SECTIONS_KEY = 'sections';
   const DOC_KEY = 'doc';
@@ -579,8 +579,14 @@
       var __ae = document.activeElement;
       if (__ae && (__ae.isContentEditable || /^(?:input|textarea|select)$/i.test(__ae.tagName || ''))) return;
       purgeV157Leftovers();
-      injectIntoEditorRows();
-      injectIntoEditorItems();
+      // PANEL-CHURN-001 (1.51.7108): antcv-section-main-panel-fix.js deletes
+      // every editor cycler (all but section-align's panel-default) within a
+      // frame and sets this flag. Injecting them anyway was a remove →
+      // re-inject loop that rebuilt each row's cycler on every throttled tick.
+      if (!window.__antcvAlignCyclersRemoved) {
+        injectIntoEditorRows();
+        injectIntoEditorItems();
+      }
       applyAllAlignments();
     } catch (_) {}
   }

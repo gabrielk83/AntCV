@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '1.40.205';
+  const VERSION = '1.51.7108';
   if (window.__antcvSectionMainPanelFixInstalled === VERSION) return;
   window.__antcvSectionMainPanelFixInstalled = VERSION;
 
@@ -80,37 +80,70 @@
     return null;
   }
 
+  // PANEL-CHURN-001 (1.51.7108): write on change only. This pass runs on every
+  // rAF its MutationObserver schedules, and the observer watches
+  // data-antcv-main-action / data-antcv-panel-label / style. setAttribute with
+  // an unchanged value still queues a mutation record, so the old unconditional
+  // writes re-armed the observer every frame (~300 writes/s per attribute with
+  // the section panel open and no input).
+  function setAttr(el, name, val) {
+    if (el.getAttribute(name) !== val) el.setAttribute(name, val);
+  }
+  function setStyle(el, prop, val) {
+    if (el.style[prop] !== val) el.style[prop] = val;
+  }
+  function isCycler(btn) {
+    return !!(btn.classList && btn.classList.contains('antcv-align-cycler')) || btn.hasAttribute('data-antcv-align-cycler');
+  }
+
   function applyMainPanelFix() {
     findMainRows().forEach(function (row) {
-      row.setAttribute('data-antcv-main-panel-fixed', '1');
-      row.setAttribute('data-antcv-main-panel-sidebar-sized', '1');
+      setAttr(row, 'data-antcv-main-panel-fixed', '1');
+      setAttr(row, 'data-antcv-main-panel-sidebar-sized', '1');
 
       Array.from(row.querySelectorAll('button')).forEach(function (btn) {
+        // The align cycler's glyph (⇥) reads as "comp" to the classifier; it
+        // is hidden by CSS and is not a panel action.
+        if (isCycler(btn)) return;
         const meta = classifyMainButton(btn);
         if (!meta) return;
 
         if (meta.hidden) {
-          btn.setAttribute('data-antcv-panel-hidden', '1');
-          btn.style.display = 'none';
-          btn.style.pointerEvents = 'none';
+          setAttr(btn, 'data-antcv-panel-hidden', '1');
+          setStyle(btn, 'display', 'none');
+          setStyle(btn, 'pointerEvents', 'none');
           return;
         }
 
-        btn.removeAttribute('data-antcv-panel-hidden');
-        btn.setAttribute('data-antcv-main-action', meta.key);
-        btn.setAttribute('data-antcv-panel-label', meta.label);
-        btn.style.order = String(meta.order);
+        if (btn.hasAttribute('data-antcv-panel-hidden')) btn.removeAttribute('data-antcv-panel-hidden');
+        setAttr(btn, 'data-antcv-main-action', meta.key);
+        setAttr(btn, 'data-antcv-panel-label', meta.label);
+        // PANEL-CHURN-001: antcv-section-panel-211.js also writes inline order
+        // on the buttons it tags (data-antcv-panel-action-211), from its own
+        // classifier. The two values differed on the "Fit main sections"
+        // button, so each sidecar's style write woke the other's observer: a
+        // 30/s ping-pong. Both sidecars set order through !important CSS keyed
+        // on their attributes, so the inline value has no visible effect
+        // there; leave it to 211.
+        if (!btn.hasAttribute('data-antcv-panel-action-211')) setStyle(btn, 'order', String(meta.order));
       });
     });
   }
 
+  // PANEL-CHURN-001: antcv-item-align.js self-heals a missing cycler by
+  // re-injecting it, so this removal and that re-injection looped (remove →
+  // childList → re-inject → remove, ~30 cycler rebuilds/s with the panel open).
+  // A cycler left in the row (hidden) is not neutral: other panel sidecars
+  // then hide the row's ✕ / ✨ / ⇥ buttons. So the cyclers still go, and the
+  // flag below tells item-align not to inject what this pass deletes.
+  window.__antcvAlignCyclersRemoved = VERSION;
   function removePreviewCjlrGhosts() {
     const cyclers = Array.from(document.querySelectorAll('button.antcv-align-cycler, button[data-antcv-align-cycler="1"]'));
     cyclers.forEach(function (btn) {
       if (btn.getAttribute('data-antcv-align-cycler') === 'panel-default') return;
-      btn.setAttribute('data-antcv-preview-cjlr-hidden', '1');
-      btn.style.display = 'none';
-      btn.style.pointerEvents = 'none';
+      setAttr(btn, 'data-antcv-preview-cjlr-hidden', '1');
+      setStyle(btn, 'display', 'none');
+      setStyle(btn, 'pointerEvents', 'none');
       try { btn.remove(); } catch (_) {}
     });
   }

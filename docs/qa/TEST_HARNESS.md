@@ -23,6 +23,10 @@ files). Standalone integration smokes (`workers/*/test/smoke*.js`,
 `workers/access-relay/tests/*.mjs`) are **not** collected — they write artefacts
 or assume a wrangler/sql.js environment; run them by hand.
 
+A test file must let go of its own timers and servers (unref or clear them). The runner
+does not force an exit: `--test-force-exit` drops tests registered after an `await`, failures
+included. A file that never exits fails the run after 300 s (`RUN_TESTS_TIMEOUT_MS`).
+
 Current state: **80 tests, all green** (data-export, import-normalize, docx
 palette, proxy registry-sync + writing-style-engine).
 

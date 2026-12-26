@@ -4,6 +4,18 @@ Finished rows and their evidence. Split out of `OPEN_REGISTER.md` on 2026-08-26.
 Nothing here needs a nightly slot; it is kept so a back-reference to an old row number still
 resolves. Row text is verbatim.
 
+## Row 174 — SHIFT-CLAIM-RACE-001 — CLOSED 2026-12-26 (desktop nightly, found + fixed same run; script only)
+
+_verified: 2026-12-26_
+
+**Found.** Commits `7b0f98bb` and `e3815fb9`, 8 s apart, both claimed 1.51.7188-1.51.7207. `shift.mjs claim` read origin before the first claim was pushed. Its own push was rejected, and the retry added its row back with the range computed before that claim. No harm done: the nightly used no number.
+
+**Fix.** On the retry the claim is checked against the fresh origin rows. On an overlap the later claim moves to the next free range, prints `MOVED`, and its commit subject names the new range. The first claim on origin keeps its range. A push that keeps losing is retried 5 times, not 2.
+
+**Tests.** `scripts/tests/shift-claim-race.test.mjs` forces the race with a git hook: 2 of 3 red before, 3/3 after. `shift-claim-shared-gitdir` 3/3.
+
+**Limit.** A checkout on an older commit still runs the old script until it is rebased.
+
 ## Row 115 — PWA-COST-METER-OPUS55-001 — CLOSED 2026-12-26 (evidence: meter-by-model shipped, tests pin it to the relay table)
 
 _verified: 2026-12-26_

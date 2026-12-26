@@ -79,7 +79,11 @@ needs-live-env — carry forward.
 
 ## Row 76 — JOBTRACKER-LLM-REFIT-BUTTON-001
 
-_verified: 2026-11-16_
+_verified: 2026-12-26_
+
+**2026-12-26.** desktop nightly, E1: still a deferred option. No refit / re-judge code in `pwa/` or `workers/`.
+
+_prev verified 2026-11-16_
 
 **Verify sweep 2026-11-16 (desktop nightly, E1 stalest slot):** still a deferred optional enhancement. No re-judge / refit button code in `pwa/` or `workers/`; no edge-JD evidence that the deterministic tier is too coarse. Keep deferred.
 
@@ -1299,7 +1303,11 @@ _verified: 2026-12-24_
 
 ## Row 55 — TARGETED-OUTPUT-FURNITURE-001
 
-_verified: 2026-11-16_
+_verified: 2026-12-26_
+
+**2026-12-26.** desktop nightly, E1, code-presence: legs b ("Ansøgning til") and f (Danish AI notice) still in the docx worker. a / d / e need a real targeted export. Blocked: owner-verify.
+
+_prev verified 2026-11-16_
 
 **Verify sweep 2026-11-16 (desktop nightly, E1 stalest slot):** leg (f) is in code: `workers/docx-worker/src/index.js` carries the Danish notice ("AI-assisteret - forfatteren bevarer ansvaret for indholdet."). Legs a / d / e not re-proved; they need a real targeted export. Blocked: owner-verify on a real targeted export.
 
@@ -1329,7 +1337,11 @@ _verified: 2026-11-16_
 
 ## Row 56 — GEN-JD-RELEVANCE-TRIM-001
 
-_verified: 2026-11-16_
+_verified: 2026-12-26_
+
+**2026-12-26.** desktop nightly, E1: not started, 0 `RELEVANCE-TRIM` markers. Blocked: real LLM gen.
+
+_prev verified 2026-11-16_
 
 **Verify sweep 2026-11-16 (desktop nightly, E1 stalest slot):** still not started. 0 `RELEVANCE-TRIM` markers in `pwa/` or `workers/`. Blocked: real LLM gen on a software/AI JD with an optics-heavy kernel.
 
@@ -1970,7 +1982,11 @@ signed-in export / gold-docx diff here): photo-anchored-inside-header parity, CV
 
 ## Row 97 — DELIVERABLES-3CO-001
 
-_verified: 2026-11-14_
+_verified: 2026-12-26_
+
+**2026-12-26.** desktop nightly, E1, D1 SELECT: unchanged. 2783 is a real Aimpoint JD (6294 chars). 2762 (5144 chars) still has neither "aimpoint" nor "optic"; 2812 is still the 573-char careers list. Blocked: owner re-pastes the JD, then a live gen.
+
+_prev verified 2026-11-14_
 
 _advanced 2026-11-14 (desktop nightly, wrangler SELECT on `application`): the "check before regenerating" leg is DONE. **Demant:** 2732 / 2771 / 2801 (Senior PM, Hearing Solution Quality, 5423 chars) and 2737 / 2776 (Service Excellence PM, 6915 chars) carry the real JD body; each starts with ~150 chars of careers-page chrome ("Select how often (in days) to receive an alert: Create Alert Apply now …"). Usable; strip the prefix on regen. Three rows share one JD, two share the other (duplicates). **Aimpoint:** 2783 (Engineering Manager, 6294 chars) is real. 2762 (labelled Optical Engineer, 5144 chars) is NOT an Aimpoint optics JD: it opens "Bring New Marine Technologies from Development to Reality", contains neither "Aimpoint" nor "optic" — a wrong JD under the Aimpoint label. 2812 (Optical Engineer, 573 chars) is the careers list page ("11 jobb Director Supply Chain … Industrial Lead …"), junk-scrape class. REMAINING: owner re-pastes the real Aimpoint Optical Engineer JD (or picks 2783 as the Aimpoint target); then the live regen + owner deliverable legs. Blocked: owner decision, real LLM gen._
 
@@ -2001,7 +2017,11 @@ CV+CL or to verify the Aimpoint/Demant JDs in D1, so nothing was advanced. Kept 
 
 ## Row 95 — CV-POLISH-BATCH-001
 
-_verified: 2026-11-15_
+_verified: 2026-12-26_
+
+**2026-12-26.** desktop nightly, E1, code-presence: the 48-character Strategic Expertise cap and "never let that cell wrap" are still in the gen prompt. Legs b-e need a fresh targeted gen. Blocked: real LLM gen.
+
+_prev verified 2026-11-15_
 
 **2026-11-15 (desktop nightly, E1 — HEAD 1b6aa4de):** verified. Strategic Expertise cell cap still in the gen prompt (`pwa/app.src.js` ~3918 "max ~48 characters"; "never let that cell wrap" 1×). Legs b-e need a fresh targeted regen. Blocked: real LLM gen. Kept ACTIVE.
 
@@ -3276,7 +3296,11 @@ _SHIPPED 2026-11-05 (desktop nightly, `1.51.5322-ec-no-derive`, commit `9c8f1980
 
 ## Row 136 — CI-NIGHTLY-CREDIT-EXHAUSTED-001
 
-_verified: 2026-12-24_
+_verified: 2026-12-26_
+
+**2026-12-26.** desktop nightly: CI run 51759539411 (12-25) failed, "Credit balance is too low". Blocked: owner top-up, or retire the job.
+
+_prev verified 2026-12-24_
 
 _re-verified 2026-12-24 (desktop nightly): nightly.yml 12-11, 12-15, 12-18, 12-22 all failed; run 51015901386 `Credit balance is too low`. Blocked: owner key top-up._
 
@@ -3557,7 +3581,11 @@ _FIXED 2026-12-07 (job-tracker nightly, Gabo-PC, Opus 5.5, worktree-isolated; `s
 
 ## Row 169 — CHATBOT-APPLY-SCOPE-001
 
-_verified: 2026-12-24_
+_verified: 2026-12-26_
+
+**2026-12-26.** desktop nightly: the desktop live-verify is done. Served `antcv-preview-chatbot-405.js?v=1.51.6947-chatbot-scope` is byte-identical to the repo (line endings aside), `antcv-doc-chatbot-440.js` carries the same `STRUCT_KEY` guard, and `diag-chatbot-apply-scope` is green 5/5 on the repo code. Not done: a signed-in AI edit with a live model. Left to close: one owner AI edit on a real letter lands in the letter.
+
+_prev verified 2026-12-24_
 
 _MERGED 2026-12-24 (owner, PR #411, `1.51.6947-chatbot-scope`; deploy run green; live-verify owed to a desktop run)._
 
@@ -3595,7 +3623,11 @@ The third case prints a wrong title. The live worker is 1.14.177; not run agains
 
 ## Row 171 — RUN-TESTS-FORCE-EXIT-COUNT-001
 
-_verified: 2026-12-24_
+_verified: 2026-12-26_
+
+**2026-12-26.** desktop nightly: cause proven, runner fixed. `--test-force-exit` ends a file once the tests registered so far are done. A test registered after an `await` never runs, and a failing one still gives exit 0 (minimal repro, Node 24). On this tree it dropped 5 tests on every run: `bring-761` x3 and the skeleton pair x2 (all pass). Two files needed the flag: `prv004-procbusy` (endless poll) and the new `diagrams-default` (a 60 s race timer left by `ask()`; harmless in the app). Both now unref their timers; `scripts/run-tests.mjs` runs without the flag and fails a hang after 300 s (`RUN_TESTS_TIMEOUT_MS`). Count 2283 on 3 of 3 runs (2278 with the flag on the same tree). Guard: `scripts/tests/run-tests-late-failure.test.mjs`, 2 of 3 red before. **Open leg:** `deploy.yml` still passes the flag to the docx-worker, access-relay and demo-proxy suites (so does the docx-worker `npm test`). All 610 worker tests pass without it, but an edit to `deploy.yml` re-deploys the PWA, so it is left for the owner's word.
+
+_prev verified 2026-12-24_
 
 _OPEN (cloud routine 2026-12-24; test tooling, no code change)._
 

@@ -97,6 +97,15 @@ test('margin: no band rows - the first row is the two-column body and its sideba
   assert.ok(texts(cells[1]).startsWith('PROFILE'), 'main column starts with PROFILE at the page top: ' + texts(cells[1]).slice(0, 40));
   assert.equal(unzipEntry(buf, 'word/headerCph.xml'), null, 'no AntCVHeadBox first-page header part');
   assert.ok(/AntCVSpine/.test(unzipEntry(buf, 'word/header1.xml').toString('utf8')), 'sidebar spine still paints the panel');
+  // EDGE-BAR-001 (owner 2026-12-26): 4 pt accent bar on the sidebar's outer paper edge, every page (header layer)
+  const hdr = unzipEntry(buf, 'word/header1.xml').toString('utf8');
+  const bar = (hdr.match(/<v:rect id="AntCVEdgeBar"[^>]*>/) || [''])[0];
+  assert.ok(/margin-left:0pt;margin-top:0;width:4pt;height:842pt/.test(bar), 'edge bar: left paper edge, 4 pt, full page: ' + bar.slice(0, 160));
+  assert.ok(hdr.indexOf('AntCVSpine') < hdr.indexOf('AntCVEdgeBar'), 'bar drawn after (above) the spine');
+  // body rows paint over header shapes: the sidebar cell carries the bar as its outer (left) 4 pt border
+  const tcPr = (cell.match(/<w:tcPr>[\s\S]*?<\/w:tcPr>/) || [''])[0];
+  assert.ok(/<w:left w:val="single" w:color="[0-9A-Fa-f]{6}" w:sz="32"\/>/.test(tcPr), 'sidebar cell left border 4 pt: ' + tcPr.slice(0, 300));
+  assert.ok(!/<w:left w:val="single"[^>]*w:sz="32"/.test((cells[1].match(/<w:tcPr>[\s\S]*?<\/w:tcPr>/) || [''])[0]), 'main cell has no bar');
 });
 
 test('two_column keeps the band: full-width header row first, head box part present', async () => {
@@ -106,6 +115,9 @@ test('two_column keeps the band: full-width header row first, head box part pres
   assert.ok(/<w:gridSpan w:val="2"\/>/.test(row), 'band row spans both columns');
   assert.ok(texts(cell).includes('Gabriel Alexander Karp-Gershon'), 'name in the band');
   assert.ok(unzipEntry(buf, 'word/headerCph.xml'), 'AntCVHeadBox part present on copenhagen');
+  assert.ok(!/AntCVEdgeBar/.test(unzipEntry(buf, 'word/header1.xml').toString('utf8')), 'no edge bar on the band layout');
+  const off = unzipEntry(await gen({ style: { edgeBar: false } }), 'word/header1.xml').toString('utf8');
+  assert.ok(!/AntCVEdgeBar/.test(off) && /AntCVSpine/.test(off), 'style edgeBar:false drops the bar, keeps the spine');
 });
 
 test('margin: photo positions - main-left keeps its placement (no card photo); hidden draws none; DA label', async () => {

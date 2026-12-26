@@ -17,7 +17,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.7068-page2-jump';
+  var VERSION = '1.51.7149-edge-bar';
   if (window.__antcvSidebarEqualize === VERSION) return;
   window.__antcvSidebarEqualize = VERSION;
 
@@ -101,7 +101,10 @@
         // row in a multi-page document (including the last) should equalize to
         // real CONTENT, matching the non-last case below. Only the trivial
         // single-row document still takes the "LAST page-row" A4-fill branch.
-        if (idx !== lastIdx || rows.length > 1) {
+        // SIDEBAR-FULL-001 (owner 2026-12-26): the margin layout's LAST row takes the A4-fill branch below
+        // (page-fit keeps that row at the sheet height), so its sidebar shading reaches the page bottom.
+        var marginFull = idx === lastIdx && rows.length > 1 && typeof window.__antcvMarginLastFull === 'function' && !!window.__antcvMarginLastFull();
+        if ((idx !== lastIdx || rows.length > 1) && !marginFull) {
           // SALMON-EMPTY-REGION-001 (1.50.753): NON-LAST page-row. Size the box
           // to the TALLER column's CONTENT so the salmon (top of the next
           // page-box) sits flush under the last page-1 item — no ~190px dead

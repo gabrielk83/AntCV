@@ -86,6 +86,8 @@
   function applyCap() {
     const rows = document.querySelectorAll(PAGE_ROW_SEL);
     const lastIdx = rows.length - 1;
+    var marginLastFull = false;
+    try { marginLastFull = typeof window.__antcvMarginLastFull === 'function' && !!window.__antcvMarginLastFull(); } catch (_) {}
     rows.forEach(function (row, idx) {
       // 1.50.261: keep min-height (empty pages still look A4) but
       // STRIP the max-height cap and the overflow:auto trap. If a
@@ -127,6 +129,9 @@
       // single-row document keeps the full A4 minimum now.
       // PREVIEW-SHEET-WORD-HEIGHT-001: the single/last sheet pins to the WORD-equivalent height, not true A4.
       var wantMin = (rows.length === 1) ? (sheetHeightPx() + 'px') : '0px';
+      // SIDEBAR-FULL-001 (owner 2026-12-26): the margin layout keeps its LAST sheet full height (sidebar
+      // shading to the page bottom, like the DOCX spine); band / linear keep the collapse above.
+      if (idx === lastIdx && marginLastFull) wantMin = sheetHeightPx() + 'px';
       if (row.style.minHeight !== wantMin ||
           row.style.getPropertyPriority('min-height') !== 'important') {
         row.style.setProperty('min-height', wantMin, 'important');

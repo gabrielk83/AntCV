@@ -72,9 +72,15 @@ test('antcv-page-fit.js: the old "only the last row" A4-forcing condition is gon
 test('antcv-sidebar-fill-equalize-227.js: the content-based equalize branch also covers the last row of a multi-page document', () => {
   assert.match(
     equalizeSrc,
-    /if \(idx !== lastIdx \|\| rows\.length > 1\) \{/,
-    'the content-based (non-A4-forcing) branch must run for every row once there is more than one page-row, including the last'
+    /if \(\(idx !== lastIdx \|\| rows\.length > 1\) && !marginFull\) \{/,
+    'the content-based (non-A4-forcing) branch must run for every row once there is more than one page-row, including the last (except the margin layout\'s last row, SIDEBAR-FULL-001)'
   );
+});
+
+test('SIDEBAR-FULL-001 (owner 2026-12-26): only the margin layout keeps its last sheet full height', () => {
+  assert.match(pageFitSrc, /if \(idx === lastIdx && marginLastFull\) wantMin = sheetHeightPx\(\) \+ 'px';/, 'page-fit: margin last row pinned to the sheet');
+  assert.match(pageFitSrc, /window\.__antcvMarginLastFull/, 'page-fit reads the margin sidecar');
+  assert.match(equalizeSrc, /var marginFull = idx === lastIdx && rows\.length > 1 && typeof window\.__antcvMarginLastFull === 'function' && !!window\.__antcvMarginLastFull\(\);/, 'equalize: margin last row takes the A4-fill branch');
 });
 
 test('antcv-sidebar-fill-equalize-227.js: the old "only non-last rows get content-sized" condition is gone', () => {

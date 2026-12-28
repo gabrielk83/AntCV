@@ -2707,7 +2707,9 @@ _reconcile 2026-09-07 (CI nightly, E3): `diag-panel-button-audit.mjs` RE-RUN on 
 
 > **Renumbered 2026-08-26: was row 40.** A document written before that date citing "row 40" may mean this row or SO-003. The ID is the key.
 
-_verified: 2026-11-16_
+_verified: 2026-12-28_
+
+**2026-12-28 (position-discovery run):** jobindex UNREADABLE: RSS, home page and robots.txt all HTTP 502 from this host (0 rows over 36 queries; the 12-24 job-tracker sweep also saw a 502). Health verdict broken; the other five fetcher sources healthy. The search command itself reported 0 rows, so read the `health` verdict before calling a source dry. Re-check on the next run.
 
 **Verify sweep 2026-11-16 (desktop nightly, E1 stalest slot):** `scripts/job-tracker/job_sources.py` present; `test_job_sources.py` PASS, 88 parser checks (Python 3.12). Live board behaviour is owned by the position-discovery routine (row 111 tracks the jobbank param). No code owed here.
 
@@ -2735,7 +2737,11 @@ _reconcile 2026-10-18 (CI nightly, E1 stalest slot, HEAD `fe67552f`): CODE-PRESE
 
 > **Renumbered 2026-08-26: was row 41.** A document written before that date citing "row 41" may mean this row or SO-004. The ID is the key.
 
-_verified: 2026-12-24_
+_verified: 2026-12-28_
+
+_RE-VERIFIED 2026-12-28 (position-discovery; 52 checked, 15 final rows skipped, 4 archived: Ambu Systems Engineer, Axis PM, GE HealthCare PM CLOSED, Ibsen Grating GONE 2/2; Trackman, Thales, WD, Siemens 267/268 KEPT; DTU E-beam ERROR 502, no strike; rev 448 → 449)_
+
+_prev verified 2026-12-24_
 
 _RE-VERIFIED 2026-12-24 (job-tracker nightly; 52 checked, 14 final rows skipped, 0 archived: Trackman Hardware Project Lead, Thales, WD CLOSED and Siemens 267 + 268 GONE all KEPT as engaged; Ibsen Grating Engineer GONE 410 strike 1/2; DTU Nanolab E-beam ERROR 502 strike 0/2; rev 444 → 445)_
 

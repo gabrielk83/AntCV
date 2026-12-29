@@ -78,7 +78,7 @@ All other rows: not worked this run.
 
 ## Owner decisions
 
-- Row 160: should the preview show the same Results lines as the export? Four diags wait on it.
+- Row 160: answered 12-29 ("Match the export"), shipped as `1.51.7468-preview-results`. See REGISTER_CLOSED row 160.
 - Row 175: check out `main` in the `deploy-pwa` job, so the last deploy always ships the newest build?
 - Row 171: remove `--test-force-exit` from the 3 worker suite lines in `deploy.yml`?
 - Row 136: top up the key for `nightly.yml`, or retire it.

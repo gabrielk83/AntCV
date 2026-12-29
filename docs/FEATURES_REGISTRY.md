@@ -8,7 +8,9 @@ For product positioning / problem→solution framing (general statement, per-per
 and the v~1.50.300 engineering work as problems solved), see
 [docs/marketing/PROBLEM_STATEMENTS.md](marketing/PROBLEM_STATEMENTS.md).
 
-Last updated: **2026-11-25 (43)** — INCREMENT: **FT-LETTER-DIAGRAM — workflow / architecture diagram in every cover letter + preview adder BUILT** (owner request 2026-11-25; PWA `1.51.6705-letter-diagram`, docx-worker `1.14.178-letter-diagram`; PR open, worker deploy pending).
+Last updated: **2026-12-29 (44)** — INCREMENT: **FT-PREVIEW-RESULTS — the CV preview shows the export's Results lines CLOSED** (owner 2026-12-29 "Match the export"; PWA `1.51.7468-preview-results`, register row 160). One Results line per role from the export's own function, in the CV language; editable in the preview.
+
+Previous (43) — **2026-11-25** — INCREMENT: **FT-LETTER-DIAGRAM — workflow / architecture diagram in every cover letter + preview adder BUILT** (owner request 2026-11-25; PWA `1.51.6705-letter-diagram`, docx-worker `1.14.178-letter-diagram`; PR open, worker deploy pending).
 
 Previous (42) — **2026-11-17** — INCREMENT: **FT-ASKAI-INSIGHT — Ask AI Insight mode CLOSED** (PWA `1.51.6585-askai-insight`, #406; registered by the desktop nightly 2026-11-17, live-verified served bytes).
 

@@ -3476,10 +3476,10 @@ _OPEN (found by the desktop nightly, Gabo-PC, Opus 5.5, 2026-11-23; Band A tab i
 
 _verified: 2026-12-29_
 
-**2026-12-29 (desktop nightly).** 10 more green, 23 of 74 left. All 28 untriaged names were re-run (28 red), then read.
+**2026-12-29 (desktop nightly).** 15 more green, 18 of 74 left (5 of them after row 160 shipped the same day: `results-preview-lamination`, `results-laminate-preview`, `preview-refresh`, `outcomes-results`, `outcomes-mode`). All 28 untriaged names were re-run (28 red), then read.
 - **Real bug found:** `role-decomp` was right. Fixed as SWALLOW-BACK-TO-BACK-001 (row 177).
 - **Stale, fixed (9):** `sidebar-preview-break`, `sidebar-promote-margin`, `salmon-empty-region` (tuned to the band layout; margin is the default since MARGIN-LAYOUT-001); `foundation-to-rich-block`, `hwic-to-rich-block` (headline hidden, bold lead row, NORDIC-FOUNDATION-DEFAULT-001, owner 06-28); `pageflow-options` (3 pages now, checks are per page); `export-analysis-button` (fixture had a company but no JD, which resets to unsolicited); `full-doc-health` (text after a lead starts lower case; experience is reconciled to the stored roles); `language-ui-merge` (version pin).
-- **Blocked by row 160 (4):** `results-preview-lamination`, `results-laminate-preview`, `preview-refresh`, `outcomes-results` read `[data-antcv-role-results]`, which only the retired render path draws. `owner-batch-0612` has the same check plus an unread Save-as-PDF failure.
+- **Were blocked by row 160 (4), green since `1.51.7468`:** `results-preview-lamination`, `results-laminate-preview`, `preview-refresh`, `outcomes-results` read `[data-antcv-role-results]`, which only the retired render path draws. `owner-batch-0612` has the same check plus an unread Save-as-PDF failure.
 - **Red, cause not read:** `cjlr-table`, `copenhagen-blue-preview`, `export-preview-inline-sheets`, `export-preview-pages`, `group-name-sidecar`, `languages-card-personal`, `owner-evening-0612`, `personal-merge6-e2e`, `photo-bridge`, `section-rule-ink-preview`, `sidecar-perf-944-verify`, `visual-pkg-relabel`. The band layout alone does not turn `cjlr-table`, `copenhagen-blue-preview`, `export-preview-*`, `owner-evening-0612`, `personal-merge6-e2e`, `photo-bridge` or `section-rule-ink-preview` green.
 
 _prev verified 2026-12-24_
@@ -3575,20 +3575,6 @@ _OPEN (found by the desktop nightly, Gabo-PC, Opus 5.5, 2026-11-27, live attest)
 **Effect.** The PWA (`1.51.6706-letter-diagram`, live) adds the workflow row to every targeted letter and draws it in the preview. A DOCX/PDF export through the live worker gets the row without the 1.14.178 native table, so it renders as a text row ("Step (detail) -> …"). Not measured on a real export.
 
 **To close.** Owner: deploy (`gh workflow run deploy.yml -f target=docx-worker -f mode=deploy -f confirm=docx-worker`), then `/health` reads 1.14.178 and one real CL export shows the table. Left owed by this run: a worker deploy changes every export and the commit held it on purpose.
-
-## Row 160 — PREVIEW-RESULTS-DERIVED-MISSING-001
-
-_verified: 2026-11-28_
-
-_OPEN (found by the desktop nightly, Gabo-PC, Opus 5.5, 2026-11-28, while triaging row 152 `diag-outcomes-mode`); owner call._
-
-**Found.** Since the ROLES-AS-RICHBLOCK cutover (`3c776053`, 2026-07-14, flag `antcv:roles-richblock` default ON) the CV preview draws experience through `antcv-roles-richblock-adapter.js`. `adapt()` adds a "Results:" row only when `role.results` is a stored non-empty string. The export runs `applyOutcomesMode` (`antcv-docx-client.js:726`, wrapped by `applyAcademyFormat`): in results mode (Copenhagen Modern default; forced for the margin/academy CV) it fills `role.results` from role outcomes, proof points, the SELECTED OUTCOMES pool or the role's own bullets. The old `app.js` Results block (single source = `AntcvApplyOutcomesMode`, `__antcvRR` memo) only runs on the legacy chimera render.
-
-**Evidence.** Headless, `diag-outcomes-mode.mjs` fixture (2 roles, no stored results, SELECTED OUTCOMES 4 items): `AntcvApplyOutcomesMode` returns Results for both roles; the preview paper has no Results text, a MutationObserver sees 0 `[data-antcv-role-results]` adds, and `AntcvApplyOutcomesMode` is never called during render. Production D1 (SELECT, 25 newest `application` rows): #3538 and #3537 11 visible roles, 0 with stored `results`; #3536 5/11; #3527 3/9. E4 `diag-results-preview-export-parity.mjs` stays green because it compares `applyOutcomesMode` with itself and never reads the DOM.
-
-**Why not fixed unattended.** A preview-only Results row would duplicate the bullet the export promotes and hides (RESULTS-LAMINATION-003), and the copycat / pinned-result rules pick the text. It changes every Copenhagen Modern and margin preview.
-
-**To close.** Owner picks: (A) the adapter, preview only (not `forEditor`), takes each role's Results from `AntcvApplyOutcomesMode` on the full CV (memoised like `__antcvRR`) and hides the promoted bullet, so preview = export; `diag-outcomes-mode` and a DOM-reading E4 check go green; or (B) accept the gap and document it. Then fix E4 to read the rendered DOM either way.
 
 ## Row 162 — DISCOVERY-MED-MUST-DESIGNCONTROL-FP-001
 

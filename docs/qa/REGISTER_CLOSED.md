@@ -4,6 +4,32 @@ Finished rows and their evidence. Split out of `OPEN_REGISTER.md` on 2026-08-26.
 Nothing here needs a nightly slot; it is kept so a back-reference to an old row number still
 resolves. Row text is verbatim.
 
+## Row 160 — PREVIEW-RESULTS-DERIVED-MISSING-001 — CLOSED 2026-12-29 (owner: "Match the export"; PWA `1.51.7468-preview-results`, PREVIEW-RESULTS-EXPORT-001)
+
+_verified: 2026-12-29_
+
+**Fix (option A).** `antcv-roles-richblock-adapter.js` runs the export's `applyOutcomesMode` on the stored CV and draws each role's Results line from it; the bullet it came from is hidden. `antcv-academy-preview.js` starts its bullet cap from the same roles. The label follows the CV language (Resultater / Resultados), as in the export. View only: stored sections and the editor do not change. Kill: `antcv:disable-preview-results=1`.
+
+**Found on the way, fixed.** An edit on a Results line in the preview was never saved, stored lines included (older bug): `antcv-preview-bullets-dedup-341.js` searched the stored text and did not know `role.results`. It now saves to that role, or saves nothing when the role is not certain.
+
+**Tests.** `diag-results-preview-export-parity` (E4) now reads the rendered page and compares it with `buildPayload()`: margin, band, no JD, Danish, section mode; red with the kill switch. New `diag-preview-results-edit` and `preview-results-export.test.mjs` (7).
+
+**Limits.** The band preview still shows more bullets than the export, which caps them; the margin preview mirrors the cap. Bullets keep their stored tense in the preview.
+
+_History:_
+
+_verified: 2026-11-28_
+
+_OPEN (found by the desktop nightly, Gabo-PC, Opus 5.5, 2026-11-28, while triaging row 152 `diag-outcomes-mode`); owner call._
+
+**Found.** Since the ROLES-AS-RICHBLOCK cutover (`3c776053`, 2026-07-14, flag `antcv:roles-richblock` default ON) the CV preview draws experience through `antcv-roles-richblock-adapter.js`. `adapt()` adds a "Results:" row only when `role.results` is a stored non-empty string. The export runs `applyOutcomesMode` (`antcv-docx-client.js:726`, wrapped by `applyAcademyFormat`): in results mode (Copenhagen Modern default; forced for the margin/academy CV) it fills `role.results` from role outcomes, proof points, the SELECTED OUTCOMES pool or the role's own bullets. The old `app.js` Results block (single source = `AntcvApplyOutcomesMode`, `__antcvRR` memo) only runs on the legacy chimera render.
+
+**Evidence.** Headless, `diag-outcomes-mode.mjs` fixture (2 roles, no stored results, SELECTED OUTCOMES 4 items): `AntcvApplyOutcomesMode` returns Results for both roles; the preview paper has no Results text, a MutationObserver sees 0 `[data-antcv-role-results]` adds, and `AntcvApplyOutcomesMode` is never called during render. Production D1 (SELECT, 25 newest `application` rows): #3538 and #3537 11 visible roles, 0 with stored `results`; #3536 5/11; #3527 3/9. E4 `diag-results-preview-export-parity.mjs` stays green because it compares `applyOutcomesMode` with itself and never reads the DOM.
+
+**Why not fixed unattended.** A preview-only Results row would duplicate the bullet the export promotes and hides (RESULTS-LAMINATION-003), and the copycat / pinned-result rules pick the text. It changes every Copenhagen Modern and margin preview.
+
+**To close.** Owner picks: (A) the adapter, preview only (not `forEditor`), takes each role's Results from `AntcvApplyOutcomesMode` on the full CV (memoised like `__antcvRR`) and hides the promoted bullet, so preview = export; `diag-outcomes-mode` and a DOM-reading E4 check go green; or (B) accept the gap and document it. Then fix E4 to read the rendered DOM either way.
+
 ## Row 177 — SWALLOW-BACK-TO-BACK-001 — CLOSED 2026-12-29 (desktop nightly, found + fixed same run; PWA `1.51.7448-swallow-back-to-back`)
 
 _verified: 2026-12-29_

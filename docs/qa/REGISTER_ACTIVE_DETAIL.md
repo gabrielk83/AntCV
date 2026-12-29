@@ -15,7 +15,11 @@ When you finish it: move it to `REGISTER_CLOSED.md`.
 
 ## Row 38 — GEN-BACKGROUND-001
 
-_verified: 2026-11-17_
+_verified: 2026-12-29_
+
+**2026-12-29 (desktop nightly).** engine intact: both sidecars loaded in `index.html`, no commit on either since 11-17; live guard diag 9/9. Blocked: real device (A/B with `antcv:gen-resume=1`).
+
+_prev verified 2026-11-17_
 
 **Re-verify 2026-11-17 (desktop nightly, E1 stalest slot; HEAD `6b92824c`):** engine intact. `antcv-gen-memo.js` + `antcv-gen-job-client.js` loaded in `index.html` (2 refs), unchanged since 10-24; `gen-memo.test.mjs` + `gen-job-client.test.mjs` green inside `run-tests pwa` 2175/2175. Remaining: owner A/B on a real phone with `antcv:gen-resume=1`. Kept ACTIVE; blocked: real device.
 
@@ -130,7 +134,11 @@ too coarse on real edge JDs — no such evidence has surfaced. No code owed; kee
 
 ## Row 82 — ROLE-CANON-AUDIT-LEG-001
 
-_verified: 2026-11-17_
+_verified: 2026-12-29_
+
+**2026-12-29 (desktop nightly).** `test_gold_residue.py` 18/18; `role_canon_issues` still wired (`gold_audit.py:22,94-95`). Blocked: owner (es/zh wording).
+
+_prev verified 2026-11-17_
 
 **Re-verify 2026-11-17 (desktop nightly, E1 stalest slot; HEAD `6b92824c`):** CODE LEG STILL DONE. `test_gold_residue.py` 18/18 (Python 3.12); `role_canon_issues` wired at `gold_audit.py:22,94-95`; no commit touched `gold_audit.py` since 10-24. Only the owner-gated es/zh canon eyeball remains. Kept ACTIVE; blocked: owner.
 
@@ -1371,7 +1379,11 @@ _prev verified 2026-11-16_
 
 ## Row 60
 
-_verified: 2026-11-17_
+_verified: 2026-12-29_
+
+**2026-12-29 (desktop nightly).** unchanged since 11-17, no owner session to reproduce the panel legs. Blocked: owner session.
+
+_prev verified 2026-11-17_
 
 **2026-11-17 (desktop nightly, E1 staleness sweep; HEAD `6b92824c`):** unchanged. Both control sidecars wired in `index.html` (2 refs). Leg (d) `clClosingHidden`/`clSignNameHidden` still 0 reads in `app.src.js` and `antcv-docx-client.js`. The one commit on `antcv-cl-slogan-control.js` since 10-24 (`05246c4b` SLOGAN-CASE-001) is headline case only. Kept ACTIVE; blocked: live-DOM repro with the owner's session.
 
@@ -1397,7 +1409,11 @@ _verified: 2026-10-24_
 
 ## Row 61 — LINE-DISTRIBUTION-GUIDELINES-001
 
-_verified: 2026-11-17_
+_verified: 2026-12-29_
+
+**2026-12-29 (desktop nightly).** `goldDensity` 4 refs, `__antcvRowFit` 8 refs. The one commit on `antcv-bullet-targets.js` since 11-17 (LETTER-DIAGRAM-001) is outside this row. Kept as the guidelines anchor.
+
+_prev verified 2026-11-17_
 
 **2026-11-17 (desktop nightly, E1 staleness sweep; HEAD `6b92824c`):** unchanged. `goldDensity()` 4 refs in `antcv-bullet-targets.js`, `__antcvRowFit` 8 refs in `app.src.js`. Commits on `antcv-bullet-targets.js` since 10-24 (ASKAI-INSIGHT-001 injection, lockstep ?v bumps) do not touch the density path. Kept ACTIVE as the guidelines anchor.
 
@@ -1426,7 +1442,11 @@ _verified: 2026-10-24_
 > Lived ONLY in the TO-DO SUMMARY table before the split — it never had an OPEN-queue
 > row, which is part of why it was easy to miss.
 
-_verified: 2026-11-17_
+_verified: 2026-12-29_
+
+**2026-12-29 (desktop nightly).** unchanged; the line-fill points overlap row 61 (same markers present). Content rules still applied by hand. Kept ACTIVE.
+
+_prev verified 2026-11-17_
 
 **2026-11-17 (desktop nightly, E1 staleness sweep; HEAD `6b92824c`):** unchanged. Polish rules still applied by hand; line-fill points still partly served by LINE-DISTRIBUTION-001 (`goldDensity()` 4, `__antcvRowFit` 8). Kept ACTIVE.
 
@@ -3306,7 +3326,11 @@ _SHIPPED 2026-11-05 (desktop nightly, `1.51.5322-ec-no-derive`, commit `9c8f1980
 
 ## Row 136 — CI-NIGHTLY-CREDIT-EXHAUSTED-001
 
-_verified: 2026-12-26_
+_verified: 2026-12-29_
+
+**2026-12-29 (desktop nightly).** CI run 52492820244 (12-29) failed, "Credit balance is too low". Blocked: owner top-up, or retire the job.
+
+_prev verified 2026-12-26_
 
 **2026-12-26.** desktop nightly: CI run 51759539411 (12-25) failed, "Credit balance is too low". Blocked: owner top-up, or retire the job.
 
@@ -3450,7 +3474,15 @@ _OPEN (found by the desktop nightly, Gabo-PC, Opus 5.5, 2026-11-23; Band A tab i
 
 ## Row 152 — DIAG-FLEET-ROT-001
 
-_verified: 2026-12-24_
+_verified: 2026-12-29_
+
+**2026-12-29 (desktop nightly).** 10 more green, 23 of 74 left. All 28 untriaged names were re-run (28 red), then read.
+- **Real bug found:** `role-decomp` was right. Fixed as SWALLOW-BACK-TO-BACK-001 (row 177).
+- **Stale, fixed (9):** `sidebar-preview-break`, `sidebar-promote-margin`, `salmon-empty-region` (tuned to the band layout; margin is the default since MARGIN-LAYOUT-001); `foundation-to-rich-block`, `hwic-to-rich-block` (headline hidden, bold lead row, NORDIC-FOUNDATION-DEFAULT-001, owner 06-28); `pageflow-options` (3 pages now, checks are per page); `export-analysis-button` (fixture had a company but no JD, which resets to unsolicited); `full-doc-health` (text after a lead starts lower case; experience is reconciled to the stored roles); `language-ui-merge` (version pin).
+- **Blocked by row 160 (4):** `results-preview-lamination`, `results-laminate-preview`, `preview-refresh`, `outcomes-results` read `[data-antcv-role-results]`, which only the retired render path draws. `owner-batch-0612` has the same check plus an unread Save-as-PDF failure.
+- **Red, cause not read:** `cjlr-table`, `copenhagen-blue-preview`, `export-preview-inline-sheets`, `export-preview-pages`, `group-name-sidecar`, `languages-card-personal`, `owner-evening-0612`, `personal-merge6-e2e`, `photo-bridge`, `section-rule-ink-preview`, `sidecar-perf-944-verify`, `visual-pkg-relabel`. The band layout alone does not turn `cjlr-table`, `copenhagen-blue-preview`, `export-preview-*`, `owner-evening-0612`, `personal-merge6-e2e`, `photo-bridge` or `section-rule-ink-preview` green.
+
+_prev verified 2026-12-24_
 
 _Cloud routine 2026-12-24 (base `4598abe`): 5 more green, 33 of 74 left. First cloud run of the browser diags (CLOUD-DIAG-CDN-001: `scripts/cloud-cdn-preload.mjs`); the 34 untriaged names were all red here too, same as on the desktop. `preview-chatbot` + `doc-chatbot`: assertions stale (read `profile.content`; PROFILE is a rich_block), and reading the code under them found a REAL bug, fixed as CHATBOT-APPLY-SCOPE-001 (row 169). `application-qa` stale: QA-HEADER-TRIM-001 (owner 07-04) dropped the candidate header row, QA-SECTION-DURABLE-001 (owner 07-04) keeps an answered page when the source is empty; now also asserts QA-EMPTY-PAGE-001 (unanswered page hides). `cw-canon` stale: CW-CANON-002 (owner 06-19), company "Pan Idræt", no coach part in the title. `pub-preview` stale: PUBLICATIONS-MAIN-001 (owner 06-22) migrates to the richPub `pubs` section with the full citation; comparing it with the export found row 170. Read, not fixed: `owner-evening-0612` (the "2300" postcode check is stale since LOCALFORM-NO-FABRICATION-001; the preview LinkedIn text is an inline-edit span with no anchor, not triaged further), `cjlr-table` (row 2 is justify, expected left), `role-decomp` ("System Architect" merges into the combined title)._
 
@@ -3659,7 +3691,11 @@ _OPEN (demand-seed run 2026-12-26; data question, no code change)._
 
 ## Row 175 — DEPLOY-STALE-OVERWRITE-001
 
-_verified: 2026-12-26_
+_verified: 2026-12-29_
+
+**2026-12-29 (desktop nightly).** no new case: deploys since 12-26 left live = main. Workflow unchanged. Owner decision open.
+
+_prev verified 2026-12-26_
 
 _OPEN (desktop nightly 2026-12-26; owner call, `deploy.yml` not changed)._
 

@@ -4,6 +4,20 @@ Finished rows and their evidence. Split out of `OPEN_REGISTER.md` on 2026-08-26.
 Nothing here needs a nightly slot; it is kept so a back-reference to an old row number still
 resolves. Row text is verbatim.
 
+## Row 177 — SWALLOW-BACK-TO-BACK-001 — CLOSED 2026-12-29 (desktop nightly, found + fixed same run; PWA `1.51.7448-swallow-back-to-back`)
+
+_verified: 2026-12-29_
+
+**Found.** `diag-role-decomp` (row 152). "System Architect 2017 - 2020" followed by "System Architect & Change Control Lead 2020 - 2025" at the same company lost the first role on every normalize pass. `swallowMergedComponents` (`antcv-sections-normalize-415.js`) counted the shared boundary year as overlap and deleted the earlier role, with its years and bullets. It dates from `1.51.1557` (2026-07-18).
+
+**Who was hit.** Any CV where a promotion keeps the old title inside the new one. The Innoviz roles in the 60 newest stored applications do not have this shape today (D1, read only); other companies and users were not checked. A role already removed from a stored CV is not restored by this fix.
+
+**Fix.** Two roles that share only the boundary year are both kept. A component inside the merged span (owner case 2026-07-18, 2017 - 2025 over 2017 - 2020) is still dropped.
+
+**Tests.** `merge-component-swallow.test.mjs`: the new back-to-back case red before, 5/5 after. `diag-role-decomp` red before, green after.
+
+**Limits.** Partly overlapping spans (2017 - 2021 with 2020 - 2025) still drop the component. Two roles with the identical title that share a boundary year still collapse to one (`dedupeRoles`), and the dropped role's years are not merged in.
+
 ## Row 176 — JT-LIST-ARM-STATE-001 — CLOSED 2026-12-29 (job-tracker nightly, found + fixed same run; script only)
 
 _verified: 2026-12-29_

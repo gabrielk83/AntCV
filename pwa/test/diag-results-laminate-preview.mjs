@@ -51,9 +51,9 @@ await page.waitForTimeout(4000);
 
 const res = await page.evaluate(()=>{
   const out=[];
-  document.querySelectorAll('[data-antcv-role-results]').forEach(div=>{
-    const t=div.getAttribute('data-antcv-role-results');
-    const span=div.querySelector('[data-antcv-results-edit]');
+  document.querySelectorAll('.antcv-preview-paper [data-antcv-rowkey^="roles."][data-antcv-rowkey$=".results"]').forEach(div=>{
+    const t=div.getAttribute('data-antcv-rowkey');
+    const span=null;
     out.push({ t, text:(span?span.textContent:div.textContent||'').replace(/\s+/g,' ').trim() });
   });
   return out;

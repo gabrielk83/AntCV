@@ -51,7 +51,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.50.398-persist-all';
+  var VERSION = '1.51.7468-preview-results';
   if (window.__antcvPreviewBulletsDedup341 === VERSION) return;
   window.__antcvPreviewBulletsDedup341 = VERSION;
 
@@ -94,6 +94,45 @@
 
   // ─── 1. Promote real-data spans to editable ────────────────────
 
+  // PREVIEW-RESULTS-EXPORT-001 (2026-12-29): a role's Results line. The text may be derived (not stored
+  // anywhere), so it cannot be found by its text alone: the row names the role, the shown text confirms it.
+  // Pages 2+ wrap a role in data-antcv-role-index (stored index); page 1 numbers the roles that are on.
+  // Returns the stored role index, or -1 (then nothing is saved: never write into another role).
+  function resultsRoleIndex(cv, sec, el, row, original) {
+    var A = window.AntcvRolesRichBlock;
+    var view = A && typeof A.exportRolesView === 'function' ? A.exportRolesView(cv) : null;
+    var same = function (i) {
+      var r = sec.roles[i];
+      if (!r || r.on === false) return false;
+      return clean(view && view[i] ? view[i].results : r.results) === clean(original);
+    };
+    var wrap = el.closest('[data-antcv-role-index]');
+    var n = parseInt(wrap ? wrap.getAttribute('data-antcv-role-index') : row.getAttribute('data-antcv-rowkey').split('.')[1], 10);
+    var at = n;
+    if (!wrap) {
+      var on = [];
+      sec.roles.forEach(function (r, i) { if (r && r.on !== false) on.push(i); });
+      at = on[n];
+    }
+    if (at != null && same(at)) return at;
+    var hits = sec.roles.map(function (_, i) { return i; }).filter(same);
+    return hits.length === 1 ? hits[0] : -1;
+  }
+  function persistResults(el, row, original, newText) {
+    if (el.parentElement !== row) return;   // the "Results:" label is not content
+    var bundle = JSON.parse(localStorage.getItem(SECTIONS_KEY) || 'null');
+    var cv = bundle && bundle.cv;
+    var sec = Array.isArray(cv) ? cv.find(function (s) { return s && s.type === 'experience' && Array.isArray(s.roles); }) : null;
+    var i = sec ? resultsRoleIndex(cv, sec, el, row, original) : -1;
+    if (i < 0) return;
+    sec.roles[i].results = newText;
+    localStorage.setItem(SECTIONS_KEY, JSON.stringify(bundle));
+    el.setAttribute('data-antcv-prv-bullets-original', newText);
+    try {
+      window.dispatchEvent(new CustomEvent('antcv:sections-updated', { detail: { source: 'preview-bullets-dedup-341' } }));
+    } catch (_) {}
+  }
+
   function persistEdit(el, newText) {
     // Best-effort: find the item in the sections store whose current
     // text matches the original textContent we wrapped, then update.
@@ -103,6 +142,8 @@
       var original = el.getAttribute('data-antcv-prv-bullets-original') || '';
       if (!original) return;
       if (clean(original) === clean(newText)) return;
+      var resRow = el.closest('[data-antcv-rowkey^="roles."][data-antcv-rowkey$=".results"]');
+      if (resRow) { persistResults(el, resRow, original, newText); return; }
       var raw = localStorage.getItem(SECTIONS_KEY);
       if (!raw) return;
       var bundle = JSON.parse(raw);

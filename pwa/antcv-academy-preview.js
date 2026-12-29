@@ -35,7 +35,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.6345-elma-preview';
+  var VERSION = '1.51.7468-preview-results';
   if (window.__antcvAcademyPreview === VERSION) return;
   window.__antcvAcademyPreview = VERSION;
 
@@ -206,6 +206,25 @@
     return out;
   }
 
+  // PREVIEW-RESULTS-EXPORT-001: the export picks each role's Results line and hides its source bullet BEFORE it
+  // caps the bullets. Start from the same roles, or the cap would count a bullet the preview no longer shows.
+  function withResults(cv) {
+    try {
+      var A = window.AntcvRolesRichBlock;
+      var view = A && A.isOn() && typeof A.exportRolesView === 'function' ? A.exportRolesView(cv) : null;
+      if (!view) return cv;
+      return cv.map(function (s) {
+        if (!s || s.type !== 'experience' || !Array.isArray(s.roles)) return s;
+        return Object.assign({}, s, { roles: s.roles.map(function (r, i) {
+          var v = view[i];
+          if (!r || !v) return r;
+          return Object.assign({}, r, { results: v.results,
+            bullets: (Array.isArray(r.bullets) ? r.bullets : []).map(function (b, bi) { return v.drop[bi] ? null : b; }) });
+        }) });
+      });
+    } catch (_) { return cv; }
+  }
+
   // Pure: the stylesheet for a projection (sections, folded roles, cut bullets).
   function cssFor(pp) {
     var sel = [];
@@ -260,13 +279,14 @@
       var jd = raw('antcv:lastJdText'), metaRaw = raw('meta');
       var gone = typeof window.AntcvExportHiddenRole === 'function' ? window.AntcvExportHiddenRole : null;
       // personalInfo (the photo makes it ~300 KB) is read only on a recompute
-      var sig = lang + '|' + !!gone + '|' + jd.length + '|' + jd.slice(0, 200) + '|' + metaRaw + '|' + secsRaw;
+      var sig = lang + '|' + !!gone + '|' + jd.length + '|' + jd.slice(0, 200) + '|' + metaRaw + '|' + secsRaw +
+        '|' + (typeof window.AntcvApplyOutcomesMode) + '|' + raw('antcv:outcomeRoleMap') + '|' + raw('antcv:disable-preview-results');
       if (sig !== lastSig || !lastPlan) {
         lastSig = sig;
         var meta = readJSON('meta') || {};
         var pi = readJSON('personalInfo') || {};
         var p = pi.personalInfo || pi;
-        var pp = projection(cv, {
+        var pp = projection(withResults(cv), {
           lang: lang, jdText: jd, company: meta.company || '', role: meta.role || '', name: p.name || '',
           personalInfo: p, nowYear: new Date().getFullYear(), exportHidden: gone,
         });
@@ -310,5 +330,5 @@
     soon();
   }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
-  window.AntcvAcademyPreview = { version: VERSION, run: run, applyPlan: applyPlan, projection: projection, cssFor: cssFor };
+  window.AntcvAcademyPreview = { version: VERSION, run: run, applyPlan: applyPlan, projection: projection, cssFor: cssFor, withResults: withResults };
 })();

@@ -78,7 +78,7 @@ if (errs.length) { pass=false; fails.push('app errors: '+errs.slice(0,3).join(' 
 // Experience is reconciled to the persona's stored roles, so the seeded employer is replaced: check the persona's own bullet.
 // (Selected Outcomes is intentionally omitted — id "outcomes" has special lamination that needs
 //  personalInfo.proofPoints to render; absent from this minimal fixture. It is not a migration target.)
-['PROFILE_X','WORKSTYLE_X','CORE_X','Managed seasonal food storage','Cold-Chain Foraging','Operations planning','Cold Storage','ISO 22000'].forEach(m=>{
+['PROFILE_X','WORKSTYLE_X','CORE_X','seasonal food storage','Cold-Chain Foraging','Operations planning','Cold Storage','ISO 22000'].forEach(m=>{
   if (!cvR.txt.includes(m) && !new RegExp(m.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i').test(cvR.txt)) { pass=false; fails.push('CV preview missing: '+m); }
 });
 // CL content present

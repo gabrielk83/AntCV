@@ -56,7 +56,7 @@
  */
 (function (root) {
   'use strict';
-  var VERSION = '1.51.7428-gen-screen';
+  var VERSION = '1.51.7468-preview-results';
 
   // Mirror of pwa/gold-rules.json academy_format (test: academy-format.test.mjs).
   var RULES = {
@@ -293,6 +293,15 @@
     pick = pick.replace(/[,;:\s]+$/, '');
     return /[.!?]$/.test(pick) ? pick : pick + '.';
   }
+  // The Results line as the margin CV prints it: no internship label (the body says it), at most two lines.
+  // PREVIEW-RESULTS-EXPORT-001: the preview (antcv-roles-richblock-adapter.js) calls it too.
+  function finishResults(res) {
+    var s = String(res == null ? '' : res);
+    if (/^(?:Internship|Praktik|Prácticas):\s+/.test(s)) {
+      s = s.replace(/^(?:Internship|Praktik|Prácticas):\s+/, '').replace(/^./, function (c) { return c.toUpperCase(); });
+    }
+    return s.length > RULES.results_max_chars ? trimResults(s, RULES.results_max_chars) : s;
+  }
   function earlierEntry(pool, lang, nowYear) {
     // one line per employer, newest first: "Title / Title, Company (start - end)"
     var groups = [], byCo = {};
@@ -368,13 +377,13 @@
         changes.push('role ' + (r.id || i) + ': ' + (pb.cut ? pb.cut + ' bullet(s) cut' : '') + (pb.cut && pb.shortened ? ', ' : '') + (pb.shortened ? pb.shortened + ' shortened to a sentence or clause' : ''));
       }
       // a Results line derived from the noted first bullet keeps no internship label (the body says it)
-      if (typeof r.results === 'string' && /^(?:Internship|Praktik|Prácticas):\s+/.test(r.results)) {
-        r.results = r.results.replace(/^(?:Internship|Praktik|Prácticas):\s+/, '').replace(/^./, function (c) { return c.toUpperCase(); });
-        changes.push('role ' + (r.id || i) + ': internship label off the Results line');
-      }
-      if (typeof r.results === 'string' && r.results.length > RULES.results_max_chars) {
-        var t = trimResults(r.results, RULES.results_max_chars);
-        if (t !== r.results) { r.results = t; changes.push('role ' + (r.id || i) + ': Results kept to its first clause'); }
+      if (typeof r.results === 'string') {
+        var had = r.results, fin = finishResults(had);
+        if (fin !== had) {
+          r.results = fin;
+          if (/^(?:Internship|Praktik|Prácticas):\s+/.test(had)) changes.push('role ' + (r.id || i) + ': internship label off the Results line');
+          if (had.length > RULES.results_max_chars) changes.push('role ' + (r.id || i) + ': Results kept to its first clause');
+        }
       }
     });
     return Object.assign({}, s, { roles: roles });
@@ -1129,7 +1138,7 @@
     return { ok: !issues.length, issues: issues };
   }
 
-  var api = { version: VERSION, RULES: RULES, langOf: langOf, wrongLang: wrongLang, audit: audit, apply: apply, plan: plan, balance: balance, BAL: BAL, repoLink: repoLink, aiOriented: aiOriented, ANTCV_URL: ANTCV_URL, retitle: retitle, TRACKMAN_TITLE: TRACKMAN_TITLE, TRACKMAN_ROLE_LINE: TRACKMAN_ROLE_LINE, labels: labels, PERSONAL_LABELS: PL, marginMain: function (s, o) { return marginMain(s, o, []); }, isPlaceholder: isPlaceholder, ownerFact: ownerFact, place: place };
+  var api = { version: VERSION, RULES: RULES, langOf: langOf, wrongLang: wrongLang, audit: audit, apply: apply, finishResults: finishResults, plan: plan, balance: balance, BAL: BAL, repoLink: repoLink, aiOriented: aiOriented, ANTCV_URL: ANTCV_URL, retitle: retitle, TRACKMAN_TITLE: TRACKMAN_TITLE, TRACKMAN_ROLE_LINE: TRACKMAN_ROLE_LINE, labels: labels, PERSONAL_LABELS: PL, marginMain: function (s, o) { return marginMain(s, o, []); }, isPlaceholder: isPlaceholder, ownerFact: ownerFact, place: place };
   root.AntcvAcademyFormat = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

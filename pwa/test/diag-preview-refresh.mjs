@@ -31,7 +31,7 @@ await page.addInitScript(({sections})=>{
 },{sections:SECTIONS});
 await page.goto(base+'/index.html',{waitUntil:'load',timeout:30000});
 await page.waitForTimeout(4500);
-const data = await page.evaluate(()=>Array.from(document.querySelectorAll('[data-antcv-results-edit]')).map(el=>({k:el.getAttribute('data-antcv-results-edit'),t:(el.textContent||'').replace(/\s+/g,' ').trim()})));
+const data = await page.evaluate(()=>Array.from(document.querySelectorAll('.antcv-preview-paper [data-antcv-rowkey^="roles."][data-antcv-rowkey$=".results"]')).map(el=>({k:el.getAttribute('data-antcv-rowkey'),t:(el.textContent||'').replace(/\s+/g,' ').trim()})));
 console.log('RESULTS:', JSON.stringify(data,null,1));
 const j = JSON.stringify(data);
 const checks=[]; const check=(n,ok,d)=>{checks.push(ok);console.log(`${n}: ${ok?'OK':'FAIL'}${ok?'':' '+(d||'')}`)};

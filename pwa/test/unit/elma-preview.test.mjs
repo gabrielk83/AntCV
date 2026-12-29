@@ -235,6 +235,6 @@ test('no note on the CV page, on a written letter, or with the kill switch; Dani
 
 test('index.html loads the marker and the preview half with a ?v', () => {
   assert.ok(/<script src="antcv-cl-empty-marker\.js\?v=[^"]+" defer><\/script>/.test(index));
-  assert.ok(/<script src="antcv-academy-preview\.js\?v=1\.51\.6345-elma-preview" defer><\/script>/.test(index));
+  assert.ok(/<script src="antcv-academy-preview\.js\?v=1\.51\.7468-preview-results" defer><\/script>/.test(index));
   assert.ok(/<script src="antcv-auto-pagebreak-block-001\.js\?v=1\.51\.6345-elma-preview" defer><\/script>/.test(index));
 });

@@ -28,7 +28,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.7428-gen-screen';
+  var VERSION = '1.51.7468-preview-results';
   if (typeof window === 'undefined') return;
   if (window.AntcvGenScreen && window.AntcvGenScreen.version === VERSION) return;
 

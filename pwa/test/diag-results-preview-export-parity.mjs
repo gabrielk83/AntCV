@@ -1,106 +1,114 @@
-/* DIAGNOSTIC — RESULTS-PREVIEW-EXPORT-SINGLE-SOURCE-001 (owner 2026-06-17).
- * The preview per-role Results must EQUAL the export's, on every role — including
- * unlaminated roles that go through the token-spread/derive. The preview now runs
- * the EXPORT's own applyOutcomesMode (window.AntcvApplyOutcomesMode) and renders
- * role.results, so the two are the same code. This asserts byte-equality between
- * the rendered preview Results and applyOutcomesMode's role.results for a data set
- * that exercises tier-1/2/3 lamination AND the token-spread + derive-from-bullet
- * fallback. */
+/* DIAGNOSTIC — PREVIEW-RESULTS-EXPORT-001 (row 160, owner 2026-12-29 "Match the export"); Band E4.
+ * The per-role Results lines and bullets DRAWN in the CV preview must equal what the export sends.
+ * Preview side: text read from the rendered page. Export side: the real buildPayload() output for the same
+ * stored state. Runs the margin layout (default), the band layout, a Danish CV and outcomesMode 'section'.
+ * (Until 2026-12-29 this file compared applyOutcomesMode with itself and never read the page.) */
 import { chromium } from 'playwright';
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const MIME = { '.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.svg':'image/svg+xml' };
-const server = http.createServer(async (req,res)=>{ try{ let rel=decodeURIComponent((req.url||'/').split('?')[0]); if(rel==='/')rel='/index.html'; const fp=path.join(ROOT,rel); const s=await stat(fp).catch(()=>null); if(!s||!s.isFile()){res.writeHead(404);res.end('nf');return;} res.writeHead(200,{'content-type':MIME[path.extname(fp)]||'application/octet-stream'}); res.end(await readFile(fp)); }catch(e){res.writeHead(500);res.end(String(e&&e.message));}});
-await new Promise(r=>server.listen(0,r));
-const port = server.address().port; const base = `http://127.0.0.1:${port}`;
-
-const SECTIONS = { cv:[
-  { id:'profile', title:'PROFILE', loc:'main', on:true, type:'text', content:'IT expert.' },
-  { id:'experience', title:'PROFESSIONAL EXPERIENCE', loc:'main', on:true, type:'experience', roles:[
-    { id:'rA', title:'Change Control Lead', company:'Innoviz', years:'2022-2025', on:true, bullets:['Owned the governance loop.'], results:'Explicit role A result.' },
-    { id:'rB', title:'Optics Engineer', company:'Sirin', years:'2014-2017', on:true, bullets:['Led the optics stack.'], proofPointIds:['ppB1'] },
-    // unlaminated — must go through the export token-spread / derive identically
-    { id:'rC', title:'R&D Engineer', company:'Meprolight', years:'2010-2014', on:true, bullets:['Cut the calibration cycle from 250 to 10 days.','Wrote the firmware.'] },
-    { id:'rD', title:'Computer Administrator', company:'IDF', years:'2001-2003', on:true, bullets:['Ran the help desk for 300 users.'] },
-  ] },
-  { id:'selected_outcomes', title:'SELECTED OUTCOMES', loc:'main', on:true, type:'list', items:['Reduced R&D calibration cycle 250→10 days at Meprolight.','A generic unmatched leadership statement.'] },
-], cl:[] };
-const PI = { name:'Gabriel', proofPointsByRole:[ {id:'ppB1',text:'Shipped the Sirin optics module.'} ] };
-
-const browser=await chromium.launch();
-const page=await browser.newPage({viewport:{width:1400,height:1600}});
-// Isolate the algorithm parity from the async SEED sidecar that mutates SELECTED
-// OUTCOMES after render (it makes both the preview __erm and any export snapshot a
-// moving target). With it blocked, SELECTED OUTCOMES is stable, so preview and
-// export must produce byte-identical per-role Results from the same function.
-await page.route('**/antcv-outcome-role-select.js*', (r)=>r.fulfill({status:200,contentType:'text/javascript',body:'/* blocked in diag */'}));
-const errs=[]; page.on('pageerror',e=>errs.push(String(e&&e.message)));
-await page.addInitScript(({sections,pi})=>{
-  localStorage.setItem('antcv:auth:token','t');localStorage.setItem('antcv:auth:email','g@e.com');localStorage.setItem('antcv:auth:expires_at','4102444800');
-  localStorage.setItem('session',JSON.stringify({email:'g@e.com',ts:1717000000000}));
-  localStorage.setItem('step',JSON.stringify('editor'));localStorage.setItem('doc',JSON.stringify('cv'));
-  localStorage.setItem('sections',JSON.stringify(sections));
-  localStorage.setItem('personalInfo',JSON.stringify(pi));
-  localStorage.setItem('language',JSON.stringify('en'));localStorage.setItem('wizardCompleted',JSON.stringify(true));
-  localStorage.setItem('stylePackage',JSON.stringify('copenhagen-modern'));localStorage.setItem('outcomesMode',JSON.stringify('results'));
-},{sections:SECTIONS,pi:PI});
-await page.goto(base+'/index.html',{waitUntil:'load',timeout:30000});
-await page.waitForTimeout(4500);
-// Let the seed/normalize sidecars settle, then force the preview's memoised __erm
-// to recompute on the FINAL sections state so we compare steady-state parity (not a
-// transient where the preview rendered before a late seed mutated SELECTED OUTCOMES).
-await page.evaluate(()=>{ try{ window.__antcvRR=null; window.__antcvRRkey=''; window.dispatchEvent(new CustomEvent('antcv:sections-updated',{detail:{source:'diag'}})); }catch(_){} });
-await page.waitForTimeout(1500);
-
-const checks=[]; const check=(n,ok,d)=>{checks.push(ok);console.log(`${n}: ${ok?'OK':'FAIL'}${ok?'':' '+(d||'')}`)};
-
-// 1) the export function is exposed (single-source-of-truth available to the preview)
-const hasFn = await page.evaluate(()=>typeof window.AntcvApplyOutcomesMode==='function');
-check('export applyOutcomesMode exposed on window', hasFn);
-
-// Force the preview to (re)compute its per-role map on the FINAL settled sections,
-// then compare it to a fresh export from the SAME sections. This is the parity
-// guarantee — both run the identical applyOutcomesMode, so per-role results match.
-const cmp = await page.evaluate(()=>{
-  const cv = JSON.parse(localStorage.getItem('sections')).cv;
-  // fresh export truth, by role id
-  const out = window.AntcvApplyOutcomesMode(JSON.parse(JSON.stringify(cv)),'cv');
-  const ex = out.find(s=>s&&s.type==='experience');
-  const exportById={}; (ex.roles||[]).forEach(r=>{ if(typeof r.results==='string'&&r.results.trim()) exportById[r.id]=r.results.trim(); });
-  // the preview's OWN computed map (window.__antcvRR), recomputed fresh
-  window.__antcvRR=null; window.__antcvRRkey='';
-  // re-run the preview's exact memo builder inline (same code path)
-  const raw = localStorage.getItem('sections')||'{}';
-  const o2 = window.AntcvApplyOutcomesMode(JSON.parse(JSON.stringify((JSON.parse(raw).cv)||[])),'cv');
-  const ex2=(o2||[]).find(s=>s&&s.type==='experience'); const previewById={};
-  ((ex2&&ex2.roles)||[]).forEach(r=>{ if(typeof r.results==='string'&&r.results.trim()) previewById[r.id]=r.results.trim(); });
-  return { exportById, previewById };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const server = http.createServer(async (req, res) => {
+  try {
+    let rel = decodeURIComponent((req.url || '/').split('?')[0]); if (rel === '/') rel = '/index.html';
+    const fp = path.join(ROOT, rel); const s = await stat(fp).catch(() => null);
+    if (!s || !s.isFile()) { res.writeHead(404); res.end('nf'); return; }
+    res.writeHead(200, { 'content-type': MIME[path.extname(fp)] || 'application/octet-stream' }); res.end(await readFile(fp));
+  } catch (_) { res.writeHead(500); res.end('e'); }
 });
-console.log('export by id :', JSON.stringify(cmp.exportById));
-console.log('preview by id:', JSON.stringify(cmp.previewById));
-const ids = Object.keys(cmp.exportById);
-check('preview computes a result for every role the export does', Object.keys(cmp.previewById).sort().join(',')===ids.sort().join(','), `export=${Object.keys(cmp.exportById)} preview=${Object.keys(cmp.previewById)}`);
-check('preview per-role result == export per-role result (single source of truth)',
-  ids.every(id=>cmp.previewById[id]===cmp.exportById[id]),
-  ids.map(id=>`${id}: ${cmp.previewById[id]===cmp.exportById[id]?'=':'PREVIEW["'+cmp.previewById[id]+'"] vs EXPORT["'+cmp.exportById[id]+'"]'}`).join(' | '));
-check('tier-1 explicit result preserved verbatim', cmp.exportById['rA']==='Explicit role A result.' && cmp.previewById['rA']==='Explicit role A result.');
-// The rendered-DOM count is INFORMATIONAL, not a guarantee: this harness seeds
-// step:'editor', which never mounts the Preview tab, so dom=0 is the expected
-// seeding artifact (established 2026-08-17, re-hit 2026-09-29 - it cost two runs a
-// false-RED triage because the check below gated the exit code despite being
-// commented "soft"). The real regression risk - the render attribute being dropped
-// from the bundle - is asserted statically instead, which a seeding artifact cannot
-// fake in either direction.
-const domCount = await page.evaluate(()=>document.querySelectorAll('[data-antcv-role-results]').length);
-const attrInBundle = (await readFile(path.join(ROOT,'app.js'),'utf8')).includes('data-antcv-role-results');
-console.log(`INFO preview Results blocks in the DOM: dom=${domCount} (0 expected under the editor-step seed)`);
-check('the Results render attribute still exists in the bundle', attrInBundle);
-check('no page errors', errs.length===0, errs.slice(0,2).join(' | '));
+await new Promise((r) => server.listen(0, r));
+const base = `http://127.0.0.1:${server.address().port}`;
 
-await browser.close(); await new Promise(x=>server.close(x));
-const ok=checks.every(Boolean);
-console.log(ok?'RESULTS-PREVIEW-EXPORT-PARITY OK':'RESULTS-PREVIEW-EXPORT-PARITY FAIL');
-process.exit(ok?0:1);
+const EN = [
+  { id: 'rA', title: 'Change Control Lead', company: 'Innoviz', years: '2022-2025', on: true, bullets: ['Owned the governance loop.', 'Ran the weekly board with suppliers.'], results: 'Explicit role A result.' },
+  { id: 'rB', title: 'Optics Engineer', company: 'Sirin', years: '2014-2017', on: true, bullets: ['Led the optics stack.', 'Ran supplier audits at two sites.'], proofPointIds: ['ppB1'] },
+  { id: 'rC', title: 'R&D Engineer', company: 'Meprolight', years: '2010-2014', on: true, bullets: ['Wrote the firmware for the sight.', 'Cut the calibration cycle from 250 to 10 days.', 'Built the thermal test bench.', 'Documented the assembly line.', 'Trained the production team.'] },
+  { id: 'rD', title: 'Computer Administrator', company: 'IDF', years: '2001-2003', on: true, bullets: ['Supported 300 users on the help desk.', 'Kept the backup routine running.', 'Wrote the user guide.'] },
+];
+const DA = [
+  { id: 'rA', title: 'Projektleder', company: 'Nordlys', years: '2022-2025', on: true, bullets: ['Leder det ugentlige møde med leverandørerne.', 'Reducerede ventetiden fra 40 til 12 dage i produktionen.', 'Skriver planen for test og levering.'] },
+  { id: 'rB', title: 'Optikingeniør', company: 'Lysværk', years: '2014-2020', on: true, bullets: ['Byggede testbænken til kameraet.', 'Uddannede 25 medarbejdere i målemetoden.'] },
+];
+const JD = 'Wanted: engineer for hardware development with suppliers, test and documentation. '.repeat(4);
+const CASES = [
+  { name: 'margin (default)', roles: EN, lang: 'en', layout: null, mode: null, jd: JD, minDerived: 2 },
+  { name: 'band', roles: EN, lang: 'en', layout: 'two_column', mode: 'results', jd: JD, minDerived: 2 },
+  { name: 'margin, no JD', roles: EN, lang: 'en', layout: null, mode: null, jd: '', minDerived: 2 },
+  { name: 'margin, Danish', roles: DA, lang: 'da', layout: null, mode: null, jd: JD, minDerived: 2 },
+  { name: 'band, section mode', roles: EN, lang: 'en', layout: 'two_column', mode: 'section', jd: JD, minDerived: 0 },
+];
+const LABEL = { en: 'Results:', da: 'Resultater:' };
+
+async function runCase(browser, c) {
+  const page = await browser.newPage({ viewport: { width: 1400, height: 1600 } });
+  const errs = []; page.on('pageerror', (e) => errs.push(String(e && e.message)));
+  // these two rewrite SELECTED OUTCOMES after the render: a moving target, not the subject here
+  await page.route('**/antcv-outcome-role-select.js*', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+  await page.addInitScript(({ c }) => {
+    const S = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    localStorage.setItem('antcv:auth:token', 't'); localStorage.setItem('antcv:auth:email', 'd@e.com'); localStorage.setItem('antcv:auth:expires_at', '4102444800');
+    S('session', { email: 'd@e.com', ts: 1717000000000 }); S('step', 'editor'); S('doc', 'cv'); S('wizardCompleted', true);
+    S('language', c.lang); S('stylePackage', 'copenhagen-modern');
+    S('personalInfo', { name: 'Bo Tester', proofPointsByRole: [{ id: 'ppB1', text: 'Shipped the camera module on time for 3 products.' }] });
+    if (c.jd) { localStorage.setItem('antcv:lastJdText', c.jd); S('meta', { role: 'Engineer', company: 'Testfirma' }); }
+    if (c.layout) localStorage.setItem('antcv:cvLayout', c.layout);
+    if (c.mode) S('outcomesMode', c.mode);
+    S('sections', { cl: [], cv: [
+      { id: 'profile', title: 'PROFILE', loc: 'main', on: true, type: 'text', content: 'Engineer.' },
+      { id: 'outcomes', title: 'SELECTED OUTCOMES', loc: 'main', on: true, type: 'bullets', items: [{ b: 'Unrelated', t: 'zebra quality lantern improvement' }] },
+      { id: 'experience', title: 'PROFESSIONAL EXPERIENCE', loc: 'main', on: true, type: 'experience', roles: c.roles },
+      { id: 'tools', title: 'TOOLS & METHODS', loc: 'sidebar', on: true, type: 'labeled_list', items: [{ l: 'Tools', v: 'Jira, SQL' }] },
+    ] });
+  }, { c });
+  await page.goto(base + '/index.html', { waitUntil: 'load', timeout: 60000 });
+  await page.waitForTimeout(9000);
+  const r = await page.evaluate(async () => {
+    const src = [...document.querySelectorAll('script')].map((s) => s.textContent).join('\n').match(/\.\/antcv-docx-client\.js\?v=[^'"]+/)[0];
+    const { buildPayload } = await import(src);
+    const J = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (_) { return d; } };
+    const before = localStorage.getItem('sections');
+    const p = buildPayload({ sections: J('sections', {}), meta: J('meta', {}), doc: 'cv', personalInfo: J('personalInfo', {}), styleConfig: J('styleConfig', {}) || {}, language: J('language', 'en') });
+    const all = []; (function walk(x) { if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') { if (Array.isArray(x.roles)) all.push(x); else Object.values(x).forEach(walk); } })(p);
+    const exp = {}; all.forEach((s) => s.roles.forEach((q) => { if (q && q.on !== false && q.title) (exp[q.title] = exp[q.title] || { results: '', bullets: 0 }, exp[q.title].results = String(q.results || '').replace(/\s+/g, ' ').trim(), exp[q.title].bullets += (q.bullets || []).length); }));
+    const vis = (el) => el.getClientRects().length > 0;
+    const prev = {}; let cur = null;
+    document.querySelectorAll('.antcv-preview-paper [data-antcv-rowkey^="roles."]').forEach((el) => {
+      if (!vis(el)) return;
+      const k = el.getAttribute('data-antcv-rowkey'), t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (el.hasAttribute('data-antcv-role-head')) { cur = prev[t] = { results: '', bullets: 0 }; return; }
+      if (!cur) return;
+      if (/\.results$/.test(k)) cur.results = t; else if (/\.bullets\.\d+$/.test(k)) { cur.bullets++; cur.text = (cur.text || '') + '\n' + t; }
+    });
+    return { exp, prev, stored: before === localStorage.getItem('sections'), results: (J('sections', {}).cv.find((s) => s.type === 'experience').roles || []).filter((q) => q.results).length };
+  });
+  await page.close();
+  return { ...r, errs };
+}
+
+const browser = await chromium.launch();
+const out = []; const queue = CASES.slice();
+await Promise.all([0, 1, 2].map(async () => { while (queue.length) { const c = queue.shift(); out.push([c, await runCase(browser, c)]); } }));
+await browser.close(); await new Promise((r) => server.close(r));
+
+let ok = true;
+const check = (n, pass, d) => { if (!pass) ok = false; console.log(`${n}: ${pass ? 'OK' : 'FAIL ' + (d || '')}`); };
+for (const [c, r] of out.sort((a, b) => CASES.indexOf(a[0]) - CASES.indexOf(b[0]))) {
+  let same = 0, lines = 0; const diff = [];
+  for (const [title, e] of Object.entries(r.exp)) {
+    const key = Object.keys(r.prev).find((k) => k.startsWith(title));
+    if (!key) { if (!/^(Earlier career|Tidligere karriere)/i.test(title)) diff.push('no preview role: ' + title); continue; }
+    const want = e.results ? LABEL[c.lang] + ' ' + e.results : '';
+    if (e.results) lines++;
+    if (r.prev[key].results !== want) diff.push(`${title}: preview "${r.prev[key].results}" export "${want}"`);
+    // the band preview does not mirror the export's own bullet cap; the margin preview does (ELMA-PREVIEW-001)
+    else if (!c.layout && r.prev[key].bullets !== e.bullets) diff.push(`${title}: preview ${r.prev[key].bullets} bullets, export ${e.bullets}`);
+    else if (want && (r.prev[key].text || '').includes(e.results)) diff.push(`${title}: the Results line is also shown as a bullet`);
+    else same++;
+  }
+  check(`${c.name}: preview = export on ${same} role(s), ${lines} Results line(s)`, !diff.length && same > 0, diff.join(' | '));
+  check(`${c.name}: at least ${c.minDerived} derived line(s), stored sections unchanged, no page errors`, lines - r.results >= c.minDerived && r.stored && !r.errs.length, JSON.stringify({ lines, storedResults: r.results, unchanged: r.stored, errs: r.errs.slice(0, 2) }));
+}
+console.log(ok ? 'RESULTS-PREVIEW-EXPORT-PARITY OK' : 'RESULTS-PREVIEW-EXPORT-PARITY FAIL');
+process.exit(ok ? 0 : 1);

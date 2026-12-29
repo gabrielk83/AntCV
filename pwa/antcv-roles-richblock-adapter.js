@@ -27,7 +27,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.7428-gen-screen';
+  var VERSION = '1.51.7468-preview-results';
 
   // ROLE-LOCATION-001 (EXEC-LINEAR step 2, 2026-09-27): a role carries an optional
   // `location` (4th segment). The role LINE has two formats, stored in
@@ -100,7 +100,7 @@
       if (!autoR || typeof autoR !== 'object') return autoR;
       var keys = Object.keys(autoR);
       if (!keys.length) return autoR;
-      var adapted = adapt(section);
+      var adapted = adapt(section, { raw: true });
       var items = adapted && Array.isArray(adapted.items) ? adapted.items : [];
       if (!items.length) return autoR;
       var roleAutoR = {};
@@ -143,7 +143,100 @@
     return bl.length > 0 && bl.every(function (b) { return String(b == null ? '' : b).trim().toLowerCase() === '<unused slot>'; });
   }
 
-  // roles[] -> rich_block section (forward). Pure; does not mutate `sec`.
+  // PREVIEW-RESULTS-EXPORT-001 (row 160, owner 2026-12-29 "Match the export"): the export fills every role's
+  // Results line (role outcomes, proof points, the SELECTED OUTCOMES pool, else the role's own strongest
+  // bullet) and hides the bullet that says the same thing. The preview drew stored results only. It now runs the
+  // export's own applyOutcomesMode on the stored CV. Each bullet carries its index through that call, so the
+  // hidden ones are known exactly. View only: stored sections and the editor are not touched.
+  // Kill: antcv:disable-preview-results=1.
+  var RESULTS_LABEL = { da: 'Resultater:', es: 'Resultados:', zh: '\u6210\u679C\uFF1A' };   // = docx-worker __RESULTS
+  function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (_) { return ''; } }
+  function outLang() {
+    var l = lsGet('language');
+    try { var p = JSON.parse(l); if (typeof p === 'string') l = p; } catch (_) {}
+    l = String(l || 'en').toLowerCase();
+    return /^da/.test(l) ? 'da' : /^es/.test(l) ? 'es' : /^zh/.test(l) ? 'zh' : 'en';   // = buildPayload
+  }
+  // the margin (academy) export: same gate as docx-client _academyFormatOn
+  function academyOn() {
+    try {
+      var af = window.AntcvAcademyFormat;
+      return !!(af && typeof af.apply === 'function') && lsGet('antcv:disable-academy-format') !== '1' &&
+        typeof window.__antcvCvLayout === 'function' && window.__antcvCvLayout() === 'margin';
+    } catch (_) { return false; }
+  }
+  function roleSig(r) { return [r && r.title, r && r.company, r && r.years].join('|').toLowerCase(); }
+  // index of `role` in the stored roles: by id when that id is unique, else by an unique role line; -1 = unknown
+  function storedIndex(stored, role) {
+    var byId = [], bySig = [], sig = roleSig(role);
+    for (var i = 0; i < stored.length; i++) {
+      var r = stored[i];
+      if (!r || typeof r !== 'object') continue;
+      if (role.id != null && r.id === role.id) byId.push(i);
+      if (roleSig(r) === sig) bySig.push(i);
+    }
+    return byId.length === 1 ? byId[0] : (bySig.length === 1 ? bySig[0] : -1);
+  }
+  var RV_KEYS = ['outcomesMode', 'antcv:lastJdText', 'antcv:outcomeRoleMap', 'language', 'stylePackage', 'styleConfig', 'personalInfo'];
+  var rvMemo = null;
+  // Pure apart from the reads: cv (stored sections) -> [{ results, drop: { bulletIndex: 1 } } | null] per stored role,
+  // or null when the export function is not loaded / nothing applies.
+  function exportRolesView(cv) {
+    try {
+      var apply = window.AntcvApplyOutcomesMode;
+      if (typeof apply !== 'function' || !Array.isArray(cv) || lsGet('antcv:disable-preview-results') === '1') return null;
+      var isExp = function (s) { return s && s.type === 'experience'; };
+      var src = cv.find(isExp);
+      if (!src || !Array.isArray(src.roles)) return null;
+      var margin = academyOn();
+      var key = [JSON.stringify(cv), margin].concat(RV_KEYS.map(lsGet));
+      if (rvMemo && rvMemo.fn === apply && rvMemo.key.every(function (v, i) { return v === key[i]; })) return rvMemo.view;
+      var tagged = JSON.parse(key[0]);
+      tagged.find(isExp).roles.forEach(function (r) {
+        if (!r || !Array.isArray(r.bullets)) return;
+        r.bullets = r.bullets.map(function (b, i) {
+          return b == null ? b : (typeof b === 'object' ? Object.assign({}, b, { __bi: i }) : { b: String(b), __bi: i });
+        });
+      });
+      var out = apply(tagged, 'cv', { language: outLang(), forceResults: margin });
+      var exp = (Array.isArray(out) ? out : []).find(isExp);
+      var af = window.AntcvAcademyFormat;
+      var view = src.roles.map(function (r, i) {
+        var o = exp && Array.isArray(exp.roles) ? exp.roles[i] : null;
+        if (!r || !o || r.on === false) return null;
+        var kept = {}, drop = {};
+        (Array.isArray(o.bullets) ? o.bullets : []).forEach(function (b) { if (b && b.__bi != null) kept[b.__bi] = 1; });
+        (Array.isArray(r.bullets) ? r.bullets : []).forEach(function (b, bi) { if (b != null && !kept[bi]) drop[bi] = 1; });
+        var res = typeof o.results === 'string' ? o.results.trim() : '';
+        if (res && margin && typeof af.finishResults === 'function') res = af.finishResults(res);
+        return { results: res, drop: drop };
+      });
+      rvMemo = { fn: apply, key: key, view: view };
+      return view;
+    } catch (_) { return null; }
+  }
+  // The roles being drawn can be newer than storage, or one page's part of them: they replace their stored copies.
+  function viewForRoles(roles) {
+    try {
+      if (typeof window === 'undefined' || typeof window.AntcvApplyOutcomesMode !== 'function') return null;
+      var cv = (JSON.parse(lsGet('sections') || '{}') || {}).cv;
+      if (!Array.isArray(cv)) return null;
+      var x = cv.findIndex(function (s) { return s && s.type === 'experience' && Array.isArray(s.roles); });
+      if (x < 0) return null;
+      var stored = cv[x].roles, merged = stored.slice();
+      var at = roles.map(function (r) {
+        var i = r && typeof r === 'object' ? storedIndex(stored, r) : -1;
+        if (i >= 0) merged[i] = r;
+        return i;
+      });
+      cv[x] = Object.assign({}, cv[x], { roles: merged });
+      var view = exportRolesView(cv);
+      return view ? at.map(function (i) { return i >= 0 ? view[i] : null; }) : null;
+    } catch (_) { return null; }
+  }
+
+  // roles[] -> rich_block section (forward). Does not mutate `sec`.
+  // opts.raw: the roles as given, without the export's Results (callers that already hold export sections).
   // opts.forEditor: include ALL roles (no drop) + stamp on-state, so the EDITOR
   // reconstructs the full roles[] with zero data loss. Default (preview) drops
   // hidden/placeholder roles for Ce parity.
@@ -155,6 +248,8 @@
     // bracketed) keeps its roles visible/editable (matches CV-GHOST-...-002).
     var hasRealRole = roles.some(function (r) { return r && typeof r === 'object' && !isPlaceholderRole(r); });
     var items = [];
+    var view = (forEditor || (opts && opts.raw)) ? null : viewForRoles(roles);
+    var label = sec._resultsLabel || (!forEditor && RESULTS_LABEL[outLang()]) || 'Results:';
     for (var r = 0; r < roles.length; r++) {
       var role = roles[r];
       if (!role || typeof role !== 'object') continue;
@@ -191,11 +286,13 @@
         if (bl[b] == null) continue;
         var bhidden = !!(meta[b] && meta[b].hidden);
         if (!forEditor && bhidden) continue;   // preview drops hidden bullets (parity)
+        if (view && view[r] && view[r].drop[b]) continue;   // the export shows it as the Results line
         items.push({ t: String(bl[b]), mk: true, _rid: role.id, _ri: r, _bi: b,
           _key: 'roles.' + r + '.bullets.' + b, hidden: bhidden });
       }
-      if (typeof role.results === 'string' && role.results.trim()) {
-        items.push({ b: (sec._resultsLabel || 'Results:'), t: role.results.trim(),
+      var results = view && view[r] ? view[r].results : (typeof role.results === 'string' ? role.results.trim() : '');
+      if (results) {
+        items.push({ b: label, t: results,
           _rid: role.id, _ri: r, _results: true, _key: 'roles.' + r + '.results' });
       }
     }
@@ -328,7 +425,8 @@
       if (field === 'location') return ['roles', ri, 'location'];   // ROLE-LOCATION-001
       return null;
     }
-    if (it._results) return ['roles', ri, 'results'];
+    // the label is not content: an edit on it must not overwrite the Results text
+    if (it._results) return ['roles', ri, field === 'b' ? 'resultsLabel' : 'results'];
     if (it._bi != null) return ['roles', ri, 'bullets', it._bi];
     return null;
   }
@@ -481,6 +579,7 @@
     version: VERSION, isOn: isOn, adapt: adapt, writeBack: writeBack,
     itemsToRoles: itemsToRoles, rolesPathFor: rolesPathFor,
     renderRoleHead: renderRoleHead, renderGroupHead: renderGroupHead, FLAG: FLAG,
-    itemAutoPagesToRoleAutoPages: itemAutoPagesToRoleAutoPages
+    itemAutoPagesToRoleAutoPages: itemAutoPagesToRoleAutoPages,
+    exportRolesView: exportRolesView
   };
 })();

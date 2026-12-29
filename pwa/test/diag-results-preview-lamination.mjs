@@ -31,7 +31,7 @@ const SECTIONS = { cv:[
   ] },
   { id:'selected_outcomes', title:'SELECTED OUTCOMES', loc:'main', on:true, type:'list', items:['A generic outcome about leadership and delivery.'] },
 ], cl:[] };
-const PI = { name:'Gabriel', proofPointsByRole:[ {id:'ppC1',text:'Tier3 proof one for Sirin optics.'}, {id:'ppC2',text:'Tier3 proof two for Sirin optics.'} ] };
+const PI = { name:'Bo Tester', proofPointsByRole:[ {id:'ppC1',text:'Tier3 proof one for Sirin optics.'}, {id:'ppC2',text:'Tier3 proof two for Sirin optics.'} ] };
 
 const browser=await chromium.launch();
 const page=await browser.newPage({viewport:{width:1400,height:1600}});
@@ -50,7 +50,7 @@ await page.goto(base+'/index.html',{waitUntil:'load',timeout:30000});
 await page.waitForTimeout(4000);
 
 const checks=[]; const check=(n,ok,d)=>{checks.push(ok);console.log(`${n}: ${ok?'OK':'FAIL'}${ok?'':' '+(d||'')}`)};
-const texts = await page.evaluate(()=>Array.from(document.querySelectorAll('[data-antcv-role-results]')).map(el=>(el.textContent||'').replace(/\s+/g,' ').trim()));
+const texts = await page.evaluate(()=>Array.from(document.querySelectorAll('.antcv-preview-paper [data-antcv-rowkey^="roles."][data-antcv-rowkey$=".results"]')).map(el=>(el.textContent||'').replace(/\s+/g,' ').trim()));
 const joined = texts.join(' || ');
 check('preview rendered some role-results blocks', texts.length>=3, `count=${texts.length} :: ${joined}`);
 check('tier 1 (explicit role.results) shows verbatim', /Explicit laminated result for role A\./.test(joined), joined);

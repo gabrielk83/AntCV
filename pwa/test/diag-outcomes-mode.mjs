@@ -40,6 +40,7 @@ async function run(mode) {
     localStorage.setItem('personalInfo',JSON.stringify({name:'Anita'}));
     localStorage.setItem('wizardCompleted', JSON.stringify(true));
     localStorage.setItem('outcomesMode', JSON.stringify(mode));
+    localStorage.setItem('antcv:cvLayout', 'two_column');   // the margin CV prints Results in both modes (ACADEMY-FORMAT-001)
   },{SECTIONS,mode});
   const errs=[]; page.on('pageerror',e=>errs.push(String(e&&e.message)));
   await page.goto(`http://127.0.0.1:${port}/index.html`,{waitUntil:'load',timeout:30000});
@@ -47,12 +48,12 @@ async function run(mode) {
   const r = await page.evaluate(()=>{
     const paper=document.querySelector('.antcv-preview-paper');
     const txt=paper?paper.textContent||'':'';
-    const resAll=[...document.querySelectorAll('[data-antcv-role-results]')];
+    const resAll=[...document.querySelectorAll('.antcv-preview-paper [data-antcv-rowkey^="roles."][data-antcv-rowkey$=".results"]')];
     const res=resAll[0];
     let style=null;
-    if(res){ const cs=getComputedStyle(res); style={fontWeight:cs.fontWeight, marginTop:cs.marginTop, color:cs.color}; }
+    if(res){ const cs=getComputedStyle(res.querySelector('span')); style={fontWeight:cs.fontWeight, color:cs.color}; }
     // count visible experience roles in the preview
-    const roleRows=[...document.querySelectorAll('[data-antcv-role-results]')].length;
+    const roleRows=[...document.querySelectorAll('.antcv-preview-paper [data-antcv-rowkey^="roles."][data-antcv-rowkey$=".results"]')].length;
     return {
       hasOutcomesHeading: /SELECTED OUTCOMES/.test(txt),
       hasResultsLine: !!res,
@@ -70,8 +71,8 @@ const checks=[];
 const check=(n,ok,d)=>{checks.push(ok);console.log(`${n}: ${ok?'OK':'FAIL'}${ok?'':' '+(d||'')}`)};
 
 const res = await run('results');
-check('1. results: outcomes section hidden + bold no-gap Results line',
-  !res.hasOutcomesHeading && res.hasResultsLine && res.style && res.style.fontWeight==='700' && res.style.marginTop==='0px' && res.errs.length===0,
+check('1. results: outcomes section hidden + bold Results label',
+  !res.hasOutcomesHeading && res.hasResultsLine && res.style && res.style.fontWeight==='700' && res.errs.length===0,
   JSON.stringify({heading:res.hasOutcomesHeading, line:res.hasResultsLine, style:res.style}));
 check('1b. EVERY visible role (2) has a Results line', res.resultsCount===2, JSON.stringify({count:res.resultsCount, text:res.resultsText}));
 check('1c. patent number excluded from results (Sirin + all)', res.patentInResults===false, JSON.stringify({text:res.resultsText}));

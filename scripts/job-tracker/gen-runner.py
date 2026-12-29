@@ -425,6 +425,9 @@ def eligible_rows(doc, only=None, force=False):
                 # seeds the brand crawl — the worker follows an aggregator link
                 # through to the employer's own site (aggregators discovery-only).
                 "url": urls.get(uk) or "",
+                # JT-LIST-ARM-STATE-001: True only when the owner set the flag.
+                "armed": bool(q),
+                "arm_state": "ARMED" if q else ("default-on" if q is None else "flag-off"),
             })
     return out
 
@@ -1107,9 +1110,13 @@ def cmd_list(args):
     if not rows:
         print("no eligible rows (queue/jd/artifact gates).")
     else:
-        print(f"{'uk':16} {'tier':6} {'rank':>4}  company / role   (jd chars)")
+        # JT-LIST-ARM-STATE-001: a default-on row looked the same as an armed one.
+        print(f"{'uk':16} {'state':10} {'tier':6} {'rank':>4}  company / role   (jd chars)")
         for r in rows:
-            print(f"{r['uk']:16} {r['tier']:6} {r['rank']:>4}  {str(r['company'])[:22]} / {str(r['role'])[:26]}  ({len(r['jd'])})")
+            print(f"{r['uk']:16} {r['arm_state']:10} {r['tier']:6} {r['rank']:>4}  {str(r['company'])[:22]} / {str(r['role'])[:26]}  ({len(r['jd'])})")
+        n = sum(1 for r in rows if r["armed"])
+        dflt = sum(1 for r in rows if r["arm_state"] == "default-on")
+        print(f"{n} ARMED, {dflt} default-on (no queue entry, not an owner instruction)")
     if not args.row:
         print_unqueued_summary(doc)
         print_armed_summary(doc)  # JT-ARMED-ARTIFACT-NO-DRAIN-001

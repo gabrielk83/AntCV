@@ -4,6 +4,18 @@ Finished rows and their evidence. Split out of `OPEN_REGISTER.md` on 2026-08-26.
 Nothing here needs a nightly slot; it is kept so a back-reference to an old row number still
 resolves. Row text is verbatim.
 
+## Row 176 — JT-LIST-ARM-STATE-001 — CLOSED 2026-12-29 (job-tracker nightly, found + fixed same run; script only)
+
+_verified: 2026-12-29_
+
+**Found.** `gen-runner.py list` printed a default-on row (no queue entry, real JD, no application) exactly like a row the owner armed. In EMPLOYED MODE only `queue[uk]=true` may be generated. On 2026-12-29 Ambu PLM Technical Workstream Lead was listed that way; the doc had to be read by hand to see that the flag was never set.
+
+**Fix.** `eligible_rows` returns `armed` and `arm_state`; `cmd_list` prints ARMED / default-on / flag-off per row and a count line. Which rows are eligible did not change.
+
+**Tests.** `scripts/job-tracker/test_list_arm_state.py` drives the real `eligible_rows` and `cmd_list`: 6 of 10 red before, 10/10 after, 3 sabotages red. Live `list` reads `0 ARMED, 1 default-on`.
+
+**Limit.** A bare `gen-runner.py run` still generates default-on rows; EMPLOYED MODE is held by the task prompt, not by the script.
+
 ## Row 174 — SHIFT-CLAIM-RACE-001 — CLOSED 2026-12-26 (desktop nightly, found + fixed same run; script only)
 
 _verified: 2026-12-26_

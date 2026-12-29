@@ -2737,7 +2737,9 @@ _reconcile 2026-10-18 (CI nightly, E1 stalest slot, HEAD `fe67552f`): CODE-PRESE
 
 > **Renumbered 2026-08-26: was row 41.** A document written before that date citing "row 41" may mean this row or SO-004. The ID is the key.
 
-_verified: 2026-12-28_
+_verified: 2026-12-29_
+
+_RE-VERIFIED 2026-12-29 (job-tracker nightly; 48 checked, 15 final rows skipped, 0 archived; 43 LIVE; Trackman, Thales, WD, Siemens 267/268 KEPT; rev 449 → 450)_
 
 _RE-VERIFIED 2026-12-28 (position-discovery; 52 checked, 15 final rows skipped, 4 archived: Ambu Systems Engineer, Axis PM, GE HealthCare PM CLOSED, Ibsen Grating GONE 2/2; Trackman, Thales, WD, Siemens 267/268 KEPT; DTU E-beam ERROR 502, no strike; rev 448 → 449)_
 
@@ -3028,7 +3030,9 @@ _2026-11-23 weekly demand-seed (cloud): split NOT re-measured; the Cloudflare-De
 
 ## Row 118 — JT-ARMED-ARTIFACT-NO-DRAIN-001
 
-_verified: 2026-12-24_
+_verified: 2026-12-29_
+
+_RE-VERIFIED 2026-12-29 (job-tracker nightly; no ARMED block; `health` rev 450: 62 pointers vs 95 apps, 1 dead = veo_technologies → app 3500, CLOSED row; (b)/(c) open)_
 
 _RE-VERIFIED 2026-12-24 (job-tracker nightly; no ARMED block; `health` rev 445: 62 pointers vs 95 apps, 1 dead = veo_technologies → app 3500, CLOSED row; (b)/(c) open)_
 

@@ -58,13 +58,14 @@ console.log('app errors:', errs.length, errs.slice(0,2).join(' | '));
 let pass=true; const fails=[];
 if (errs.length) { pass=false; fails.push('app errors: '+errs.slice(0,2).join(' | ')); }
 if (r.type !== 'rich_block') { pass=false; fails.push('foundation NOT converted (type='+r.type+')'); }
-if (r.rowCount !== 2) { pass=false; fails.push('expected 2 rows, got '+r.rowCount); }
-if (JSON.stringify(r.leads) !== JSON.stringify(['Hands-on','Professionally'])) { pass=false; fails.push('leads wrong: '+JSON.stringify(r.leads)); }
-if (!/built and operated/.test(r.bodies[0]||'') ) { pass=false; fails.push('hands_on body not migrated'); }
+// NORDIC-FOUNDATION-DEFAULT-001 (owner 2026-06-28): an opening "Foundation" row leads, headline hidden.
+if (r.rowCount !== 3) { pass=false; fails.push('expected 3 rows, got '+r.rowCount); }
+if (JSON.stringify(r.leads) !== JSON.stringify(['Foundation','Hands-on','Professionally'])) { pass=false; fails.push('leads wrong: '+JSON.stringify(r.leads)); }
+if (!/built and operated/.test(r.bodies[1]||'') ) { pass=false; fails.push('hands_on body not migrated'); }
 if (!r.noLegacyFields) { pass=false; fails.push('legacy hands_on/professionally fields not removed'); }
-if (!r.title) { pass=false; fails.push('FOUNDATION title not shown in preview'); }
+if (r.title) { pass=false; fails.push('FOUNDATION headline shown beside its lead row'); }
 if (!r.previewBody) { pass=false; fails.push('migrated bodies not in preview'); }
 if (r.previewBolds.length < 2) { pass=false; fails.push('lead-ins not bold in preview: '+JSON.stringify(r.previewBolds)); }
 console.log('\n'+(pass?'PASS':'FAIL')+' — RICH-BLOCK-001 Phase B (foundation → rich_block)');
 if (!pass) { fails.forEach(f=>console.log('  ✗ '+f)); process.exitCode=1; }
-else console.log('  foundation converted to a rich_block with two bold-lead rows; renders in preview with title + bold leads.');
+else console.log('  foundation converted to a rich_block with an opening row + two bold-lead rows; headline hidden; bold leads in preview.');

@@ -19,7 +19,7 @@ const cv = [
   { id:'work_style', title:'Work style', loc:'main', on:true, type:'text_inline', content:'WORKSTYLE_X Methodical, calm under pressure, evidence-driven.' },
   { id:'outcomes', title:'SELECTED OUTCOMES', loc:'main', on:true, type:'bullets', items:[{b:'Reduced',t:'OUTCOME_X spoilage 30% via cold-chain audits'},{b:'Built',t:'a six-season contingency plan'}] },
   { id:'core_comp', title:'CORE COMPETENCIES', loc:'main', on:true, type:'table', rows:[['Focus Area','Strategic Expertise'],['Cold-chain','CORE_X ISO 22000, HACCP'],['Forecasting','Seasonal demand modelling']] },
-  { id:'experience', title:'PROFESSIONAL EXPERIENCE', loc:'main', on:true, type:'experience', roles:[{id:'r1',title:'Operations Lead',company:'Nordic Granary',dateRange:'2019-2026',bullets:['EXP_X Ran winter preparedness for 4 granaries.']}] },
+  { id:'experience', title:'PROFESSIONAL EXPERIENCE', loc:'main', on:true, type:'experience', roles:[{id:'r1',title:'Operations Lead',company:'Nordic Granary',years:'2019-2026',on:true,bullets:['EXP_X Ran winter preparedness for 4 granaries.']}] },
   { id:'pubs', title:'PUBLICATIONS & PATENTS', loc:'main', on:true, type:'list_italic', richPub:true, items:['<b>"Cold-Chain Foraging Routes"</b> — A. Myre, Journal of Granary Logistics, 2023'] },
   { id:'recommendations', title:'RECOMMENDATIONS', loc:'main', on:true, type:'education', items:[{deg:'References',sch:'On request'}] },
   { id:'tools', title:'TOOLS & METHODS', loc:'sidebar', on:true, type:'labeled_list', items: pi.tools },
@@ -75,14 +75,16 @@ console.log('cl types:', JSON.stringify(clR.clTypes));
 let pass=true; const fails=[];
 if (errs.length) { pass=false; fails.push('app errors: '+errs.slice(0,3).join(' | ')); }
 // CV content present (markers we injected)
+// Experience is reconciled to the persona's stored roles, so the seeded employer is replaced: check the persona's own bullet.
 // (Selected Outcomes is intentionally omitted — id "outcomes" has special lamination that needs
 //  personalInfo.proofPoints to render; absent from this minimal fixture. It is not a migration target.)
-['PROFILE_X','WORKSTYLE_X','CORE_X','EXP_X','Cold-Chain Foraging','Operations planning','Cold Storage','ISO 22000'].forEach(m=>{
+['PROFILE_X','WORKSTYLE_X','CORE_X','Managed seasonal food storage','Cold-Chain Foraging','Operations planning','Cold Storage','ISO 22000'].forEach(m=>{
   if (!cvR.txt.includes(m) && !new RegExp(m.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i').test(cvR.txt)) { pass=false; fails.push('CV preview missing: '+m); }
 });
 // CL content present
 ['OPENING_X','WHO_X','BRING_X','WHY_X','INTRO_X','BULLET_X1','CLOSING_X','FOUND_HO_X','CLOSURE_X'].forEach(m=>{
-  if (!clR.txt.includes(m)) { pass=false; fails.push('CL preview missing: '+m); }
+  // case-insensitive: text after a bold lead starts lower case, so BRING_X renders as bRING_X
+  if (!clR.txt.toLowerCase().includes(m.toLowerCase())) { pass=false; fails.push('CL preview missing: '+m); }
 });
 // migrated types
 ['profile','work_style'].forEach(id=>{ if (cvR.cvTypes[id] !== 'rich_block') { pass=false; fails.push('CV '+id+' not rich_block: '+cvR.cvTypes[id]); } });

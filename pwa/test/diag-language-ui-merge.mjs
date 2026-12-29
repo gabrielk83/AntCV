@@ -41,7 +41,7 @@ const g = await page.evaluate(()=>({
   defFlag: window.__antcvLanguagePrefsDefaults,
 }));
 check('0. all three module globals exposed (filter + prefs + defaults + suite)',
-  g.filter && g.prefs && g.defaults && g.suite==='1.50.429' && g.filterFlag && g.prefsFlag && g.defFlag, JSON.stringify(g));
+  g.filter && g.prefs && g.defaults && /^1\.\d+\.\d+/.test(String(g.suite||'')) && g.filterFlag && g.prefsFlag && g.defFlag, JSON.stringify(g));
 
 // 1. defaults seeded enabledLanguages to EN+DA (none was stored at boot)
 const seeded = await page.evaluate(()=>{

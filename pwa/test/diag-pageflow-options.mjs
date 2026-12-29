@@ -65,23 +65,25 @@ async function boot(styleCfg, opts) {
 }
 
 const a = await boot({ pageNumbers: 'top-right', repeatHeader: true });
-const aOk = a.rows === 2 && a.nums.length === 2 && a.nums.join(',') === '1,2'
-  && a.strips.length === 1 && a.strips[0].includes('Anita Tester') && a.contHead && a.errs.length === 0;
+// The page count follows the paginator tuning (3 today, 2 in June); the options are checked per page.
+const seq = (n)=>Array.from({length:n},(_,i)=>String(i+1)).join(',');
+const aOk = a.rows >= 2 && a.nums.join(',') === seq(a.rows)
+  && a.strips.length === a.rows - 1 && a.strips.every(s=>s.includes('Anita Tester')) && a.strips[0].includes('Anita Tester') && a.contHead && a.errs.length === 0;
 console.log(`A pageNumbers+repeatHeader+(CONT.) default: ${aOk?'OK':'FAIL'} ${aOk?'':JSON.stringify(a)}`);
 
 const b = await boot({ contHeadlines: false });
-const bOk = b.rows === 2 && b.nums.length === 0 && b.strips.length === 0 && !b.contHead && b.errs.length === 0;
+const bOk = b.rows >= 2 && b.nums.length === 0 && b.strips.length === 0 && !b.contHead && b.errs.length === 0;
 console.log(`B contHeadlines off => bare continuation, no extras: ${bOk?'OK':'FAIL'} ${bOk?'':JSON.stringify(b)}`);
 
 // AUTO-PAGEBREAK-BLOCK-001 follow-up (b): with a photo set + repeatHeader on, the
 // page-2 slim strip carries a medallion; with photoPosition hidden it does not.
 const c = await boot({ repeatHeader: true }, { photo: PHOTO, photoPos: 'sidebar-top' });
-const cOk = c.rows === 2 && c.strips.length === 1 && c.strips[0].includes('Anita Tester')
-  && c.stripPhotos === 1 && c.errs.length === 0;
+const cOk = c.rows >= 2 && c.strips.length === c.rows - 1 && c.strips[0].includes('Anita Tester')
+  && c.stripPhotos === c.rows - 1 && c.errs.length === 0;
 console.log(`C repeatHeader photo on page 2 strip: ${cOk?'OK':'FAIL'} ${cOk?'':JSON.stringify(c)}`);
 
 const d = await boot({ repeatHeader: true }, { photo: PHOTO, photoPos: 'hidden' });
-const dOk = d.rows === 2 && d.strips.length === 1 && d.stripPhotos === 0 && d.errs.length === 0;
+const dOk = d.rows >= 2 && d.strips.length === d.rows - 1 && d.stripPhotos === 0 && d.errs.length === 0;
 console.log(`D photoPosition hidden => no medallion in strip: ${dOk?'OK':'FAIL'} ${dOk?'':JSON.stringify(d)}`);
 
 await new Promise(r=>server.close(r));

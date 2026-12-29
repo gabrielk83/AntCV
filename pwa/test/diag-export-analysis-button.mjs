@@ -27,6 +27,8 @@ async function boot(withRationale) {
     if (rat) {
       localStorage.setItem('rationale', JSON.stringify({ fit_summary:'Strong fit for the role.', assumptions:['a1'], recommendations:['r1'] }));
       localStorage.setItem('meta', JSON.stringify({ role:'PM', company:'NKT' }));
+      // a company with no JD is reset to unsolicited and its analysis cleared (UNSOLICITED-SHOWS-NVIDIA-001)
+      localStorage.setItem('antcv:lastJdText', 'NKT seeks a project manager to lead hardware development with suppliers and test. '.repeat(4));
     }
   }, { secs: sections, rat: withRationale });
   const errs = [];

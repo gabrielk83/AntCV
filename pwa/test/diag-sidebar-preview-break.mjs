@@ -62,6 +62,8 @@ await page.addInitScript(([secs, pi])=>{
   localStorage.setItem('antcv:auth:email', 'diag@example.com');
   localStorage.setItem('antcv:auth:expires_at', '4102444800');
   localStorage.setItem('session', JSON.stringify({ email: 'diag@example.com', ts: 1717000000000 }));
+  // band layout: this fixture is tuned to the band's page-1 budget; the default is the margin layout (MARGIN-LAYOUT-001)
+  localStorage.setItem('antcv:cvLayout','two_column');
   localStorage.setItem('step', JSON.stringify('editor'));
   localStorage.setItem('doc', JSON.stringify('cv'));
   localStorage.setItem('sections', JSON.stringify(secs));

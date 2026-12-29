@@ -78,6 +78,7 @@ async function bootPage(margin) {
     localStorage.setItem('antcv:disable-loading-gate', '1');
     localStorage.setItem('antcv:auth:token', 't'); localStorage.setItem('antcv:auth:email', 'g@e.com'); localStorage.setItem('antcv:auth:expires_at', '4102444800');
     localStorage.setItem('session', JSON.stringify({ email: 'g@e.com', ts: 1717000000000 }));
+    localStorage.setItem('antcv:cvLayout', 'two_column');   // band layout: the fixture is tuned to its budget; margin is the default (MARGIN-LAYOUT-001)
     localStorage.setItem('step', JSON.stringify('editor')); localStorage.setItem('doc', JSON.stringify('cv'));
     localStorage.setItem('sections', JSON.stringify(sections));
     localStorage.setItem('personalInfo', JSON.stringify({ name: 'Probe Person', wizardCompleted: true }));

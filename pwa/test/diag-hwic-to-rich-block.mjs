@@ -1,6 +1,6 @@
 /* VERIFICATION — RICH-BLOCK-001 / HWIC. Convert the CL contribute (text_bullets) into rich_block:
  * intro + closing as plain rows, bullets as marker rows (mk:true), HOW I WOULD CONTRIBUTE headline
- * kept. Asserts the conversion shape + that the CL preview renders intro/bullets/closing content
+ * hidden by default with the bold lead in its place (NORDIC-FOUNDATION-DEFAULT-001, owner 2026-06-28). Asserts the conversion shape + that the CL preview renders intro/bullets/closing content
  * with the heading, and zero app errors. */
 import { chromium } from 'playwright';
 import http from 'node:http';
@@ -40,7 +40,7 @@ const r = await page.evaluate(()=>{
   const txt = [...document.querySelectorAll('.antcv-preview-paper')].map(p=>p.textContent).join('\n');
   return {
     type: c && c.type,
-    rows: c && Array.isArray(c.items) ? c.items.map(x=>({t:(x.t||'').slice(0,8), mk:!!x.mk})) : [],
+    rows: c && Array.isArray(c.items) ? c.items.map(x=>({b:x.b||'', t:(x.t||'').slice(0,8), mk:!!x.mk})) : [],
     headlineOff: c ? !!c.headlineOff : null,
     heading:/HOW I WOULD CONTRIBUTE/.test(txt),
     intro:/INTRO_X/.test(txt), b1:/BULLET_A/.test(txt), b2:/BULLET_B/.test(txt), b3:/BULLET_C/.test(txt), closing:/CLOSING_X/.test(txt),
@@ -54,14 +54,15 @@ console.log('app errors:', errs.length, errs.slice(0,2).join(' | '));
 let pass=true; const fails=[];
 if (errs.length) { pass=false; fails.push('app errors: '+errs.slice(0,2).join(' | ')); }
 if (r.type !== 'rich_block') { pass=false; fails.push('contribute not converted (type='+r.type+')'); }
-if (r.headlineOff) { pass=false; fails.push('HWIC headline should be kept (headlineOff must be falsy)'); }
+if (!r.headlineOff) { pass=false; fails.push('HWIC headline should be hidden by default (headlineOff true)'); }
+if (!/contribute/i.test((r.rows[0]||{}).b||'')) { pass=false; fails.push('intro row should carry the "How I would contribute" lead: '+JSON.stringify(r.rows[0])); }
 // rows: [intro(no mk), 3 bullets(mk), closing(no mk)] = 5 rows
 if (r.rows.length !== 5) { pass=false; fails.push('expected 5 rows, got '+r.rows.length+': '+JSON.stringify(r.rows)); }
 if (r.rows[0] && r.rows[0].mk) { pass=false; fails.push('intro row should have no marker'); }
 if (r.rows[4] && r.rows[4].mk) { pass=false; fails.push('closing row should have no marker'); }
 if (r.rows.slice(1,4).some(x=>!x.mk)) { pass=false; fails.push('bullet rows should all have mk:true'); }
-if (!r.heading) { pass=false; fails.push('HOW I WOULD CONTRIBUTE heading missing'); }
+if (r.heading) { pass=false; fails.push('HOW I WOULD CONTRIBUTE heading shown beside the lead'); }
 if (!r.intro || !r.b1 || !r.b2 || !r.b3 || !r.closing) { pass=false; fails.push('preview missing some content: '+JSON.stringify(r)); }
 console.log('\n'+(pass?'PASS':'FAIL')+' — RICH-BLOCK-001 / HWIC (contribute → rich_block)');
 if (!pass) { fails.forEach(f=>console.log('  ✗ '+f)); process.exitCode=1; }
-else console.log('  contribute → rich_block: intro/closing plain rows + 3 marker bullets; heading kept; preview renders all content; zero app errors.');
+else console.log('  contribute → rich_block: intro/closing plain rows + 3 marker bullets; headline hidden, lead shown; preview renders all content; zero app errors.');

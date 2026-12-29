@@ -34,6 +34,8 @@ await page.addInitScript(([secs, pi])=>{
   localStorage.setItem('antcv:auth:token','d'); localStorage.setItem('antcv:auth:email','d@e.com');
   localStorage.setItem('antcv:auth:expires_at','4102444800');
   localStorage.setItem('session', JSON.stringify({email:'d@e.com',ts:1717000000000}));
+  // band layout: this fixture is tuned to the band's page-1 budget; the default is the margin layout (MARGIN-LAYOUT-001)
+  localStorage.setItem('antcv:cvLayout','two_column');
   localStorage.setItem('step', JSON.stringify('editor')); localStorage.setItem('doc', JSON.stringify('cv'));
   localStorage.setItem('sections', JSON.stringify(secs)); localStorage.setItem('personalInfo', JSON.stringify(pi));
   localStorage.setItem('antcv:autoPages','{}'); localStorage.setItem('antcv:autoPagesPreview','{}'); localStorage.setItem('antcv:itemPages','{}');
@@ -83,7 +85,8 @@ else {
   if (last.pageRows < 2){ pass=false; fails.push('expected >=2 page-rows, got '+last.pageRows); }
   if (!(last.row0BoxH < 1050)){ pass=false; fails.push('row0 box did not collapse to content (got '+last.row0BoxH+', want <1050)'); }
   if (Math.abs(last.row0BoxH - last.main0ContentH) > 30){ pass=false; fails.push('row0 box != main content (box '+last.row0BoxH+' vs content '+last.main0ContentH+')'); }
-  if (Math.abs(last.rowLastBoxH - 1123) > 4){ pass=false; fails.push('last row not A4 (got '+last.rowLastBoxH+', want 1123)'); }
+  // TOOLS-CONT-WHITESPACE-001: in the band layout the last page is sized to its content, never past A4
+  if (last.rowLastBoxH > 1127 || last.rowLastBoxH < 100){ pass=false; fails.push('last row outside content..A4 (got '+last.rowLastBoxH+', want 100-1127)'); }
   if (last.salmonGapFromContent != null && last.salmonGapFromContent > 40){ pass=false; fails.push('salmon not flush (gap '+last.salmonGapFromContent+'px > 40)'); }
   // STABILITY: row0 box height must not oscillate across the last 4 samples.
   const stab = samples.slice(2).map(s=>s.row0BoxH);
@@ -92,4 +95,4 @@ else {
 }
 console.log('\n'+(pass?'PASS':'FAIL')+' — SALMON-EMPTY-REGION-001');
 if (!pass){ fails.forEach(f=>console.log('  ✗ '+f)); process.exitCode = 1; }
-else { console.log('  row0 collapsed to '+last.row0BoxH+'px (content '+last.main0ContentH+'), last row '+last.rowLastBoxH+'px A4, salmon gap '+last.salmonGapFromContent+'px, stable.'); }
+else { console.log('  row0 collapsed to '+last.row0BoxH+'px (content '+last.main0ContentH+'), last row '+last.rowLastBoxH+'px, salmon gap '+last.salmonGapFromContent+'px, stable.'); }

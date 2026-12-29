@@ -15,7 +15,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.6847-profile-opener';
+  var VERSION = '1.51.7448-swallow-back-to-back';
   if (window.__antcvSectionsNormalize === VERSION) return;
   window.__antcvSectionsNormalize = VERSION;
 
@@ -519,6 +519,14 @@
   function swallowMergedComponents(cv) {
     var xi = cv.findIndex(function (e) { return e && e.type === 'experience' && Array.isArray(e.roles); });
     if (xi < 0) return null;
+    // SWALLOW-BACK-TO-BACK-001 (nightly 2026-12-29): "Engineer 2017 - 2020" then "Engineer & Team Lead
+    // 2020 - 2025" is a promotion: two consecutive positions sharing only the boundary year. The merged
+    // role does not cover the other years, so dropping the component deleted them from the CV.
+    var backToBack = function (a, b) {
+      var ka = _yrKey(a).split('-').map(Number), kb = _yrKey(b).split('-').map(Number);
+      if (!ka[0] || !kb[0]) return false;
+      return (kb[0] < ka[0] && kb[1] === ka[0]) || (kb[0] === ka[1] && kb[1] > ka[1]);
+    };
     var nm = function (s) {
       s = String(s || '').toLowerCase();
       try { return s.replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); }
@@ -549,6 +557,7 @@
         if (parts.indexOf(ct) < 0) continue;                       // exact component match only
         if (_companyKey(m.company) !== _companyKey(c.company)) continue;
         if (!overlap(m.years, c.years)) continue;
+        if (backToBack(m.years, c.years)) continue;
         drop[j] = true;
         if (c.on !== false) m.on = true;              // component was visible → keep the merged visible
         if (!nbul(m) && nbul(c)) m.bullets = c.bullets; // never lose content if the merged had none

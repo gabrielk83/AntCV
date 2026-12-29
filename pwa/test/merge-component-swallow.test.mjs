@@ -95,3 +95,28 @@ test('idempotent: a second normalize is byte-identical (no re-add storm)', () =>
   const { after1, after2 } = runSidecar(ROLES);
   assert.equal(after1, after2, 'second normalize produced identical sections');
 });
+
+// SWALLOW-BACK-TO-BACK-001 (nightly 2026-12-29): "Alpha Lead 2017 - 2020" then "Alpha Lead & Beta Lead
+// 2020 - 2025" is a promotion, two consecutive positions that share only the boundary year. The merged
+// role does not cover the earlier years, so dropping the component deleted 2017 - 2020 from the CV.
+const PAIRS = (cYears, mYears) => [
+  { id: 'c', title: 'Alpha Lead', company: 'Acme Corp', years: cYears, on: true, bullets: ['early work'] },
+  { id: 'm', title: 'Alpha Lead & Beta Lead', company: 'Acme Corp', years: mYears, on: true, bullets: ['a', 'b'] },
+];
+const keepsBare = (cYears, mYears) => runSidecar(PAIRS(cYears, mYears)).roles.some((r) => nm(r.title) === 'alpha lead' && r.on !== false);
+
+test('back-to-back stints that share only the boundary year are both kept', () => {
+  assert.ok(keepsBare('2017 - 2020', '2020 - 2025'), 'earlier stint kept');
+  assert.ok(keepsBare('2017 - 2020', '2020 - present'), 'earlier stint kept before an open-ended merged role');
+  assert.ok(keepsBare('2020 - 2025', '2017 - 2020'), 'later stint kept');
+  const { after1, after2 } = runSidecar(PAIRS('2017 - 2020', '2020 - 2025'));
+  assert.equal(after1, after2, 'stable on a second pass');
+});
+
+test('a component inside the merged span is still dropped (owner case 2026-07-18)', () => {
+  assert.ok(!keepsBare('2017 - 2020', '2017 - 2025'), 'component at the start of the merged span');
+  assert.ok(!keepsBare('2020 - 2025', '2017 - 2025'), 'component at the end of the merged span');
+  assert.ok(!keepsBare('2017 - 2020', '2017 - present'), 'component inside an open-ended merged span');
+  assert.ok(!keepsBare('2020', '2020 - 2025'), 'single boundary year inside the merged span');
+  assert.ok(!keepsBare('2017 - 2020', '2017 - 2020'), 'same span');
+});

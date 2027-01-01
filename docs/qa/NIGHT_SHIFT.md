@@ -45,6 +45,7 @@ range. A claim older than its heartbeat + 6h with no activity may be reaped by a
 {"id":"sh_my4pwrnd_80p1","started":"2026-12-26T17:53:28.898Z","host":"Gabo-PC","worktree":"charming-montalcini-9c15a7","branch":"shift-tmp","range":"1.51.7368-1.51.7387","task":"SKYLAB-MARGIN-DEFAULT-001 (re-claim, 7148 overtaken): PR #421 edge bar + margin main blocks","beat":"2026-12-26T17:53:28.947Z"}
 {"id":"sh_my4rcs6o_rhf","started":"2026-12-26T18:33:40.312Z","host":"Gabo-PC","worktree":"preview-sidebar","branch":"HEAD","range":"1.51.7428-1.51.7447","task":"GEN-SCREEN-001: generation screen controls + cards follow the settings","beat":"2026-12-26T18:33:40.361Z"}
 {"id":"sh_myd3rwjb_drhg","started":"2027-01-01T14:43:30.558Z","host":"vm","worktree":null,"branch":"claude/project-thread-h7pora","range":"1.51.7488-1.51.7507","task":"ROLE-PARTIAL-OVERLAP-001: partly overlapping roles kept (thread h7pora)","beat":"2027-01-01T14:43:30.567Z"}
+{"id":"sh_myd4v50s_r72","started":"2027-01-01T15:14:01.139Z","host":"vm","worktree":null,"branch":"claude/project-thread-1wcbru","range":"1.51.7508-1.51.7527","task":"EXPORT-FULL-CV-001: keep degrees, tools, numbers, role intro; CV PDF at 2 pages (thread 1wcbru)","beat":"2027-01-01T15:14:01.149Z"}
 <!-- SHIFT:END -->
 
 _No active claims when the block above is empty. Each line is

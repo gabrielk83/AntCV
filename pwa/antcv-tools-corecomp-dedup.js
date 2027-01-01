@@ -20,13 +20,21 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.1772-hide-not-delete';
+  var VERSION = '1.51.7508-full-cv-two-pages';
   if (window.__antcvToolsCoreCompDedup === VERSION) return;
   window.__antcvToolsCoreCompDedup = VERSION;
 
   function disabled() { try { return localStorage.getItem('antcv:disable-tools-dedup') === '1'; } catch (_) { return false; } }
-  function sig(s) { return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(function (w) { return w.length > 3; }); }
-  function dup(lw, fw) {
+  function sig(s) { return String(s == null ? '' : s).toLowerCase().replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(function (w) { return w.length > 3; }); }
+  // TOOLS-ONE-WORD-001 (owner 2027-01-01, full CV sample): a label of ONE word inside a longer competency
+  // label ("Product" in "Product data", "Måling" in "Test og måling") is the same concept only when the
+  // row says what the competency says. lc / fc = the significant words of the two contents.
+  function echoes(lc, fc) {
+    if (!lc || !lc.length) return true;                                   // no values: nothing of its own to lose
+    var has = {}; (fc || []).forEach(function (w) { has[w] = 1; });
+    return lc.filter(function (w) { return has[w]; }).length / lc.length >= 0.5;
+  }
+  function dup(lw, fw, lc, fc) {
     if (!lw.length || !fw.length) return false;
     var fa = {}; fw.forEach(function (w) { fa[w] = 1; });
     var shared = lw.filter(function (w) { return fa[w]; });
@@ -34,7 +42,8 @@
     var lead = {}; lw.forEach(function (w) { lead[w] = 1; });
     var leadSubset = lw.every(function (w) { return fa[w]; });
     var faSubset = fw.every(function (w) { return lead[w]; });
-    return (leadSubset || faSubset) && shared.length >= 1;
+    if (!(leadSubset || faSubset) || shared.length < 1) return false;
+    return (lw.length === fw.length) || echoes(lc, fc);
   }
 
   var __recent = [];        // [{ h: serialisedSections, t: ms }] — OSC-GUARD ring
@@ -48,7 +57,7 @@
       var tools = secs.cv.filter(function (s) { return s && s.id === 'tools' && Array.isArray(s.items); })[0];
       if (!cc || !tools) return;
       // Focus-Area labels = left column, skip the header row (row 0).
-      var faList = cc.rows.slice(1).map(function (r) { return Array.isArray(r) ? sig(r[0]) : []; }).filter(function (w) { return w.length; });
+      var faList = cc.rows.slice(1).map(function (r) { var w = Array.isArray(r) ? sig(r[0]) : []; w.all = Array.isArray(r) ? sig(r.join(' ')) : []; return w; }).filter(function (w) { return w.length; });
       if (!faList.length) return;
       // TOOLS-CORECOMP-TRIM-001 (owner 2026-07: a TOOLS value's PARENTHETICAL repeated a whole
       // competency — "technical-commercial evaluation (RFQ/RFI, supplier scoring, feasibility,
@@ -97,7 +106,7 @@
         if (hiddenMap[i] || it.hidden === true) return;          // already hidden → idempotent, no re-flag
         var lw = sig(it.b);
         for (var f = 0; f < faList.length; f++) {
-          if (dup(lw, faList[f])) { hiddenMap[i] = true; newlyHidden++; break; }
+          if (dup(lw, faList[f], sig(it.t), faList[f].all)) { hiddenMap[i] = true; newlyHidden++; break; }
         }
       });
       tools.items.forEach(function (it, i) {

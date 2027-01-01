@@ -513,3 +513,48 @@ test('role-body-notes: a Danish role that already says Praktik gets no English p
 test('index.html loads the sidecar with a ?v', () => {
   assert.match(index, /<script src="antcv-academy-format\.js\?v=[^"]+" defer><\/script>/);
 });
+
+// ── FIT-TWO-PAGES-001 (Gabriel 2027-01-01: "must keep 2 pages")
+const roleF = (i, o) => Object.assign({ id: 'r' + i, title: 'Role ' + i, company: 'Company ' + i, years: '2010 - 2012', intro: 'What the job was, in one line.', bullets: ['First thing done.', 'Second thing done.'], results: 'One number.' }, o);
+const fullCv = (n, p2, o) => ({ doc: 'cv', layout: 'margin', style: { mainSectionGap: 14 }, sections: [
+  { id: 'profile', title: 'PROFILE', type: 'text', loc: 'main', content: 'word '.repeat(60) },
+  { id: 'core_comp', title: 'CORE', type: 'table', loc: 'main', rows: [['Needs', 'Proof']].concat(Array.from({ length: 8 }, (_, i) => ['Need ' + i, 'Proof ' + i])) },
+  { id: 'experience', title: 'EXPERIENCE', type: 'experience', loc: 'main', roles: Array.from({ length: n }, (_, i) => roleF(i, Object.assign(i >= p2 ? { page: 2 } : {}, o))) },
+  { id: 'cv_cycle', title: 'CYCLE', type: 'rich_block', loc: 'main', row_pages: { 0: 2 }, items: [{ b: 'Cycle', t: 'a → b → c', dg: 'cycle' }] } ] });
+
+test('FIT-TWO-PAGES-001: a page 1 that runs over sends its last role to page 2 instead of starting a third page', () => {
+  const ok = AF.balance(fullCv(6, 4), charMeasure, MET), over = AF.balance(fullCv(7, 6), charMeasure, MET);
+  assert.equal(ok.fits, true); assert.equal(ok.breakRole, undefined);
+  assert.equal(over.fits, true); assert.equal(over.breakRole, 5, JSON.stringify(over));
+  const line = AF.balance(fullCv(6, 5), charMeasure, MET);
+  assert.ok(line.fits && line.gapPt < 0 && line.breakRole === undefined, 'over by a line: tighter gaps are enough');
+});
+test('FIT-TWO-PAGES-001: longer roles tighten the table and then the picture; too much text is reported and left alone', () => {
+  const long = 'A bullet that is long enough to need a second line in the main column of the page, as many real ones do.';
+  const p = fullCv(6, 4, { bullets: [long, long, 'Another.'] });
+  p.sections.push({ id: 'personal', title: 'PERSONAL', type: 'rich_block', loc: 'main', row_pages: { 0: 2 }, items: Array.from({ length: 7 }, (_, i) => ({ b: 'Row ' + i, t: 'value' })) });
+  const r = AF.balance(p, charMeasure, MET);
+  assert.equal(r.fits, true); assert.ok(r.tablePadDxa >= 50 && r.tablePadDxa < 130, JSON.stringify(r));
+  const x = AF.balance(fullCv(6, 4, { bullets: [long, long, long, long] }), charMeasure, MET);
+  assert.equal(x.fits, false); assert.equal(x.gapPt, 0); assert.equal(x.breakRole, undefined);
+});
+test('FIT-TWO-PAGES-001: page 1 is not widened with space page 2 does not have', () => {
+  const p = fullCv(4, 2); const free = AF.balance(p, charMeasure, MET);
+  p.sections.push({ id: 'personal', title: 'PERSONAL', type: 'rich_block', loc: 'main', row_pages: { 0: 2 }, items: Array.from({ length: 14 }, (_, i) => ({ b: 'Row ' + i, t: 'value' })) });
+  const tight = AF.balance(p, charMeasure, MET);
+  assert.ok(free.gapPt > 0); assert.ok(tight.fits && tight.gapPt < free.gapPt, JSON.stringify([free, tight]));
+});
+test('FIT-TWO-PAGES-001: the client applies the break, table padding and picture size to the payload', async () => {
+  const { runAcademyBalance } = await import('../../antcv-docx-client.js');
+  globalThis.document = { createElement: () => ({ getContext: () => ({ font: '', measureText: (s) => ({ width: s.length * 6.02 }) }) }) };
+  window.AntcvOrphanExportPreflight = { _metricsFromPayload: () => Object.assign({ family: 'Calibri' }, MET), _tableColWidthsPx: () => [119, 318] };
+  const real = window.AntcvAcademyFormat;
+  window.AntcvAcademyFormat = Object.assign({}, real, { balance: () => ({ fits: true, gapPt: -1, breakRole: 3, tablePadDxa: 50, diagramScale: 0.8, freePt: 0, gaps: 5 }) });
+  store.clear();
+  try {
+    const p = fullCv(6, 5); runAcademyBalance(p);
+    assert.deepEqual(p.sections[2].roles.map((r) => r.page || 1), [1, 1, 1, 2, 2, 2]);
+    assert.equal(p.style.tableRowPad, 3.33); assert.ok(p.style.mainSectionGap < 14);
+    assert.equal(p.sections[3].items[0].imgScale, 0.8);
+  } finally { window.AntcvAcademyFormat = real; delete globalThis.document; delete window.AntcvOrphanExportPreflight; store.clear(); }
+});

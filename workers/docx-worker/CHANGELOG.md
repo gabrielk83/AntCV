@@ -1,3 +1,11 @@
+## 1.14.184-full-cv-two-pages
+
+- EXPORT-FULL-CV-001 (Gabriel 2027-01-01, a full CV in the Elma structure, "must keep 2 pages"). New optional payload fields: `roles[].intro` (ROLE-INTRO-001, one bold line under the role line), `style.tableRowPad` (px, default 130 DXA) and `items[].imgScale` (0.6 - 1, the cycle picture), the last two set by the client's page fit (FIT-TWO-PAGES-001).
+- PROOF-POINTS-FIGURES-001: the sidebar block `proof_points` prints a large figure with a small caption under it, as in the preview.
+- PDF-HEAD-FONT-001: `/generate-pdf` sets headings in Arial. The converter has no Segoe UI and used Noto Serif, wider and taller, which pushed page 1 over. The .docx keeps the package font.
+- EDU-SECOND-DEGREE-001: the duplicate check reads the whole degree line ("B.Sc. i fysik" used to remove "B.Sc. i økonomi" from the same school).
+- DATE-PRESENT-LAST-YEAR-001: a role that started last year keeps "present" too.
+
 ## 1.14.174-appline-edit
 
 - APPLINE-EDIT-001 (owner 2026-07-29 "allow editing of the slogan and of the application line in the preview"): the cover-letter APPLICATION LINE is editable inline in the preview now, over the standalone `antcv:clAppLine` override, and the client forwards it as `meta.app_line`. The worker prefers that override and SHORT-CIRCUITS its own composition instead of being overwritten by it — the first cut cleared `__role` but left `__company`, so the `if (__role || __company)` branch recomposed "Application for … at <company>" straight over the owner's text. Now the whole composition block is gated on `!__alText`. An absent `meta.app_line` leaves every existing document byte-identical (PWA 1.51.3982-inline-edit-appline).

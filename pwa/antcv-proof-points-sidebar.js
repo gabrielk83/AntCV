@@ -41,7 +41,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.5965-proof-points-lang-c';
+  var VERSION = '1.51.7508-full-cv-two-pages';
   if (window.__antcvProofPoints === VERSION) return;
   window.__antcvProofPoints = VERSION;
 
@@ -89,10 +89,10 @@
     return true;
   }
   function stamp() { var s = readJson(STAMP, null); return s && typeof s === 'object' ? s : null; }
-  function writeStamp(l, h) {
+  function writeStamp(l, h, own) {
     var s = stamp();
-    if (s && s.lang === l && s.hash === h) return;
-    try { localStorage.setItem(STAMP, JSON.stringify({ lang: l, hash: h })); } catch (_) {}
+    if (s && s.lang === l && s.hash === h && !!s.own === !!own) return;
+    try { localStorage.setItem(STAMP, JSON.stringify(own ? { lang: l, hash: h, own: 1 } : { lang: l, hash: h })); } catch (_) {}
   }
   function pkg() {
     var p = bare(get('stylePackage'));
@@ -295,7 +295,7 @@
       st.textContent = '[data-sid="proof_points"] p[data-antcv-row-path] > span:first-child{display:block;font-size:0 !important;line-height:1 !important;}'
         + '[data-sid="proof_points"] p[data-antcv-row-path] > span:first-child > span{font-size:15px !important;font-weight:700 !important;color:var(--sidebar-head-color,#00746E) !important;line-height:1.1 !important;letter-spacing:0 !important;}'
         + '[data-sid="proof_points"] p[data-antcv-row-path]{margin:5px 0 2px !important;}'
-        + '[data-sid="proof_points"] p[data-antcv-row-path] > span:not(:first-child){font-size:9.5px !important;line-height:1.2 !important;display:block;}';
+        + '[data-sid="proof_points"] p[data-antcv-row-path] > span:not(:first-child){font-size:10.5px !important;line-height:1.2 !important;display:block;}';
       document.head.appendChild(st);
     } catch (_) {}
   }
@@ -317,8 +317,22 @@
     });
   }
   function hash(items) { return JSON.stringify(texts(items)); }
+  // PROOF-POINTS-OWN-001 (owner 2027-01-01, full CV sample): a block with real rows that carries no
+  // auto mark and has no stamp was never written by this file - it came with the CV. It read as
+  // "automatic", so the next run replaced the person's own figures. It is theirs: rows, title and place.
+  function isOwn(existing) {
+    if (!existing || existing[AUTO] != null || existing.type === 'bullets') return false;
+    var st = stamp();
+    if (st && st.hash != null && !st.own) return false;
+    return (Array.isArray(existing.items) ? existing.items : []).some(function (i) {
+      if (!i || typeof i !== 'object') return false;
+      var big = String((i.l != null ? i.l : i.b) || '').trim(), cap = String((i.v != null ? i.v : i.t) || '').trim();
+      return !!big && !!cap && big.charAt(0) !== '[' && cap.charAt(0) !== '[';
+    });
+  }
   function isEdited(existing) {
     if (!existing) return false;
+    if (isOwn(existing)) return true;
     var st = stamp();
     // PROOF-POINTS-LANG-001: the stamp outlives the section key; a block last written under
     // another ribbon carries the translation's lines, not the owner's edit
@@ -362,6 +376,9 @@
       var cv = secs.cv.slice();
       var at = -1; for (var i = 0; i < cv.length; i++) if (cv[i] && cv[i].id === ID) { at = i; break; }
       var existing = at >= 0 ? cv[at] : null;
+      // PROOF-POINTS-OWN-001: the mark travels in the stamp, so a translation and back does not turn it into ours
+      var own = isOwn(existing);
+      if (own && lang() === 'en') { injectCss(); writeStamp('en', hash(existing.items), true); return; }
       var edited = isEdited(existing);
       var changed = false;
 
@@ -378,7 +395,7 @@
         var w2 = firstSidebarIndex(cv);
         cv.splice(w2, 0, nx);
         if (w2 !== at) changed = true;
-        writeStamp(lang(), hash(nx.items || []));
+        writeStamp(lang(), hash(nx.items || []), own);
       } else {
         roleGapDefault();
         injectCss();
@@ -402,7 +419,7 @@
           if (want !== at) changed = true;
           writeStamp(lang(), hash(next.items || []));
         }
-        if (changed) { var w3 = cv.filter(function (s) { return s && s.id === ID; })[0]; if (w3) writeStamp(lang(), hash(w3.items || [])); }
+        if (changed) { var w3 = cv.filter(function (s) { return s && s.id === ID; })[0]; if (w3) writeStamp(lang(), hash(w3.items || []), own); }
       }
       if (!changed) return;
       secs.cv = cv;

@@ -178,7 +178,9 @@
             segInput(2, "Years", { flex: "0 1 90px" }),
             segInput(3, "Location", { flex: "0 1 110px" }),   // ROLE-LOCATION-001
             h("button", { onClick: function () { updateRow(i, { hr: ev.hr === false ? true : false }); }, title: ev.hr === false ? "Horizontal line OFF — click to show a line under the role" : "Horizontal line ON — click to hide", style: btn({ border: "1px solid " + (ev.hr === false ? "#bbb" : "#0a8"), color: ev.hr === false ? "#bbb" : "#0a8", fontWeight: 700, minWidth: 24 }) }, "—"),
-            h("button", { onClick: function () { var end = i + 1; while (end < rows.length && !(rows[end] && rows[end].grp)) end++; d({ items: rows.filter(function (x, j) { return j < i || j >= end; }) }); }, title: "Delete this role (and its bullets below)", style: btn({ border: "1px solid #e55", color: "#e55", fontSize: 10 }) }, "✕")
+            h("button", { onClick: function () { var end = i + 1; while (end < rows.length && !(rows[end] && rows[end].grp)) end++; d({ items: rows.filter(function (x, j) { return j < i || j >= end; }) }); }, title: "Delete this role (and its bullets below)", style: btn({ border: "1px solid #e55", color: "#e55", fontSize: 10 }) }, "✕"),
+            // ROLE-INTRO-001: the bold line under the role head (what the company does / what the job was). Empty = no line.
+            h("input", { value: ev.intro || "", onChange: function (x) { updateRow(i, { intro: x.target.value }); }, placeholder: "Intro line under the role (optional)", title: "One bold line between the role line and its bullets. Leave empty for none.", style: { flex: "1 1 100%", minWidth: 0, boxSizing: "border-box", fontSize: 11, fontWeight: 700, padding: 4, border: "1px solid #ddd", borderRadius: 3 } })
           );
         }
         // group sub-heading row — a single heading input + reorder/un-group/delete.

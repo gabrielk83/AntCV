@@ -24697,6 +24697,12 @@ async function generateDocx(payload) {
     ar: "Noto Sans Arabic",  // Arabic
     am: "Noto Sans Ethiopic" // Amharic / Ge'ez
   };
+  // PDF-HEAD-FONT-001 (2027-01-01): the PDF converter has no Segoe UI / Trebuchet MS and set the headings in Noto Serif,
+  // wider and taller (a three-line table header, page 1 over by a line). /generate-pdf asks for Arial, which it has.
+  // The .docx keeps the package font: Word has it.
+  if (payload._pdf === true) {
+    for (const k of ["mainHeadFont", "sidebarFont", "headerFont"]) if (/^(?:segoe ui|trebuchet ms)\b/i.test(String(style[k] || ""))) style[k] = "Arial";
+  }
   if (SCRIPT_FONT[lang]) {
     const sf = SCRIPT_FONT[lang];
     style.mainHeadFont = sf;
@@ -24930,7 +24936,7 @@ function mergeStyle(input, packageId, legacyAtsTier) {
       // ACADEMY-BALANCE-001 (2026-11-08): the role gap (renderExperience reads style.roleGap, px ->
       // DXA x15) was dropped here, so a payload could never set it; the academy export now spreads
       // free page-1 height over the role gaps as well as the section gaps.
-      k === "roleGap"
+      k === "roleGap" || k === "tableRowPad"   // FIT-TWO-PAGES-001
     ) {
       const n = Number(v);
       if (Number.isFinite(n) && n >= 0 && n <= 60) s[k] = n;
@@ -27607,7 +27613,7 @@ function renderSection(s, ctx, isSidebar) {
         if (gi === 0) {
           // head keeps the role identity (+ any client whole-role break)
         } else {
-          nr.title = ""; nr.company = ""; nr.years = "";
+          nr.title = ""; nr.company = ""; nr.years = ""; nr.intro = "";
           nr.page = Math.max(basePage + gi, g[0].p);   // strictly-increasing -> own CONT segment
         }
         expanded.push(nr);
@@ -28270,7 +28276,9 @@ function renderCvCycle(m, row, ctx, isSidebar, accentHex) {
   if (png) {
     try {
       const W = isSidebar ? ctx.sidebarW - 288 : ctx.mainW - 288;
-      const wpx = Math.max(240, Math.min(460, Math.floor(W / 15)));
+      // FIT-TWO-PAGES-001: the client asks for a smaller picture (0.6 - 1) when page 2 would run over
+      const k = Number(row.imgScale) >= 0.6 && Number(row.imgScale) < 1 ? Number(row.imgScale) : 1;
+      const wpx = Math.max(240, Math.round(k * Math.min(460, Math.floor(W / 15))));
       const rw = Number(row.pngW) || 572, rh = Number(row.pngH) || 400;
       const hpx = Math.round(wpx * rh / rw);
       const desc = (m.name ? m.name + ". " : "") + m.steps.map((x, i) => (i + 1) + " " + x.label + (x.detail ? ", " + x.detail : "")).join("; ");
@@ -28283,7 +28291,33 @@ function renderCvCycle(m, row, ctx, isSidebar, accentHex) {
   return renderLetterDiagram({ kind: "loop", name: "", steps: m.steps.slice(0, 5), note: [m.name, m.note].filter(Boolean).join(" ") }, ctx, isSidebar, accentHex);
 }
 __name(renderCvCycle, "renderCvCycle");
+// PROOF-POINTS-FIGURES-001 (owner 2027-01-01, full CV sample): the sidebar block "results in numbers" printed
+// "5 clients: price basis" on one line while the preview shows a large figure with a small caption under it
+// (antcv-proof-points-sidebar.js injectCss). Same shape here. null = not this block, or a row without both parts.
+function renderFigureRows(s, ctx, isSidebar) {
+  if (!isSidebar || String(s.id || "") !== "proof_points" || s.row_pages || !Array.isArray(s.items)) return null;
+  const { style } = ctx;
+  const part = (...v) => { for (const x of v) if (typeof x === "string" && x.trim()) return x.trim(); return ""; };
+  const rows = s.items
+    .filter((it, i) => it && typeof it === "object" && !it.grp && it.group === void 0 && !(s.hidden && s.hidden[i]) && it.hidden !== true && it.on !== false)
+    .map((it) => ({ big: part(it.b, it.l, it.label), cap: part(it.t, it.v, it.value) }))
+    .filter((r) => r.big || r.cap);
+  if (!rows.length || rows.some((r) => !r.big || !r.cap || r.big.length > 24)) return null;
+  const shading = { type: ShadingType.CLEAR, fill: style.sidebarBg, color: "auto" };
+  const font = style.sidebarBodyFont || style.sidebarFont;
+  const out = [];
+  rows.forEach((r) => {
+    out.push(new Paragraph({ spacing: { before: 70, after: 0 }, keepNext: true, keepLines: true, shading,
+      children: [new TextRun({ text: r.big, bold: true, color: style.sidebarHeadColor, size: 23, font })] }));
+    out.push(new Paragraph({ spacing: { before: 0, after: 30 }, keepLines: true, shading,
+      children: [new TextRun({ text: r.cap, color: style.sidebarTextColor, size: 16, font })] }));
+  });
+  return out;
+}
+__name(renderFigureRows, "renderFigureRows");
 function renderRichBlock(s, ctx, isSidebar) {
+  const __figures = renderFigureRows(s, ctx, isSidebar);
+  if (__figures) return __figures;
   const out = [];
   const { style, fs } = ctx;
   const items = Array.isArray(s.items) ? s.items : [];
@@ -28582,6 +28616,8 @@ function legacyCcHeader(header) {
 }
 __name(legacyCcHeader, "legacyCcHeader");
 function renderCompetencyTable(s, ctx) {
+  // FIT-TWO-PAGES-001: the cell padding above and below each row (px -> DXA x15). Default 130 DXA.
+  const __rowPadDxa = ctx.style && Number.isFinite(ctx.style.tableRowPad) ? Math.max(30, Math.min(200, Math.round(ctx.style.tableRowPad * 15))) : 130;
   const { style, fs } = ctx;
   const rows = Array.isArray(s.rows) ? s.rows : [];
   if (rows.length === 0) return [];
@@ -28664,7 +28700,7 @@ function renderCompetencyTable(s, ctx) {
         // CORECOMP-TABLE-CELL-PAD-001 (owner 2026-07-03): text sat on the cell
         // borders in the PDF; L/R 90 (6px) -> 150 (10px). Preview padding is
         // bumped to match (TABLE-WRAP-PARITY-001 kept).
-        margins: { top: 130, bottom: 130, left: 150, right: 300 },
+        margins: { top: __rowPadDxa, bottom: __rowPadDxa, left: 150, right: 300 },
         verticalAlign: VerticalAlign.CENTER,
         children: [new Paragraph({
           alignment: headerAlignT,
@@ -28700,7 +28736,7 @@ function renderCompetencyTable(s, ctx) {
         // CORECOMP-TABLE-CELL-PAD-001 (owner 2026-07-03): text sat on the cell
         // borders in the PDF; L/R 90 (6px) -> 150 (10px). Preview padding is
         // bumped to match (TABLE-WRAP-PARITY-001 kept).
-        margins: { top: 130, bottom: 130, left: 150, right: 300 },
+        margins: { top: __rowPadDxa, bottom: __rowPadDxa, left: 150, right: 300 },
         children: [new Paragraph({
           // TABLE-WRAP-PARITY-001: the preview renders the expertise cell
           // LEFT-aligned; the export's JUSTIFIED stretched word gaps into
@@ -28875,7 +28911,9 @@ function renderExperience(s, ctx) {
         .replace(/\b(?:present|nuv[æa]rende|nutid|ongoing|currently|current|now|p[åa]g[åa]ende)\b/gi, Y)
         .replace(/\s{2,}/g, " ").trim();
       const ys = out.match(/\b(?:19|20)\d{2}\b/g) || [];
-      if (ys.length >= 2 && ys[0] === Y && ys[ys.length - 1] === Y && out !== String(y).replace(/\s{2,}/g, " ").trim()) return String(y).replace(/\s{2,}/g, " ").trim();
+      // DATE-PRESENT-LAST-YEAR-001 (2027-01-01): the same role one New Year later printed "Nov 2026 - 2027", a
+      // closed role. A start this year OR last year keeps the open end.
+      if (ys.length >= 2 && Number(ys[0]) >= Number(Y) - 1 && ys[ys.length - 1] === Y && out !== String(y).replace(/\s{2,}/g, " ").trim()) return String(y).replace(/\s{2,}/g, " ").trim();
       return out;
     };
     const __yrsRaw = __scrubYears(role.years);
@@ -28944,6 +28982,22 @@ function renderExperience(s, ctx) {
     // with its content); a role genuinely taller than a page still splits, but
     // Gabriel's 3-bullet roles never are.
     const _hasResults = typeof role.results === "string" && role.results.trim().length > 0;
+    // ROLE-INTRO-001 (owner 2027-01-01, the Elma CV): one bold line under the role head. = preview renderRoleHead.
+    if (typeof role.intro === "string" && role.intro.trim()) {
+      out.push(new Paragraph({
+        spacing: { before: 20, after: 40, line: 252, lineRule: "auto" },
+        keepNext: _hasResults || Array.isArray(role.bullets) && role.bullets.some(Boolean),
+        keepLines: true,
+        children: [new TextRun({
+          text: role.intro.trim(),
+          bold: true,
+          color: style.mainTextColor,
+          size: pt2hp(fs.mainBody),
+          font: style.mainBodyFont,
+          ...paraCondenseOpts(s, "roles." + RI + ".intro")
+        })]
+      }));
+    }
     if (Array.isArray(role.bullets)) {
       const _bl = role.bullets.filter(Boolean);
       _bl.forEach((b, bi) => {
@@ -29201,6 +29255,8 @@ function renderSimpleList(s, ctx, isSidebar, italic) {
 }
 __name(renderSimpleList, "renderSimpleList");
 function renderLabeledList(s, ctx, isSidebar) {
+  const __figures = renderFigureRows(s, ctx, isSidebar);
+  if (__figures) return __figures;
   const { style, fs } = ctx;
   if (!Array.isArray(s.items)) return [];
   const out = [];
@@ -29399,7 +29455,8 @@ function renderEducation(s, ctx, isSidebar) {
     return Boolean(deg || sch);
   });
   const eduKey = /* @__PURE__ */ __name((deg, sch) => {
-    const words = String(deg || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean).slice(0, 3).join("");
+    // EDU-SECOND-DEGREE-001: the whole degree line, any alphabet. Three words dropped "B.Sc. i Y" after "B.Sc. i X".
+    const words = String(deg || "").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean).join("");
     const schoolPart = String(sch || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 10);
     return words + schoolPart;
   }, "eduKey");
@@ -30174,7 +30231,7 @@ __name(convertPdfToDocx, "convertPdfToDocx");
 //   sidebarW − 420 (= −28px), matching the preview. Verified in document.xml:
 //   3389 + 8517 = 11906, text left 120, origin 3509 = sidebarW(3929) − 420. The
 //   page-anchored bridge medallion is unaffected (sidebar-column, page-relative).
-var VERSION = "1.14.183-margin-main";
+var VERSION = "1.14.184-full-cv-two-pages";
 // AI-ACT-MARK-001 (EU AI Act Art. 50(2), Art. 111 transition to 2 Dec 2026):
 // machine-readable marking of AI-generated text in every DOCX, as custom
 // document properties. Interim layer under the visible AI notice footer
@@ -30417,7 +30474,7 @@ async function handleGeneratePdf(request, origin, env2) {
   let docxBuffer;
   const t0 = Date.now();
   try {
-    docxBuffer = await generateDocx({ ...payload, _workerVersion: VERSION });
+    docxBuffer = await generateDocx({ ...payload, _workerVersion: VERSION, _pdf: true });
   } catch (e) {
     console.error("[docx-worker] DOCX generation failed in /generate-pdf", e, e.stack);
     return json({ error: "docx_generation_failed", message: String(e.message || e) }, 500, origin, env2);

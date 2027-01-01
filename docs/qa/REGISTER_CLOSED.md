@@ -4,6 +4,26 @@ Finished rows and their evidence. Split out of `OPEN_REGISTER.md` on 2026-08-26.
 Nothing here needs a nightly slot; it is kept so a back-reference to an old row number still
 resolves. Row text is verbatim.
 
+## Row 171 — RUN-TESTS-FORCE-EXIT-COUNT-001 — CLOSED 2027-01-01 (cloud thread; owner go: "all of them"; `deploy.yml` + docx-worker `npm test`)
+
+_verified: 2027-01-01_
+
+**Last leg.** The flag is gone from the docx-worker, access-relay and demo-proxy lines in `deploy.yml` and from the docx-worker `npm test`. It was hiding tests there too: demo-proxy `model-table-freshness.test.mjs` ran 34 of its 60 tests with the flag on Node 22 (suite total 69-72 instead of 98). Without it: docx-worker 87, access-relay 160, demo-proxy 98, 0 fail, no hang. The `unit-tests` job has a 20 min limit so a hang fails.
+
+_History:_
+
+_verified: 2026-12-26_
+
+**2026-12-26.** desktop nightly: cause proven, runner fixed. `--test-force-exit` ends a file once the tests registered so far are done. A test registered after an `await` never runs, and a failing one still gives exit 0 (minimal repro, Node 24). On this tree it dropped 5 tests on every run: `bring-761` x3 and the skeleton pair x2 (all pass). Two files needed the flag: `prv004-procbusy` (endless poll) and the new `diagrams-default` (a 60 s race timer left by `ask()`; harmless in the app). Both now unref their timers; `scripts/run-tests.mjs` runs without the flag and fails a hang after 300 s (`RUN_TESTS_TIMEOUT_MS`). Count 2283 on 3 of 3 runs (2278 with the flag on the same tree). Guard: `scripts/tests/run-tests-late-failure.test.mjs`, 2 of 3 red before. **Open leg:** `deploy.yml` still passes the flag to the docx-worker, access-relay and demo-proxy suites (so does the docx-worker `npm test`). All 610 worker tests pass without it, but an edit to `deploy.yml` re-deploys the PWA, so it is left for the owner's word.
+
+_prev verified 2026-12-24_
+
+_OPEN (cloud routine 2026-12-24; test tooling, no code change)._
+
+**Found.** `node scripts/run-tests.mjs pwa` on one tree reported 2243 and then 2223 tests, 0 fail, exit 0 both times. The missing names differ per run and span several files. `--test-force-exit` is the suspect (not isolated): it ends the run before late results are reported. Run one file at a time without the flag, 299 of 300 files exit 0 with 2245 tests; `unit/prv004-procbusy.test.mjs` hangs on its watchdog timer (the reason for the flag) and passes with it. Not shown: whether a late FAILURE can be dropped the same way with exit 0.
+
+**To close.** Give `prv004-procbusy` its own forced exit (or unref the timer), drop the flag for the rest, and get the same count on 3 runs.
+
 ## Row 160 — PREVIEW-RESULTS-DERIVED-MISSING-001 — CLOSED 2026-12-29 (owner: "Match the export"; PWA `1.51.7468-preview-results`, PREVIEW-RESULTS-EXPORT-001)
 
 _verified: 2026-12-29_

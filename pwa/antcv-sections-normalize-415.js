@@ -15,7 +15,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.7508-full-cv-two-pages';
+  var VERSION = '1.51.7528-partial-overlap';
   if (window.__antcvSectionsNormalize === VERSION) return;
   window.__antcvSectionsNormalize = VERSION;
 
@@ -174,6 +174,16 @@
     var start = n.length ? Math.min.apply(null, n) : 0;
     var end = present ? 9999 : (n.length ? Math.max.apply(null, n) : start);
     return start + '-' + end;
+  }
+  // ROLE-PARTIAL-OVERLAP-001 (owner 2027-01-01): a role may only be dropped as a duplicate of another
+  // when the other one covers its years. "2017 - 2021" beside "2020 - 2025" overlaps, but dropping
+  // either deletes years from the CV. An undated role has no years to lose; an undated survivor
+  // cannot stand in for a dated role.
+  function _yrCovers(outer, inner) {
+    var o = _yrKey(outer).split('-').map(Number), n = _yrKey(inner).split('-').map(Number);
+    if (!n[0]) return true;
+    if (!o[0]) return false;
+    return o[0] <= n[0] && o[1] >= n[1];
   }
   // GEN-ID-CANON-MATCH-001 helper: same start year; ends equal, or one side is
   // open-ended (present/nu/至今 → 9999) while the other ends this year or last
@@ -485,6 +495,10 @@
           if (!ta || !tb || ta !== tb) continue; // ROLE-DECOMP-001: exact-title dup only (was containment)
           if (_companyKey(a.company) !== _companyKey(b.company)) continue; // COMPANY-VARIANT-KEY-001
           if (!overlap(a.years, b.years)) continue;
+          // ROLE-PARTIAL-OVERLAP-001: neither span covers the other = two stints, keep both. A VISIBLE
+          // role is dropped only for a survivor that covers it (the other order handles the reverse).
+          var __bCoversA = _yrCovers(b.years, a.years);
+          if (!__bCoversA && (a.on !== false || !_yrCovers(a.years, b.years))) continue;
         }
       }
       drop[i] = true;
@@ -509,7 +523,7 @@
   // (ROLE-DECOMP-001 dropped containment because it over-merged), so it deliberately
   // will not collapse a merged "X & Y" against a bare "X" or "Y". This pass enforces
   // the rule PRECISELY: when a role's title is an explicit "X & Y" merge and ANOTHER
-  // role's exact title equals X or Y (same company, overlapping years), the bare
+  // role's exact title equals X or Y (same company, years inside the merged span), the bare
   // COMPONENT is dropped and the merged role kept. It fires only on an explicit merge
   // (not generic containment), so "Product Manager" never swallows "Project Manager".
   // Covers the three the owner reported: "System Architect & Change Request Lead" ⊃
@@ -519,13 +533,13 @@
   function swallowMergedComponents(cv) {
     var xi = cv.findIndex(function (e) { return e && e.type === 'experience' && Array.isArray(e.roles); });
     if (xi < 0) return null;
-    // SWALLOW-BACK-TO-BACK-001 (nightly 2026-12-29): "Engineer 2017 - 2020" then "Engineer & Team Lead
-    // 2020 - 2025" is a promotion: two consecutive positions sharing only the boundary year. The merged
-    // role does not cover the other years, so dropping the component deleted them from the CV.
-    var backToBack = function (a, b) {
-      var ka = _yrKey(a).split('-').map(Number), kb = _yrKey(b).split('-').map(Number);
-      if (!ka[0] || !kb[0]) return false;
-      return (kb[0] < ka[0] && kb[1] === ka[0]) || (kb[0] === ka[1] && kb[1] > ka[1]);
+    // SWALLOW-BACK-TO-BACK-001 (nightly 2026-12-29) + ROLE-PARTIAL-OVERLAP-001 (owner 2027-01-01):
+    // "Engineer 2017 - 2020" then "Engineer & Team Lead 2020 - 2025" is a promotion, and so is
+    // 2017 - 2021 beside 2020 - 2025. The merged role does not cover the other years, so dropping the
+    // component deleted them from the CV. _yrLoose: "2022 - 2026" and "2022 - present" are one tenure.
+    var covers = function (m, c) {
+      if (_yrKey(m).split('-')[0] === '0') return true;            // undated merge: unchanged, still drops
+      return _yrCovers(m, c) || _yrLoose(m, c);
     };
     var nm = function (s) {
       s = String(s || '').toLowerCase();
@@ -557,7 +571,7 @@
         if (parts.indexOf(ct) < 0) continue;                       // exact component match only
         if (_companyKey(m.company) !== _companyKey(c.company)) continue;
         if (!overlap(m.years, c.years)) continue;
-        if (backToBack(m.years, c.years)) continue;
+        if (!covers(m.years, c.years)) continue;
         drop[j] = true;
         if (c.on !== false) m.on = true;              // component was visible → keep the merged visible
         if (!nbul(m) && nbul(c)) m.bullets = c.bullets; // never lose content if the merged had none

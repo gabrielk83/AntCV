@@ -4,6 +4,18 @@ Finished rows and their evidence. Split out of `OPEN_REGISTER.md` on 2026-08-26.
 Nothing here needs a nightly slot; it is kept so a back-reference to an old row number still
 resolves. Row text is verbatim.
 
+## ROLE-PARTIAL-OVERLAP-001 — CLOSED 2027-01-01 (owner request; follow-up to row 177; PWA `1.51.7528-partial-overlap`)
+
+_verified: 2027-01-01_
+
+**Found.** The two limits left open under row 177, both reproduced. (1) "Alpha Lead 2017 - 2021" beside "Alpha Lead & Beta Lead 2020 - 2025" lost the first role; so did the reverse order. (2) Two roles with the identical title at one company collapsed to one on any shared year, and the survivor was the later row, even when its span was the narrower one.
+
+**Fix.** `antcv-sections-normalize-415.js`: a visible role is dropped only when the survivor covers its years (`_yrCovers`), in `swallowMergedComponents` and in the exact-title branch of `dedupeRoles`. A component inside the merged span (owner case 2026-07-18) is still dropped; an exact duplicate still collapses, and the wider span survives.
+
+**Tests.** `merge-component-swallow.test.mjs`: 5 new cases, 4 red before, 10/10 after.
+
+**Limits.** A role already removed from a stored CV is not restored. A bare role dated inside an open-ended merged role ("2022 - 2024" in "2017 - present") is still shown beside it, as before. The id-based duplicate rules in `dedupeRoles` do not compare years and are unchanged.
+
 ## Row 171 — RUN-TESTS-FORCE-EXIT-COUNT-001 — CLOSED 2027-01-01 (cloud thread; owner go: "all of them"; `deploy.yml` + docx-worker `npm test`)
 
 _verified: 2027-01-01_

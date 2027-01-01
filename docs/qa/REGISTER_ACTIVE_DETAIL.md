@@ -3016,7 +3016,9 @@ unattended fix. Kept ACTIVE.
 
 ## Row 117 — CLUSTER-GLOBAL-SINGLE-JD-DOMINANCE-001
 
-_verified: 2026-12-26_
+_verified: 2027-01-01_
+
+**2027-01-01 (demand-seed, desktop, duplicate-run cross-check, read-only D1 SELECT):** `weight_sum ≥ 1` unchanged since 12-26: `photonics_eng` 20/20 (max jd_count 11), `pm_process` 20/20 (max 7), `consulting` 18/20 (max 2), `executive` 15/20 (max 1), `research_phd` 14/20 (max 2); other five 0/20. Owner design decision still owed.
 
 **2026-12-26 (demand-seed, desktop, read-only wrangler SELECT after the push):** `weight_sum ≥ 1`: `consulting` 18/20 (was 11/20 on 12-07), `photonics_eng` 20/20, `pm_process` 20/20, `executive` 15/20, `research_phd` 14/20; other five 0/20. The split grew for the first time since 11-22. Owner design decision still owed.
 
@@ -3686,3 +3688,17 @@ _OPEN (desktop nightly 2026-12-26; owner call, `deploy.yml` not changed)._
 **Proposed fix (owner).** In the `deploy-pwa` job, `actions/checkout` with `ref: main`: whichever job runs last then ships the newest main. A push that only touches `pwa/test/**` could also skip the deploy.
 
 **To close.** The fix is in `deploy.yml`, and two close pushes leave live equal to main. Until then compare live with `origin/main` after a push, not with the commit you pushed.
+
+---
+
+## Row 178 — TEST-CRLF-SLICE-001
+
+_verified: 2027-01-01_
+
+**Found 2027-01-01 (demand-seed, desktop Gabo-PC).** `node scripts/run-tests.mjs pwa` exits 1 on `c8401be7`: 2362 tests, 2354 pass, 1 fail, 7 skipped. The failure is `pwa/test/unit/full-cv-content-kept.test.mjs`, added by PR #431 (`56cde388`): `ReferenceError: dedupeEducation is not defined`.
+
+**Cause.** The test cuts the function out of `antcv-sections-normalize-415.js` with `indexOf('\n  }\n')`. On a CRLF checkout (`autocrlf=true`) that string is not found, so the cut is empty. Checked: the same test passes 4/4 against LF copies of the two sidecars. The product code is not at fault.
+
+**Effect.** All 4 tests in the file do not run on the desktop, and every desktop run that requires a green pwa suite sees red.
+
+**To close.** Add `.replace(/\r\n/g, '\n')` to the sources read in that file; the pwa suite is green on a CRLF checkout.

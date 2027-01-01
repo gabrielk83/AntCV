@@ -3649,20 +3649,6 @@ _SHIPPED 2026-12-24 (PUB-TITLE-YEAR-001; PWA `1.51.6967-pub-title-year` #412; do
 
 The third case prints a wrong title. The live worker is 1.14.177; not run against it.
 
-## Row 171 — RUN-TESTS-FORCE-EXIT-COUNT-001
-
-_verified: 2026-12-26_
-
-**2026-12-26.** desktop nightly: cause proven, runner fixed. `--test-force-exit` ends a file once the tests registered so far are done. A test registered after an `await` never runs, and a failing one still gives exit 0 (minimal repro, Node 24). On this tree it dropped 5 tests on every run: `bring-761` x3 and the skeleton pair x2 (all pass). Two files needed the flag: `prv004-procbusy` (endless poll) and the new `diagrams-default` (a 60 s race timer left by `ask()`; harmless in the app). Both now unref their timers; `scripts/run-tests.mjs` runs without the flag and fails a hang after 300 s (`RUN_TESTS_TIMEOUT_MS`). Count 2283 on 3 of 3 runs (2278 with the flag on the same tree). Guard: `scripts/tests/run-tests-late-failure.test.mjs`, 2 of 3 red before. **Open leg:** `deploy.yml` still passes the flag to the docx-worker, access-relay and demo-proxy suites (so does the docx-worker `npm test`). All 610 worker tests pass without it, but an edit to `deploy.yml` re-deploys the PWA, so it is left for the owner's word.
-
-_prev verified 2026-12-24_
-
-_OPEN (cloud routine 2026-12-24; test tooling, no code change)._
-
-**Found.** `node scripts/run-tests.mjs pwa` on one tree reported 2243 and then 2223 tests, 0 fail, exit 0 both times. The missing names differ per run and span several files. `--test-force-exit` is the suspect (not isolated): it ends the run before late results are reported. Run one file at a time without the flag, 299 of 300 files exit 0 with 2245 tests; `unit/prv004-procbusy.test.mjs` hangs on its watchdog timer (the reason for the flag) and passes with it. Not shown: whether a late FAILURE can be dropped the same way with exit 0.
-
-**To close.** Give `prv004-procbusy` its own forced exit (or unref the timer), drop the flag for the rest, and get the same count on 3 runs.
-
 ## Row 173 — CLUSTER-AI-RANK-BASIS-001
 
 _verified: 2026-12-26_
@@ -3677,7 +3663,13 @@ _OPEN (demand-seed run 2026-12-26; data question, no code change)._
 
 ## Row 175 — DEPLOY-STALE-OVERWRITE-001
 
-_verified: 2026-12-29_
+_verified: 2027-01-01_
+
+**2027-01-01 (cloud thread; owner go: "all of them").** FIXED in `deploy.yml`: the `deploy-pwa` checkout has `ref: main`, so a job that runs late ships the newest main, not its own commit. The Pages deploy message now names the commit that ships. Side effects: a re-run of an old run, or a manual run started from another branch, also ships main. Rollback = Cloudflare Pages, or a revert on main. Worker deploys are unchanged. Not done: skipping the deploy for pushes that only touch `pwa/test/**`. **Still owed (live-verify):** two close pushes leave live equal to main, then close.
+
+**Second deployer (found 2027-01-01, not changed).** Cloudflare Pages' Git integration also deploys production on every push to main, docs-only pushes included (`eecfe98` pushed 14:43:30Z, production deploy `1a8f525b` 14:43:33Z, no `deploy-pwa` run). A `pwa/` push therefore deploys twice. Left race: a `deploy-pwa` job that checked out main just before a newer push can finish after that push's Git deploy; the newer push's own `deploy-pwa` job then corrects it, if it touched `pwa/`. Keeping one deployer removes this (owner call).
+
+_prev verified 2026-12-29_
 
 **2026-12-29 (desktop nightly).** no new case: deploys since 12-26 left live = main. Workflow unchanged. Owner decision open.
 

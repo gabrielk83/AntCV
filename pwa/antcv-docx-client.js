@@ -1847,12 +1847,31 @@ function runAcademyBalance(payload) {
     if (!measure) return null;
     const r = af.balance(payload, measure, met);
     try { window.__antcvAcademyBalance = r; } catch (_) {}
-    if (!r || !r.gapPt) return r;
+    if (!r) return r;
+    // FIT-TWO-PAGES-001: the page-2 break, then the picture, then the gaps
+    if (r.breakRole > 0) {
+      const ex = payload.sections.find((s) => s && s.type === 'experience');
+      ex.roles = ex.roles.map((x, i) => {
+        if (!x) return x;
+        const c = { ...x }; delete c.page;
+        return i >= r.breakRole ? { ...c, page: 2 } : c;
+      });
+    }
+    if (r.diagramScale) {
+      payload.sections.forEach((s) => {
+        if (s && Array.isArray(s.items) && s.items.some((it) => it && it.dg === 'cycle')) s.items = s.items.map((it) => (it && it.dg === 'cycle' ? { ...it, imgScale: r.diagramScale } : it));
+      });
+    }
+    if (r.tablePadDxa) (payload.style || (payload.style = {})).tableRowPad = Math.round(r.tablePadDxa / 15 * 100) / 100;
+    if (!r.fits) { try { console.warn('[FIT-TWO-PAGES-001] the CV has more text than two pages hold (page 1 free ' + r.freePt + ' pt, page 2 free ' + r.free2Pt + ' pt)'); } catch (_) {} }
+    if (r.breakRole > 0 || r.diagramScale || r.tablePadDxa || r.gapPt < 0) { try { console.info('[FIT-TWO-PAGES-001] ' + JSON.stringify(r)); } catch (_) {} }
+    if (!r.gapPt) return r;
     const st = payload.style || (payload.style = {});
     const base = Number(st.mainSectionGap);
-    st.mainSectionGap = Math.min(60, Math.round(((Number.isFinite(base) ? base : 8) + r.gapPt / 0.75) * 10) / 10);
-    st.roleGap = Math.min(60, Math.round((af.BAL.baseRoleGapPt + r.gapPt) / 0.75 * 10) / 10);
-    try { console.info('[ACADEMY-BALANCE-001] page 1 ends ' + r.freePt + ' pt short; ' + r.gaps + ' gaps get +' + r.gapPt + ' pt'); } catch (_) {}
+    st.mainSectionGap = Math.max(0, Math.min(60, Math.round(((st.mainSectionGap != null && Number.isFinite(base) ? base : 8) + r.gapPt / 0.75) * 10) / 10));
+    const baseRole = st.roleGap != null && Number.isFinite(Number(st.roleGap)) ? Number(st.roleGap) * 0.75 : af.BAL.baseRoleGapPt;
+    st.roleGap = Math.max(0, Math.min(60, Math.round((baseRole + r.gapPt) / 0.75 * 10) / 10));
+    if (r.gapPt > 0) { try { console.info('[ACADEMY-BALANCE-001] page 1 ends ' + r.freePt + ' pt short; ' + r.gaps + ' gaps get +' + r.gapPt + ' pt'); } catch (_) {} }
     return r;
   } catch (_) { return null; }
 }
@@ -3124,6 +3143,8 @@ function normalizeSections(raw) {
             years: r.years || '',
             // ROLE-LOCATION-001: optional; omitted when empty so older workers see no change.
             ...(typeof r.location === 'string' && r.location.trim() ? { location: r.location.trim() } : {}),
+            // ROLE-INTRO-001: the line under the role head; omitted when empty.
+            ...(typeof r.intro === 'string' && r.intro.trim() && !/^\s*\[[^\]]*\]\s*$/.test(r.intro) ? { intro: r.intro.trim() } : {}),
             bullets: Array.isArray(r.bullets) ? r.bullets.map(String).filter(Boolean) : [],
             ...(pg >= 2 ? { page: pg } : {}),
             // OUTCOMES-MODE-001: per-role results line (set by

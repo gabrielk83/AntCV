@@ -56,7 +56,7 @@
  */
 (function (root) {
   'use strict';
-  var VERSION = '1.51.7468-preview-results';
+  var VERSION = '1.51.7508-full-cv-two-pages';
 
   // Mirror of pwa/gold-rules.json academy_format (test: academy-format.test.mjs).
   var RULES = {
@@ -960,16 +960,31 @@
     headBefore: 13.3, headBeforeTbl: 16.0, headToRole: 30.5, headToTbl: 34.4, headToText: 27.5,
     body: 14.7, bodyLine: 10.5, bodyGap: 10.2,
     bullet: 13.4, bulletLine: 10.5, bulletGap: 1.0,
-    tblHeadRow: 29.7, cell: 12.2, cellLine: 10.0, rowPad: 15.7,
+    tblHeadRow: 29.7, tblHeadLine: 12.7, cell: 12.2, cellLine: 10.0, rowPad: 15.7,
     roleHead: 16.3, roleWrap: 12.8, resultsGap: 9.9, roleGapAfter: 8.9,
     share: 0.6, maxGapPt: 10, minFreePt: 24,
     baseRoleGapPt: 6,                // worker default 120 DXA
+    // FIT-TWO-PAGES-001
+    intro: 15.4,                     // ROLE-INTRO-001: one line under the role head
+    contHead: 8.5,                   // space above the page-2 "(CONT.)" heading at the default section gap
+    rowGap: 7.2,                     // between rows of one block
+    diagram: 241, diagramPad: 8,     // the cycle picture at 460 px wide
+    safePt: 10, tightPt: 3.5,
+    tablePadDxa: 130,                // cell padding above and below a competency row; 50 is the tightest used here
+    // tried in this order: nothing but gaps / break, tighter table rows, then a smaller cycle picture
+    levels: [{ row: 0, pic: 1 }, { row: 4, pic: 1 }, { row: 8, pic: 1 }, { row: 8, pic: 0.9 }, { row: 8, pic: 0.8 }, { row: 8, pic: 0.7 }, { row: 8, pic: 0.6 }],
   };
   // measure(text, widthPx, fontPx, spacingPt) -> line count; condense / width keys the export
   // preflight wrote (item_condense in tenths of a point per character, item_scale in %) are applied.
+  // FIT-TWO-PAGES-001 (Gabriel 2027-01-01: "must keep 2 pages"): the page plan is measured on the preview, and a page-1
+  // column that runs over by a few lines puts an almost empty page before the hard page-2 break. balance() now also
+  // estimates page 2 and, when a page is over, returns the smallest change that fits both: tighter gaps (gapPt < 0),
+  // another role as the first on page 2 (breakRole), a smaller cycle picture (diagramScale). Nothing is removed.
   function balance(payload, measure, met) {
     if (!payload || !Array.isArray(payload.sections) || typeof measure !== 'function' || !met) return null;
-    var heads = 0, roles = 0, broke = false, bot = null, prev = null;
+    var num = function (v, d) { return v != null && v !== '' && isFinite(Number(v)) ? Number(v) : d; };
+    var st = payload.style || {};
+    var secAdj = (num(st.mainSectionGap, 14) - 14) * 0.75, roleAdj = (num(st.roleGap, 8) - 8) * 0.75;
     var fit = function (s, path) {
       var c = s && s.item_condense && Number(s.item_condense[path]);
       var k = s && s.item_scale && Number(s.item_scale[path]);
@@ -981,75 +996,148 @@
       return n > 0 ? n : 1;
     };
     var main = payload.sections.filter(function (s) { return s && s.on !== false && s.loc !== 'sidebar'; });
-    for (var i = 0; i < main.length && !broke; i++) {
-      var s = main[i];
-      if (s.row_pages && Object.keys(s.row_pages).length && s.type !== 'experience') return null;   // its own breaks: no estimate
-      var headed = !!(s.title && !s.headlineOff);
-      var top;                                   // top of this block's first content line
-      if (headed) {
-        var follow = s.type === 'experience' ? BAL.headToRole : s.type === 'table' ? BAL.headToTbl : BAL.headToText;
-        if (bot == null) top = BAL.top + BAL.firstHead;
-        else { top = bot + (prev === 'table' ? BAL.headBeforeTbl : BAL.headBefore) + follow; heads++; }
-      } else {
-        top = bot == null ? BAL.top : bot + BAL.bodyGap;
-      }
-      if (s.type === 'experience') {
-        var rs = (s.roles || []).filter(function (r) { return r && r.on !== false; });
-        var y = top;
-        for (var j = 0; j < rs.length; j++) {
-          var r = rs[j], RI = (s.roles || []).indexOf(r);
-          if (Number(r.page) >= 2) { broke = true; break; }
-          if (j > 0) y = bot + BAL.roleGapAfter;
-          var lineText = [r.title, r.company].filter(Boolean).join(' | ') + '    ' + String(r.years || '');
-          var by = y + BAL.roleHead + (lines(lineText, met.cellWpx, met.expSubPx, s, 'roles.' + RI + '.title') - 1) * BAL.roleWrap;
-          var lastTop = null;
-          (r.bullets || []).forEach(function (b, bi) {
-            var n = lines(bulletText(b), met.bulletWpx, met.bulletPx, s, 'roles.' + RI + '.bullets.' + bi);
-            bot = by + (n - 1) * BAL.bullet + BAL.bulletLine;
-            lastTop = by + (n - 1) * BAL.bullet;
-            by = by + n * BAL.bullet + BAL.bulletGap;
-          });
-          if (lastTop == null) bot = y + BAL.bulletLine;
-          if (typeof r.results === 'string' && r.results.trim()) {
-            var ry = bot + BAL.resultsGap;
-            var nr = lines('Results: ' + r.results, met.cellWpx, met.bulletPx, s, 'roles.' + RI + '.results');
-            bot = ry + (nr - 1) * BAL.bullet + BAL.bulletLine;
-          }
-          roles++;
-        }
-        prev = 'experience';
+    // page of a block's first row; 0 = its rows are split over pages (no estimate)
+    var startPage = function (s) {
+      var rp = s.row_pages && typeof s.row_pages === 'object' ? s.row_pages : {};
+      var ks = Object.keys(rp).filter(function (k) { return Number(rp[k]) >= 2; });
+      if (!ks.length) return Object.keys(rp).length ? 0 : 1;
+      var first = Math.max(num(rp['0'], 1), num(rp['items.0'], 1));
+      return first >= 2 ? first : 0;
+    };
+    var xi = -1, rs = [], b0 = -1, split = -1, k0;
+    for (k0 = 0; k0 < main.length; k0++) {
+      if (main[k0].type === 'experience') {
+        if (xi >= 0) return null;
+        xi = k0; rs = (main[k0].roles || []).filter(function (r) { return r && r.on !== false; });
+        rs.forEach(function (r, j) { if (b0 < 0 && Number(r.page) >= 2) b0 = j; });
         continue;
       }
-      if (s.type === 'table' && Array.isArray(s.rows)) {
-        var cw = met.tableCols ? met.tableCols(s) : [met.cellWpx * 0.3, met.cellWpx * 0.7];
-        var ty = top + BAL.tblHeadRow;
-        s.rows.slice(1).forEach(function (row, ri) {
-          var n = Math.max(lines(row[0], cw[0], met.tblCellPx, s, 'rows.' + (ri + 1) + '.0'), lines(row[1], cw[1], met.tblCellPx, s, 'rows.' + (ri + 1) + '.1'));
-          bot = ty + (n - 1) * BAL.cell + BAL.cellLine;
-          ty = ty + (n - 1) * BAL.cell + BAL.cellLine + BAL.rowPad;
-        });
-        if (s.rows.length < 2) bot = top + BAL.cellLine;
-        prev = 'table';
-        continue;
+      var sp = startPage(main[k0]);
+      if (b0 < 0 && split < 0) {
+        if (!sp) return null;                                    // its own breaks: no estimate
+        if (sp >= 2) { if (xi < 0) return null; split = k0; }
       }
-      var py = top, any = false;
-      var paras = Array.isArray(s.items)
-        ? s.items.filter(function (it, k) { return !(s.hidden && s.hidden[k]) && rowText(it).trim(); }).map(function (it) { return { t: rowText(it), k: s.items.indexOf(it) }; })
-        : (typeof s.content === 'string' && s.content.trim() ? [{ t: s.content, k: null }] : []);
-      paras.forEach(function (p) {
-        var n = lines(p.t, met.cellWpx, met.bodyPx, s, p.k == null ? 'content' : 'items.' + p.k);
-        if (any) py = bot + BAL.bodyGap;
-        bot = py + (n - 1) * BAL.body + BAL.bodyLine;
-        any = true;
-      });
-      if (any) prev = 'text';
     }
-    if (!broke || bot == null) return null;     // no forced page-2 break: page 1 is filled by the flow
-    var free = BAL.bottom - bot;
-    var gaps = heads + roles;
-    if (free < BAL.minFreePt || !gaps) return { usedToPt: Math.round(bot * 10) / 10, freePt: Math.round(free), gapPt: 0 };
-    var gapPt = Math.min(BAL.maxGapPt, BAL.share * free / gaps);
-    return { usedToPt: Math.round(bot * 10) / 10, freePt: Math.round(free), gaps: gaps, gapPt: Math.round(gapPt * 10) / 10 };
+    if (xi < 0 || (b0 < 0 && split < 0)) return null;             // no forced page-2 break: page 1 is filled by the flow
+    if (b0 === 0) return null;
+    var canSplit = b0 > 0;                                       // the break sits before a role (else before a later block)
+    var page2Ok = main.slice(xi + 1).every(function (s) { return startPage(s) !== 0; });
+
+    // The main column of one page: blocks = [{ s, from, to }] (roles from..to for the experience block).
+    function column(blocks, cont) {
+      var bot = null, prev = null, heads = 0, roles = 0, pics = 0, rows = 0;
+      blocks.forEach(function (bk) {
+        var s = bk.s;
+        var headed = !!(s.title && !s.headlineOff), top;
+        if (headed) {
+          var follow = s.type === 'experience' ? BAL.headToRole : s.type === 'table' ? BAL.headToTbl : BAL.headToText;
+          if (bot == null) { top = BAL.top + (cont ? BAL.contHead + follow : BAL.firstHead); if (cont) heads++; }
+          else { top = bot + (prev === 'table' ? BAL.headBeforeTbl : BAL.headBefore) + follow; heads++; }
+        } else {
+          top = bot == null ? BAL.top : bot + BAL.bodyGap;
+        }
+        if (s.type === 'experience') {
+          var y = top;
+          for (var j = bk.from; j < bk.to; j++) {
+            var r = rs[j], RI = (s.roles || []).indexOf(r);
+            if (j > bk.from) y = bot + BAL.roleGapAfter;
+            var lineText = [r.title, r.company].filter(Boolean).join(' | ') + '    ' + String(r.years || '');
+            var by = y + BAL.roleHead + (lines(lineText, met.cellWpx, met.expSubPx, s, 'roles.' + RI + '.title') - 1) * BAL.roleWrap;
+            if (typeof r.intro === 'string' && r.intro.trim()) {
+              var ni = lines(r.intro, met.cellWpx * 0.96, met.bulletPx, s, 'roles.' + RI + '.intro');   // bold: wider glyphs
+              by += BAL.intro + (ni - 1) * BAL.bullet;
+            }
+            var lastTop = null;
+            (r.bullets || []).forEach(function (b, bi) {
+              var n = lines(bulletText(b), met.bulletWpx, met.bulletPx, s, 'roles.' + RI + '.bullets.' + bi);
+              bot = by + (n - 1) * BAL.bullet + BAL.bulletLine;
+              lastTop = by + (n - 1) * BAL.bullet;
+              by = by + n * BAL.bullet + BAL.bulletGap;
+            });
+            if (lastTop == null) bot = by - BAL.roleHead + BAL.bulletLine;
+            if (typeof r.results === 'string' && r.results.trim()) {
+              var ry = bot + BAL.resultsGap;
+              var nr = lines('Results: ' + r.results, met.cellWpx, met.bulletPx, s, 'roles.' + RI + '.results');
+              bot = ry + (nr - 1) * BAL.bullet + BAL.bulletLine;
+            }
+            roles++;
+          }
+          prev = 'experience';
+          return;
+        }
+        if (s.type === 'table' && Array.isArray(s.rows)) {
+          var cw = met.tableCols ? met.tableCols(s) : [met.cellWpx * 0.3, met.cellWpx * 0.7];
+          var hpx = (met.tblHeadPx || met.tblCellPx) * 1.06;      // bold
+          var hn = (s.rows[0] || []).reduce(function (m, c, ci) { return Math.max(m, lines(c, cw[ci] || cw[0], hpx, s, 'rows.0.' + ci)); }, 1);
+          var ty = top + BAL.tblHeadRow + (hn - 1) * BAL.tblHeadLine;
+          s.rows.slice(1).forEach(function (row, ri) {
+            var n = Math.max(lines(row[0], cw[0], met.tblCellPx, s, 'rows.' + (ri + 1) + '.0'), lines(row[1], cw[1], met.tblCellPx, s, 'rows.' + (ri + 1) + '.1'));
+            bot = ty + (n - 1) * BAL.cell + BAL.cellLine;
+            ty = ty + (n - 1) * BAL.cell + BAL.cellLine + BAL.rowPad;
+          });
+          rows += s.rows.length;
+          if (s.rows.length < 2) bot = top + BAL.cellLine;
+          prev = 'table';
+          return;
+        }
+        var py = top, any = false;
+        var paras = Array.isArray(s.items)
+          ? s.items.map(function (it, k) { return { t: rowText(it), k: k, pic: it && it.dg === 'cycle' }; }).filter(function (p) { return !(s.hidden && s.hidden[p.k]) && p.t.trim(); })
+          : (typeof s.content === 'string' && s.content.trim() ? [{ t: s.content, k: null }] : []);
+        if (s.flow === 'inline' && paras.length) paras = [{ t: paras.map(function (p) { return p.t; }).join(' \u00B7 '), k: paras[0].k }];
+        paras.forEach(function (p) {
+          if (any) py = bot + (cont ? BAL.rowGap : BAL.bodyGap);
+          if (p.pic) { bot = py + BAL.diagramPad + BAL.diagram; pics++; any = true; return; }
+          var n = lines(p.t, met.cellWpx, met.bodyPx, s, p.k == null ? 'content' : 'items.' + p.k);
+          bot = py + (n - 1) * BAL.body + BAL.bodyLine;
+          any = true;
+        });
+        if (any) prev = 'text';
+      });
+      if (bot == null) return null;
+      return { free: BAL.bottom - bot - heads * secAdj - roles * roleAdj, gaps: heads + roles, pics: pics, rows: rows };
+    }
+    var pages = function (b) {
+      var one = main.slice(0, xi).map(function (s) { return { s: s }; }), two = [];
+      one.push({ s: main[xi], from: 0, to: canSplit ? b : rs.length });
+      if (canSplit) two.push({ s: main[xi], from: b, to: rs.length });
+      main.slice(xi + 1).forEach(function (s, i) { (canSplit || xi + 1 + i >= split ? two : one).push({ s: s }); });
+      return [column(one, false), page2Ok ? column(two, true) : null];
+    };
+    var r1 = function (v) { return Math.round(v * 10) / 10; };
+    var cur = pages(b0), p1 = cur[0], p2 = cur[1];
+    if (!p1) return null;
+    var out = { usedToPt: r1(BAL.bottom - p1.free), freePt: Math.round(p1.free), gaps: p1.gaps, gapPt: 0, fits: true };
+    if (p2) out.free2Pt = Math.round(p2.free);
+    var widen = function (a, b) {
+      if (!canSplit || a.free < BAL.minFreePt || !a.gaps) return 0;
+      var g = Math.min(BAL.maxGapPt, BAL.share * a.free / a.gaps);
+      if (b && b.gaps) g = Math.min(g, (b.free - BAL.safePt) / b.gaps);      // page 2 takes the same gaps
+      return Math.max(0, r1(g));
+    };
+    if (p1.free >= BAL.safePt && (!p2 || p2.free >= BAL.safePt)) { out.gapPt = widen(p1, p2); return out; }
+    var order = [b0];
+    if (canSplit && p2) for (var d = 1; d < rs.length; d++) { if (b0 - d >= 1) order.push(b0 - d); if (b0 + d < rs.length) order.push(b0 + d); }
+    for (var li = 0; li < BAL.levels.length; li++) {
+      var lv = BAL.levels[li], was = li ? BAL.levels[li - 1] : lv;
+      for (var oi = 0; oi < order.length; oi++) {
+        var c = oi ? pages(order[oi]) : cur, a = c[0], z = c[1];
+        if (!a) continue;
+        var save = function (x, l) { return x ? x.pics * BAL.diagram * (1 - l.pic) + x.rows * l.row : 0; };
+        if (li && save(a, lv) === save(a, was) && save(z, lv) === save(z, was)) continue;      // nothing of that kind here
+        var need = function (x) { return x ? (BAL.safePt - x.free - save(x, lv)) / Math.max(1, x.gaps) : 0; };
+        var t = Math.max(0, need(a), need(z));
+        if (t > BAL.tightPt) continue;
+        out.gapPt = t > 0 ? -Math.ceil(t * 10) / 10 : (li ? 0 : widen(a, z));
+        if (oi) out.breakRole = (main[xi].roles || []).indexOf(rs[order[oi]]);
+        if (lv.row && (a.rows || (z && z.rows))) out.tablePadDxa = BAL.tablePadDxa - lv.row * 10;
+        if (lv.pic < 1 && (a.pics || (z && z.pics))) out.diagramScale = lv.pic;
+        out.usedToPt = r1(BAL.bottom - a.free); out.freePt = Math.round(a.free); if (z) out.free2Pt = Math.round(z.free); out.gaps = a.gaps;
+        return out;
+      }
+    }
+    out.fits = false;                                            // too much text for two pages: nothing is changed
+    return out;
   }
 
   // The same content rules for the PREVIEW (antcv-academy-preview.js hides DOM, never storage):

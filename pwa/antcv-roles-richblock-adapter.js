@@ -27,7 +27,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.7468-preview-results';
+  var VERSION = '1.51.7508-full-cv-two-pages';
 
   // ROLE-LOCATION-001 (EXEC-LINEAR step 2, 2026-09-27): a role carries an optional
   // `location` (4th segment). The role LINE has two formats, stored in
@@ -249,6 +249,16 @@
     var hasRealRole = roles.some(function (r) { return r && typeof r === 'object' && !isPlaceholderRole(r); });
     var items = [];
     var view = (forEditor || (opts && opts.raw)) ? null : viewForRoles(roles);
+    var ec = null;
+    try { ec = (!forEditor && !(opts && opts.raw) && window.AntcvAcademyPreview && typeof window.AntcvAcademyPreview.earlier === 'function') ? window.AntcvAcademyPreview.earlier() : null; } catch (_) {}
+    var storedRoles = null;
+    var storedRi = function (r) {
+      if (!storedRoles) {
+        storedRoles = [];
+        try { storedRoles = (JSON.parse(lsGet('sections') || '{}').cv || []).filter(function (s) { return s && s.type === 'experience' && Array.isArray(s.roles); })[0].roles; } catch (_) {}
+      }
+      return storedIndex(storedRoles, roles[r]);
+    };
     var label = sec._resultsLabel || (!forEditor && RESULTS_LABEL[outLang()]) || 'Results:';
     for (var r = 0; r < roles.length; r++) {
       var role = roles[r];
@@ -275,6 +285,7 @@
       ];
       items.push({
         grp: true, roleHead: true, seg: seg,
+        intro: typeof role.intro === 'string' ? role.intro : '',   // ROLE-INTRO-001: one line under the role head
         hr: role.roleLineHr !== false,       // horizontal line under role line (default on)
         _rid: role.id != null ? role.id : ('r' + r), _ri: r,
         _key: 'roles.' + r,                  // stable roles-path key for CJLR (worker honours it)
@@ -295,6 +306,9 @@
         items.push({ b: label, t: results,
           _rid: role.id, _ri: r, _results: true, _key: 'roles.' + r + '.results' });
       }
+      // EARLIER-CAREER-PREVIEW-001: the export folds the roles past the page budget into one summary entry after
+      // the last full role. Drawn here as one read-only row (no head marker: it travels with the role above it).
+      if (ec && storedRi(r) === ec.after) items.push({ grp: true, roleHead: true, _earlier: ec, seg: [], _key: 'earlier-career' });
     }
     // Preserve the section identity/props; only swap the shape the renderer reads.
     var out = {};
@@ -324,7 +338,7 @@
     var cur = null;
     // Fields the role LINE / bullets own here — everything else on the orig role
     // is carried through untouched.
-    var OWNED = { title: 1, company: 1, years: 1, location: 1, bullets: 1, bulletMeta: 1, results: 1, roleLineStyle: 1, roleLineHr: 1, page: 1, on: 1 };
+    var OWNED = { title: 1, company: 1, years: 1, location: 1, bullets: 1, bulletMeta: 1, results: 1, intro: 1, roleLineStyle: 1, roleLineHr: 1, page: 1, on: 1 };
     function startRole(it) {
       var base = (it && it._rid != null && byId[it._rid]) ? byId[it._rid] : null;
       var role = {};
@@ -352,6 +366,10 @@
         role.company = '';
         role.years = '';
       }
+      // ROLE-INTRO-001: written only when set, so a role without one keeps its shape. An item that does not
+      // know the field (an older caller) leaves the stored line alone.
+      if (it && typeof it.intro === 'string') { if (it.intro) role.intro = it.intro; }
+      else if (base && base.intro) role.intro = base.intro;
       if (it && it.hr === false) role.roleLineHr = false;
       if (it && it.page) role.page = it.page;
       role.on = !(it && it.on === false);
@@ -393,6 +411,7 @@
       else if (field === 'company') role.company = value;
       else if (field === 'years') role.years = value;
       else if (field === 'location') role.location = value;   // ROLE-LOCATION-001
+      else if (field === 'intro') role.intro = value;         // ROLE-INTRO-001
       else return null;
     } else if (it._results) {
       role.results = value;
@@ -423,6 +442,7 @@
       if (field === 'company') return ['roles', ri, 'company'];
       if (field === 'years') return ['roles', ri, 'years'];
       if (field === 'location') return ['roles', ri, 'location'];   // ROLE-LOCATION-001
+      if (field === 'intro') return ['roles', ri, 'intro'];         // ROLE-INTRO-001
       return null;
     }
     // the label is not content: an edit on it must not overwrite the Results text
@@ -443,6 +463,18 @@
   function renderRoleHead(React, ctx, row, i) {
     var h = React.createElement;
     var B = ctx.B, T = ctx.T, k = ctx.k || {}, s = ctx.s, exp = ctx.exp;
+    if (row._earlier) {
+      var ec = row._earlier, ink = k.mainSubHeadColor || s;
+      return h('div', { 'data-antcv-row-path': 'items.' + i, 'data-antcv-rowkey': 'earlier-career', 'data-antcv-earlier-career': '1',
+        title: 'Older roles, summarised as in the export. Edit them in the experience panel.',
+        style: { marginTop: 6, marginBottom: 2, fontFamily: T, fontSize: exp } },
+        ec.title ? h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', borderBottom: cphPkg() ? undefined : '1px solid ' + ink, marginBottom: 2 } },
+          h('span', { style: { fontWeight: 700, color: ink } }, ec.title),
+          h('span', { style: { color: k.mainYearColor || '#595959', whiteSpace: 'nowrap' } }, ec.years)) : null,
+        ec.lines.map(function (t, n) {
+          return h('p', { key: n, style: { margin: '4px 0 3px', paddingLeft: k.bulletIndent || 24, textIndent: -((k.bulletIndent || 24) - 3), lineHeight: 1.35 } }, (k.bulletChar || '\u25AA') + '\u2002', t);
+        }));
+    }
     var segs = Array.isArray(row.seg) ? row.seg : [];
     var roleSeg = segs[0] || {}, compSeg = segs[1] || {}, yearSeg = segs[2] || {}, locSeg = segs[3] || {};
     var subColor = k.mainSubHeadColor || s;
@@ -503,6 +535,12 @@
       meta ? ')' : ''
     );
     var hrNode = (row.hr !== false && !cphPkg()) ? h('div', { style: { borderBottom: '1px solid ' + subColor, margin: '2px 0 2px' } }) : null;
+    // ROLE-INTRO-001 (owner 2027-01-01, the Elma CV): what the company does / what the job was, bold, one line.
+    // Part of the head row: it moves to the next page with its role. = docx-worker renderExperience.
+    var introNode = (row.intro && String(row.intro).trim()) ? h('div', {
+      'data-antcv-role-intro': '1',
+      style: { fontSize: exp, fontWeight: 700, fontFamily: T, color: ctx.O || '#111111', lineHeight: 1.25, margin: '1px 0 2px' }
+    }, h(B, { path: ['items', i, 'intro'], value: row.intro, placeholder: '' })) : null;
     return h('div', {
       'data-antcv-row-path': 'items.' + i, 'data-antcv-role-head': '1',
       // stamp the role-head key so item-align / section-align can move it via the
@@ -511,7 +549,8 @@
       style: { marginTop: 0 === i ? 0 : 6, marginBottom: 2 }
     },
       h('div', { 'data-antcv-role-line': '1', style: { display: 'flex', justifyContent: JC, flexWrap: wrap ? 'wrap' : 'nowrap', gap: wrap ? '0 4px' : 4, alignItems: 'baseline' } }, left, right),
-      hrNode
+      hrNode,
+      introNode
     );
   }
 

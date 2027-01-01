@@ -1,4 +1,4 @@
-const CACHE = 'antcv-1.51.7468-preview-results';
+const CACHE = 'antcv-1.51.7508-full-cv-two-pages';
 const SHELL = [
   './manifest.json',
   './antcv-debug-logger.js',

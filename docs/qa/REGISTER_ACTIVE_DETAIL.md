@@ -3667,6 +3667,8 @@ _verified: 2027-01-01_
 
 **2027-01-01 (cloud thread; owner go: "all of them").** FIXED in `deploy.yml`: the `deploy-pwa` checkout has `ref: main`, so a job that runs late ships the newest main, not its own commit. The Pages deploy message now names the commit that ships. Side effects: a re-run of an old run, or a manual run started from another branch, also ships main. Rollback = Cloudflare Pages, or a revert on main. Worker deploys are unchanged. Not done: skipping the deploy for pushes that only touch `pwa/test/**`. **Still owed (live-verify):** two close pushes leave live equal to main, then close.
 
+**Second deployer (found 2027-01-01, not changed).** Cloudflare Pages' Git integration also deploys production on every push to main, docs-only pushes included (`eecfe98` pushed 14:43:30Z, production deploy `1a8f525b` 14:43:33Z, no `deploy-pwa` run). A `pwa/` push therefore deploys twice. Left race: a `deploy-pwa` job that checked out main just before a newer push can finish after that push's Git deploy; the newer push's own `deploy-pwa` job then corrects it, if it touched `pwa/`. Keeping one deployer removes this (owner call).
+
 _prev verified 2026-12-29_
 
 **2026-12-29 (desktop nightly).** no new case: deploys since 12-26 left live = main. Workflow unchanged. Owner decision open.

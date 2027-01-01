@@ -29,6 +29,7 @@ var ta=Object.defineProperty;var na=($,B,oe)=>B in $?ta($,B,{enumerable:!0,confi
 .awb .awb-dot{position:absolute;top:5px;left:calc(50% + 9px);min-width:18px;height:18px;border-radius:9px;background:#b53a1e;color:#fff;font-size:12px;line-height:18px;text-align:center;padding:0 4px}
 .awb-ask{margin:6px 12px 8px;display:flex;gap:8px;align-items:center;border-radius:26px;background:var(--paper);border:2px solid var(--teal);padding:3px 4px 3px 16px}
 .awb-ask textarea{flex:1;border:0;outline:0;background:none;resize:none;padding:9px 0;height:42px;max-height:120px;font-size:16px;line-height:1.4}
+.awb .awb-ask textarea:focus-visible,.awb .awb-in input:focus-visible{outline:none}.awb-ask:focus-within,.awb-in:focus-within{outline:3px solid var(--aqua);outline-offset:1px}
 .awb .awb-send{width:44px;height:44px;border-radius:22px;background:var(--teal);color:#fff;display:grid;place-items:center;flex:none}
 .awb-card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:10px;width:100%;display:block}
 .awb button.awb-card{background:var(--paper);border:1px solid var(--line);padding:14px 16px;margin-bottom:10px}

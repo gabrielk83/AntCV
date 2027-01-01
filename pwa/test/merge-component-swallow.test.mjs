@@ -120,3 +120,49 @@ test('a component inside the merged span is still dropped (owner case 2026-07-18
   assert.ok(!keepsBare('2020', '2020 - 2025'), 'single boundary year inside the merged span');
   assert.ok(!keepsBare('2017 - 2020', '2017 - 2020'), 'same span');
 });
+
+// ROLE-PARTIAL-OVERLAP-001 (owner 2027-01-01): a role may only be dropped when the survivor covers its
+// years. Two bystander roles keep the section out of the "degraded, rebuild from personalInfo" path.
+const BYSTANDERS = [
+  { id: 'x1', title: 'Product Manager', company: 'Delta Inc', years: '2012 - 2014', on: true, bullets: ['x'] },
+  { id: 'x2', title: 'Site Engineer', company: 'Omega Ltd', years: '2008 - 2011', on: true, bullets: ['x'] },
+];
+const acme = (roles) => {
+  const r = runSidecar([...roles, ...BYSTANDERS]);
+  assert.equal(r.after1, r.after2, 'stable on a second pass');
+  return r.roles.filter((x) => nm(x.company) === 'acme corp').map((x) => `${x.title} ${x.years}${x.on === false ? ' (hidden)' : ''}`).sort();
+};
+const solo = (id, years, extra) => ({ id, title: 'Alpha Lead', company: 'Acme Corp', years, on: true, bullets: ['work ' + id], ...extra });
+
+test('a component that only partly overlaps the merged role is kept', () => {
+  assert.ok(keepsBare('2017 - 2021', '2020 - 2025'), 'component starts earlier');
+  assert.ok(keepsBare('2020 - 2025', '2017 - 2021'), 'component ends later');
+  assert.ok(keepsBare('2017 - 2025', '2019 - 2021'), 'component is wider than the merged role');
+  assert.ok(keepsBare('2020 - present', '2017 - 2021'), 'open-ended component');
+  assert.ok(keepsBare('2017 - 2021', '2020 - present'), 'open-ended merged role');
+});
+
+test('one tenure written "- present" and "- this year" is still swallowed', () => {
+  const y = new Date().getFullYear();
+  assert.ok(!keepsBare(`${y - 4} - present`, `${y - 4} - ${y}`));
+});
+
+test('identical titles: two stints that do not cover each other are both kept, in either order', () => {
+  for (const [a, b] of [['2017 - 2020', '2020 - 2025'], ['2017 - 2021', '2020 - 2025'], ['2017 - 2021', '2020 - present']]) {
+    const want = [`Alpha Lead ${a}`, `Alpha Lead ${b}`].sort();
+    assert.deepEqual(acme([solo('a', a), solo('b', b)]), want, `${a} then ${b}`);
+    assert.deepEqual(acme([solo('b', b), solo('a', a)]), want, `${b} then ${a}`);
+  }
+});
+
+test('identical titles: a real duplicate still collapses, and the wider span survives in either order', () => {
+  assert.deepEqual(acme([solo('a', '2017 - 2020'), solo('b', '2017 - 2020')]), ['Alpha Lead 2017 - 2020']);
+  assert.deepEqual(acme([solo('a', '2017 - 2020'), solo('b', '2017 - 2025')]), ['Alpha Lead 2017 - 2025']);
+  assert.deepEqual(acme([solo('b', '2017 - 2025'), solo('a', '2017 - 2020')]), ['Alpha Lead 2017 - 2025']);
+  assert.deepEqual(acme([solo('a', '2017 - 2020'), solo('b', '')]), ['Alpha Lead 2017 - 2020'], 'the dated twin survives');
+});
+
+test('identical titles: a hidden stint with other years does not replace the visible one', () => {
+  assert.deepEqual(acme([solo('a', '2017 - 2021'), solo('b', '2020 - 2025', { on: false })]),
+    ['Alpha Lead 2017 - 2021', 'Alpha Lead 2020 - 2025 (hidden)']);
+});

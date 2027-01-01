@@ -58,11 +58,12 @@
   if (window.__antcvVersionOverrideInstalled) return;
   window.__antcvVersionOverrideInstalled = '1.40.288';
 
-  const TARGET_VERSION = '1.51.7468-preview-results';
+  const TARGET_VERSION = '1.51.7488-partial-overlap';
 
   // The set of stale version tokens we'll rewrite in DOM text and
   // console output. Add older versions here as needed.
   const STALE_VERSIONS = [
+    '1.51.7468-preview-results',
     '1.51.7448-swallow-back-to-back',
     '1.51.7428-gen-screen',
     '1.51.7409-list-by-settings',

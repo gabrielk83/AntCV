@@ -19887,6 +19887,8 @@ window.__antcvTxtSame =
                               // translated string is neither empty, a known English
                               // pin, nor a bullet copycat, so it falls through to
                               // role.results verbatim (numbers preserved by the prompt).
+                              // ROLE-INTRO-001: the line under the role head
+                              n(["roles", ri, "intro"], r.intro);
                               n(["roles", ri, "results"], r.results);
                               // TRANSLATE-RR-PIN-001 (owner 2026-07-11): when role.results
                               // is EMPTY the preview/export Results line comes from the

@@ -229,3 +229,16 @@ test('PROOF-POINTS-LANG-001c: for 10 s after a pass the belt follows the pass ta
   assert.deepEqual(pp.items.map((i) => [i.b, i.t]), enBlock.items.map((i) => [i.b, i.t]), 'DA mode: the translated lines are kept, not rebuilt from the EN kernel');
   assert.equal(JSON.parse(mm.get('antcv:proofPointsAuto')).lang, 'da');
 });
+
+test('PROOF-POINTS-OWN-001: rows that came with the CV (no auto mark, no stamp) are kept, in EN and after DA and back', () => {
+  const mine = { id: 'proof_points', type: 'labeled_list', loc: 'sidebar', on: true, title: 'Results in numbers', items: [{ l: '5 clients', v: 'price basis rebuilt' }, { l: '12 launches', v: 'from brief to shelf' }] };
+  const seed = Object.assign({}, base, { sections: JSON.stringify({ cv: [{ id: 'tools', type: 'labeled_list', loc: 'sidebar', on: true, items: [{ l: 'Software', v: 'Jira' }] }, mine], cl: [] }) });
+  const { api, m } = load(seed);
+  const pp = () => JSON.parse(m.get('sections')).cv.find((s) => s.id === 'proof_points');
+  api.run(); api.run();
+  assert.deepEqual(pp(), mine);
+  m.set('language', JSON.stringify('da')); api.run();
+  assert.deepEqual(pp().items, mine.items);
+  m.set('language', JSON.stringify('en')); api.run();
+  assert.deepEqual(pp().items, mine.items, 'still the person\'s rows, not the kernel lines');
+});

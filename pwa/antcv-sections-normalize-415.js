@@ -15,7 +15,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.7488-partial-overlap';
+  var VERSION = '1.51.7528-partial-overlap';
   if (window.__antcvSectionsNormalize === VERSION) return;
   window.__antcvSectionsNormalize = VERSION;
 
@@ -1904,8 +1904,9 @@
     return changed ? out : null;
   }
 
-  // (b) education: drop a GPA-bearing degree when a no-GPA entry of the SAME base degree
-  //     exists (owner shows GPA hidden), and drop a standalone B.Sc when the combined
+  // (b) education: drop a GPA-bearing degree when a no-GPA entry of the SAME degree
+  //     exists (EDU-SECOND-DEGREE-001, 2027-01-01: same degree AND subject; the key used to be the
+  //     first two words, so "B.Sc. in Physics" deleted "B.Sc. in Electronics" from the stored CV) (owner shows GPA hidden), and drop a standalone B.Sc when the combined
   //     "B.Sc … & B.Sc …" entry covers it. Verified on his real 8-item set → the desired
   //     4 (MBA, M.Sc. Electrical, B.Sc. Physics & Electrical [combined], FVU Dansk).
   function dedupeEducation(cv) {
@@ -1924,24 +1925,34 @@
         if (i === combIdx || !it) return;
         var d = norm(it.deg);
         if (/^b ?sc\b/.test(d)) {
-          var subj = (d.replace(/^b ?sc/, '').replace(/and electronic|engineering/g, '').trim().split(' ')[0]) || '';
-          if (subj && comb.indexOf(subj) >= 0) drop[i] = 1;
+          // EDU-SECOND-DEGREE-001: skip the connective ("B.Sc. in X" used to match on "in") and match whole words
+          var subj = (d.replace(/^b ?sc/, '').replace(/and electronic|engineering/g, '').replace(/^\s*(in|i|of|af)\s+/, '').trim().split(' ')[0]) || '';
+          if (subj && comb.split(' ').indexOf(subj) >= 0) drop[i] = 1;
         }
       });
     }
-    var groups = {};
+    // EDU-SECOND-DEGREE-001: a twin is the same kind of degree, in the same subject, from a school that does
+    // not contradict it. Without a GPA on either side only an identical line is a twin.
+    var uni = function (d) { return String(d == null ? '' : d).toLowerCase().replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\b([bm]) ?sc\b/g, '$1sc').replace(/\b(ph) ?d\b/g, 'phd').replace(/\s+/g, ' ').trim(); };
+    var words = function (d) { return uni(d).split(' ').filter(function (w) { return w && !/^(in|i|of|af|and|og|the|gpa)$/.test(w); }); };
+    var within = function (a, b) { return a.every(function (w) { return b.indexOf(w) >= 0; }); };
+    var twin = function (x, y) {
+      var a = words(x.deg), b = words(y.deg);
+      if (!a.length || !b.length) return false;
+      var sa = words(x.sch), sb = words(y.sch);
+      if (sa.length && sb.length && !within(sa, sb) && !within(sb, sa)) return false;
+      if (uni(x.deg) === uni(y.deg)) return true;
+      if (!hasGpa(x) && !hasGpa(y)) return false;
+      if (a[0] !== b[0] || (a.length === 1) !== (b.length === 1)) return false;
+      return within(a, b) || within(b, a);
+    };
     items.forEach(function (it, i) {
       if (drop[i] || !it) return;
-      var key = norm(it.deg).split(' ').slice(0, 2).join(' ');
-      (groups[key] = groups[key] || []).push(i);
-    });
-    Object.keys(groups).forEach(function (k) {
-      var idxs = groups[k];
-      if (idxs.length < 2) return;
-      var keepI = -1;
-      for (var j = 0; j < idxs.length; j++) { if (!hasGpa(items[idxs[j]])) { keepI = idxs[j]; break; } }
-      if (keepI < 0) keepI = idxs[0];
-      idxs.forEach(function (i) { if (i !== keepI) drop[i] = 1; });
+      for (var j = i + 1; j < items.length; j++) {
+        if (drop[j] || !items[j] || !twin(it, items[j])) continue;
+        if (hasGpa(it) && !hasGpa(items[j])) { drop[i] = 1; return; }
+        drop[j] = 1;
+      }
     });
     if (!Object.keys(drop).length) return null;
     var kept = items.filter(function (_, i) { return !drop[i]; });

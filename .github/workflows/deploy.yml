@@ -89,6 +89,10 @@ jobs:
 
   unit-tests:
     runs-on: ubuntu-latest
+    # No --test-force-exit in this job: it drops every test registered after an
+    # await and still exits 0 (RUN-TESTS-FORCE-EXIT-COUNT-001). A test file that
+    # leaves a timer open now hangs; this limit turns the hang into a failure.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -102,12 +106,12 @@ jobs:
         run: node scripts/run-tests.mjs pwa
       - name: DOCX worker unit tests (.test.mjs suite) + full render V&V diags
         run: |
-          node --test --test-force-exit workers/docx-worker/test/*.test.mjs
+          node --test workers/docx-worker/test/*.test.mjs
           node scripts/run-docx-diags.mjs
       - name: Access-relay unit tests (auth / JD-guard / cluster-demand / cost)
-        run: node --test --test-force-exit workers/access-relay/tests/*.test.mjs
+        run: node --test workers/access-relay/tests/*.test.mjs
       - name: Demo-proxy unit tests (demo enforcement / model-table / cost)
-        run: node --test --test-force-exit workers/demo-proxy/test/*.test.mjs
+        run: node --test workers/demo-proxy/test/*.test.mjs
 
   deploy-pwa:
     needs: lint
@@ -119,15 +123,24 @@ jobs:
       group: deploy-pwa-main
       cancel-in-progress: false
     steps:
+      # Ship the newest main, not the commit that started this run. Two close
+      # pushes can reach this job in the wrong order; with the default ref the
+      # older commit then goes live last (DEPLOY-STALE-OVERWRITE-001). The
+      # concurrency group only stops overlap. To roll back, use Cloudflare Pages
+      # or revert on main; a re-run of an old run also ships the newest main.
       - uses: actions/checkout@v5
+        with:
+          ref: main
       - name: Install wrangler
         run: npm install -g wrangler@4
       - name: Deploy PWA to Cloudflare Pages
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          MSG: ${{ github.event.head_commit.message || format('manual deploy by {0}', github.actor) }}
         run: |
+          # Name the commit that ships; it can be newer than the one that triggered.
+          MSG="$(git log -1 --format=%s)"
+          echo "Deploying $(git rev-parse HEAD): $MSG"
           cd pwa
           wrangler pages deploy . \
             --project-name=antcv \

@@ -20,7 +20,8 @@
  *     projection now decides what the preview hides: sections, folded roles and cut
  *     bullets by stylesheet (data-sid, data-antcv-role-index, data-antcv-rowkey), sidebar
  *     rows by text. The measurer is asked to re-plan when the hidden set changes.
- *     Not mirrored: the Earlier career summary row and the shortened bullet wording.
+ *     The Earlier career summary is drawn by antcv-roles-richblock-adapter.js from earlier() below.
+ *     Not mirrored: the shortened bullet wording.
  *
  * The house CV (pkgs_1050/1051) has no heading without real content and no template
  * text. This file HIDES DOM nodes inside .antcv-preview-paper (stylesheet + display:none
@@ -35,7 +36,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.51.7468-preview-results';
+  var VERSION = '1.51.7508-full-cv-two-pages';
   if (window.__antcvAcademyPreview === VERSION) return;
   window.__antcvAcademyPreview = VERSION;
 
@@ -137,7 +138,7 @@
   // o: { lang, jdText, company, role, name, personalInfo, nowYear, exportHidden(role) }
   function projection(cv, o) {
     o = o || {};
-    var out = { sections: [], rows: {}, roles: [], bullets: [], exp: null };
+    var out = { sections: [], rows: {}, roles: [], bullets: [], exp: null, earlier: null };
     var AF = (typeof window !== 'undefined' && window.AntcvAcademyFormat) || o.af;
     if (!Array.isArray(cv) || !AF || typeof AF.apply !== 'function') return out;
     var gone = typeof o.exportHidden === 'function' ? o.exportHidden : function () { return false; };
@@ -183,6 +184,17 @@
           if (!keep) return;
           src.forEach(function (b, bi) { if (b != null && !keep[bi]) out.bullets.push({ ri: i, ord: R, bi: bi }); });
         });
+        // EARLIER-CAREER-PREVIEW-001: the roles folded above come back as one summary entry, as in the export
+        var folded = {}; out.roles.forEach(function (x) { folded[x.ri] = 1; });
+        var ecAt = -1, last = -1;
+        p.roles.forEach(function (q, i) { if (q && q.on !== false && String(q.id || '') === 'earlier-career') ecAt = i; });
+        s.roles.forEach(function (r, i) { if (r && r.on !== false && !folded[i]) last = i; });
+        if (out.roles.length && ecAt >= 0 && last >= 0) {
+          var ec = p.roles[ecAt], had = ecAt < s.roles.length ? (s.roles[ecAt].bullets || []).length : 0;
+          out.earlier = { after: had ? ecAt : last, title: had ? '' : String(ec.title || ''), years: had ? '' : String(ec.years || ''),
+            lines: (ec.bullets || []).slice(had).map(bulletText).filter(Boolean) };
+          if (!out.earlier.lines.length) out.earlier = null;
+        }
         return;
       }
       if (Array.isArray(s.items) && Array.isArray(p.items) && p.hidden && typeof p.hidden === 'object') {
@@ -268,13 +280,12 @@
   function remeasure() {
     try { if (window.AntcvAutoPagebreak && typeof window.AntcvAutoPagebreak.run === 'function') window.AntcvAutoPagebreak.run(); } catch (_) {}
   }
-  function run() {
-    try {
-      if (!active()) { if (lastPlan || lastCss) { lastCss = ''; lastSig = ''; off(); remeasure(); } return; }
+  // the plan for what is stored now (memo on everything it reads); null when there is nothing to plan
+  function current() {
       var secsRaw = raw('sections');
       var secs = readJSON('sections');
       var cv = secs && Array.isArray(secs.cv) ? secs.cv : null;
-      if (!cv || !document.querySelector('.antcv-preview-paper')) return;
+      if (!cv) return null;
       var lang = (str('language') || 'en').replace(/[^a-z]/gi, '').slice(0, 2).toLowerCase();
       var jd = raw('antcv:lastJdText'), metaRaw = raw('meta');
       var gone = typeof window.AntcvExportHiddenRole === 'function' ? window.AntcvExportHiddenRole : null;
@@ -299,6 +310,14 @@
           (Object.keys(pp.rows).length ? ' | rows hidden in ' + Object.keys(pp.rows).join(', ') : '');
         if (notes !== lastNotes) { lastNotes = notes; if (notes) console.info('[ELMA-PREVIEW-001] preview follows the export: ' + notes); }
       }
+      return lastPlan;
+  }
+  // EARLIER-CAREER-PREVIEW-001: { after: stored role index, title, years, lines } | null, read while React draws
+  function earlier() { try { var p = active() ? current() : null; return (p && p.earlier) || null; } catch (_) { return null; } }
+  function run() {
+    try {
+      if (!active()) { if (lastPlan || lastCss) { lastCss = ''; lastSig = ''; off(); remeasure(); } return; }
+      if (!document.querySelector('.antcv-preview-paper') || !current()) return;
       applyPlan(lastPlan);
       var css = cssFor(lastPlan);
       setCss(css);
@@ -330,5 +349,5 @@
     soon();
   }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
-  window.AntcvAcademyPreview = { version: VERSION, run: run, applyPlan: applyPlan, projection: projection, cssFor: cssFor, withResults: withResults };
+  window.AntcvAcademyPreview = { version: VERSION, run: run, applyPlan: applyPlan, projection: projection, cssFor: cssFor, withResults: withResults, earlier: earlier };
 })();

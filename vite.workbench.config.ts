@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import { resolve } from 'node:path';
 
 // WORKBENCH-001: third independent lib build, same shape as vite.panels.config.ts.
-// The Workbench is an opt-in layout, so it stays out of the core bundle budget.
+// The Workbench stays out of the core bundle budget.
 export default defineConfig({
   plugins: [
     react({

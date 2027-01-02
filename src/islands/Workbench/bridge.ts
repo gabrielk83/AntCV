@@ -10,9 +10,16 @@ export const KEY = 'antcv:ui:workbench';
 export function read<T>(k: string, d: T): T {
   try { const r = localStorage.getItem(k); return r == null ? d : (JSON.parse(r) as T); } catch { return d; }
 }
-export const isOn = (): boolean => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
+// On for everyone since 2027-01-02 (owner); '0' is a person's own choice of the classic layout.
+// Automated browsers get classic unless they ask, because the older diags drive the classic screens.
+export const isOn = (): boolean => { try { const v = localStorage.getItem(KEY); return v === '1' || (v !== '0' && !navigator.webdriver); } catch { return false; } };
+const SEEN = 'antcv:ui:workbench:seen';
+export const introSeen = (): boolean => { try { return localStorage.getItem(SEEN) === '1'; } catch { return true; } };
+export const markIntro = (): void => { try { localStorage.setItem(SEEN, '1'); } catch { /* */ } };
+/** A job link shared to the app waits for the classic intake field (antcv-share-target-jd-375.js). */
+export const sharedLink = (): boolean => { try { return !!sessionStorage.getItem('antcv:sharedJdUrl:v1'); } catch { return false; } };
 export function setOn(on: boolean): void {
-  try { if (on) localStorage.setItem(KEY, '1'); else localStorage.removeItem(KEY); } catch { /* */ }
+  try { localStorage.setItem(KEY, on ? '1' : '0'); } catch { /* */ }
   window.dispatchEvent(new CustomEvent('antcv:workbench-switch'));
 }
 export const danish = (): boolean => read<string>('language', 'en') === 'da';

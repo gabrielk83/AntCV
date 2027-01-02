@@ -1,5 +1,6 @@
 /* DIAGNOSTIC: WORKBENCH-001, Chromium, the real app with the Anita persona, phone and desktop.
- * 1 off by default: no host, no body class; both entry buttons present; the phone gear is tappable
+ * 0 a person (not an automated browser) gets it by default, with a bar to go back; a shared job link opens the intake
+ * 1 classic by choice: no host, no body class; the phone gear is tappable
  * 2 on: native bars hidden, Read/Page/Sections/Assistant open, no sidecar markup inside, no 360 px overflow, 44 px targets
  * 3 hide, move, edit and an AI edit each reach the stored sections AND come back on Undo
  * 4 a job with a saved application activates that application; print sees the classic layout
@@ -44,6 +45,15 @@ for (const [n, width, height] of [['phone', 390, 844], ['desk', 1440, 900]].filt
     const d = { 'antcv:disable-loading-gate': '1', 'antcv:auth:token': 't', 'antcv:auth:email': 'demo@e.com', 'antcv:auth:expires_at': '4102444800', session: { email: 'demo@e.com', ts: 1717000000000 }, step: '"editor"', doc: '"cv"', sections: s, personalInfo: p, language: '"en"', proxyUrl: '"https://relay.test"', wizardCompleted: 'true', stylePackage: '"copenhagen-modern"' };
     for (const k in d) if (localStorage.getItem(k) == null) localStorage.setItem(k, typeof d[k] === 'string' ? d[k] : JSON.stringify(d[k]));
   }, [S, pi]);
+  // First visit as a person: navigator.webdriver is what keeps the older diags on classic.
+  await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
+  await page.goto(base + '/?shared_url=' + encodeURIComponent('https://example.com/job/9'), { waitUntil: 'load' });
+  await page.waitForFunction(() => document.body.classList.contains('awb-intake'), null, { timeout: 12000 }).catch(() => {});
+  await page.waitForFunction(() => [...document.querySelectorAll('input[type=url]')].some((e) => e.value.includes('job/9')), null, { timeout: 8000 }).catch(() => {});
+  ok('a shared job link lands in the visible intake field', await page.evaluate(() => { const e = [...document.querySelectorAll('input[type=url]')].find((x) => x.value.includes('job/9')); if (!e || !document.body.classList.contains('awb-intake')) return false; const r = e.getBoundingClientRect(); return document.elementFromPoint(r.left + 20, r.top + r.height / 2) === e; }));
+  await page.locator('#antcv-workbench').getByRole('button', { name: 'Back' }).click();
+  await page.locator('#antcv-workbench').getByRole('button', { name: 'Use classic' }).click(); await page.waitForTimeout(400);
+  await page.evaluate(() => localStorage.setItem('step', '"editor"'));
   await page.goto(base + '/', { waitUntil: 'load' });
   await page.waitForSelector('.antcv-react-bottom-nav'); await page.waitForTimeout(2500);
   const wait = (t) => page.waitForTimeout(t);
@@ -52,7 +62,7 @@ for (const [n, width, height] of [['phone', 390, 844], ['desk', 1440, 900]].filt
   const txt = async (id) => JSON.stringify(await sec(id));
   const state = () => page.evaluate(() => ({ host: !!document.getElementById('antcv-workbench'), cls: /awb-/.test(document.body.className) }));
 
-  ok('off by default', JSON.stringify(await state()) === '{"host":false,"cls":false}', await state());
+  ok('the choice of classic survives a reload', JSON.stringify(await state()) === '{"host":false,"cls":false}', await state());
   if (n === 'phone') for (const w of [360, 390]) {
     await page.setViewportSize({ width: w, height }); await wait(500);
     const tap = await page.evaluate(() => { const e = document.querySelector('.antcv-top-settings'), r = e.getBoundingClientRect(); let k = 0; for (let x = r.left + 0.5; x < r.right; x++) { const t = document.elementFromPoint(x, r.top + r.height / 2); if (t && e.contains(t)) k++; } return [k, Math.round(r.width)]; });

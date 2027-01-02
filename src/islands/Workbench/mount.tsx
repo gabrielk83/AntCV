@@ -1,5 +1,5 @@
-// WORKBENCH-001: switch, entry points and mount. Off by default; the classic layout
-// is untouched until the switch is on. `?ui=workbench` and `?ui=classic` set it too.
+// WORKBENCH-001: switch, entry points and mount. On by default; the classic layout
+// stays one tap away (first-run bar, More, Me, Settings). `?ui=workbench` and `?ui=classic` set it too.
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Root } from 'react-dom/client';
@@ -35,7 +35,7 @@ const ENTRY = 'data-awb-entry';
 function entry(where: string, parent: Element | null | undefined, before: Element | null): void {
   const old = document.querySelector('[' + ENTRY + '="' + where + '"]');
   if (!parent || (isOn() && where === 'menu')) { old?.remove(); return; }
-  const text = isOn() ? tr('Switch to the classic layout', 'Skift til klassisk visning') : tr('Try the new Workbench layout', 'Prøv den nye Workbench-visning');
+  const text = isOn() ? tr('Switch to the classic layout', 'Skift til klassisk visning') : tr('Switch to the Workbench layout', 'Skift til Workbench-visningen');
   if (old && old.parentElement === parent) { if (old.textContent !== text) old.textContent = text; return; }
   old?.remove();
   const b = document.createElement('button');

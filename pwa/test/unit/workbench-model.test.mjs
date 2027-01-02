@@ -1,4 +1,4 @@
-// WORKBENCH-001: pure logic of the Workbench layout, plus the wiring that keeps it opt-in.
+// WORKBENCH-001: pure logic of the Workbench layout, plus the switch and its place in the stack.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -61,11 +61,12 @@ test('match reads both analysis shapes', () => {
   for (const bad of [null, undefined, 'x', [], { gaps: 'x', strengths: {} }]) assert.equal(readMatch(bad).has, false);
 });
 
-test('the layout is opt-in, loads once, and its page rules never reach print', () => {
+test('the layout is on unless someone chose classic, loads once, sits below classic dialogs, and its page rules never reach print', () => {
   const html = read('pwa/index.html');
   assert.equal(html.split('src="antcv-workbench.js?v=').length, 2);
-  assert.match(read('src/islands/Workbench/bridge.ts'), /localStorage\.getItem\(KEY\) === '1'/);
+  assert.match(read('src/islands/Workbench/bridge.ts'), /v === '1' \|\| \(v !== '0' && !navigator\.webdriver\)/);
   const css = read('src/islands/Workbench/styles.ts'), page = css.slice(css.indexOf('PAGE_CSS = `'));
+  for (const z of css.matchAll(/z-index:(\d+)/g)) assert.ok(+z[1] < 2500, 'above a classic dialog: ' + z[0]);
   assert.ok(page.indexOf('@media screen{') > 0 && page.indexOf('@media screen{') < page.indexOf('body.awb-on'));
 });
 

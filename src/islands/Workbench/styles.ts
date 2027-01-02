@@ -1,8 +1,8 @@
 // WORKBENCH-001 styles. CSS lives in the Workbench's shadow root; PAGE_CSS in the document.
-const AREA = 'position:fixed!important;left:var(--awb-l,0)!important;right:var(--awb-r,0)!important;top:var(--awb-t,120px)!important;bottom:var(--awb-b,140px)!important;width:auto!important;height:auto!important;max-height:none!important;max-width:none!important;margin:0!important;transform:none!important;z-index:9980!important;';
+const AREA = 'position:fixed!important;left:var(--awb-l,0)!important;right:var(--awb-r,0)!important;top:var(--awb-t,120px)!important;bottom:var(--awb-b,140px)!important;width:auto!important;height:auto!important;max-height:none!important;max-width:none!important;margin:0!important;transform:none!important;z-index:2470!important;';
 export const CSS = `
-.awb{--navy:#14344a;--teal:#00746e;--aqua:#00b4b8;--mint:#dff3f1;--ink:#16252f;--mute:#566873;--line:#d5dfe2;--bg:#f3f6f5;--paper:#fff;--warnbg:#fde9e3;--warn:#8c2710;--okbg:#def3e6;--ok:#14623a;color:var(--ink);font:400 16px/1.45 Figtree,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;position:fixed;inset:0;z-index:9995;pointer-events:none;display:flex;flex-direction:column;letter-spacing:normal;text-align:left}
-.awb-back{position:fixed;inset:0;z-index:9970;background:#f3f6f5}
+.awb{--navy:#14344a;--teal:#00746e;--aqua:#00b4b8;--mint:#dff3f1;--ink:#16252f;--mute:#566873;--line:#d5dfe2;--bg:#f3f6f5;--paper:#fff;--warnbg:#fde9e3;--warn:#8c2710;--okbg:#def3e6;--ok:#14623a;color:var(--ink);font:400 16px/1.45 Figtree,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;position:fixed;inset:0;z-index:2480;pointer-events:none;display:flex;flex-direction:column;letter-spacing:normal;text-align:left}
+.awb-back{position:fixed;inset:0;z-index:2460;background:#f3f6f5}
 .awb *{box-sizing:border-box;min-width:0}
 .awb button,.awb input,.awb textarea,.awb select{font:inherit;color:inherit;letter-spacing:inherit;text-transform:none}
 .awb button{cursor:pointer;border:0;background:none;padding:0;margin:0;text-align:left;box-shadow:none;min-width:0}
@@ -84,6 +84,7 @@ export const CSS = `
 .awb-wide .awb-foot .awb-askline{max-width:760px;margin:8px auto 14px}.awb-wide .awb-side .awb-askline{margin-bottom:14px}
 .awb-wide>.awb-bar .awb-seg{flex:0 1 260px}
 .awb-hole.split{flex:0 0 30%;border-bottom:1px solid var(--line)}
+.awb-intro{background:var(--navy);color:#fff;padding:8px 8px 8px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:15px;pointer-events:auto;flex:none}.awb .awb-intro button{min-height:44px;padding:0 12px;font-weight:700;color:#8fe6e6}
 .awb-zoom{position:fixed;display:flex;background:#fff;border:1px solid var(--line);border-radius:22px;align-items:center;pointer-events:auto;right:calc(var(--awb-r,0px) + 10px);bottom:calc(var(--awb-b,140px) + 10px);box-shadow:0 2px 10px #0002;font-size:14px;font-weight:600}
 @media(prefers-reduced-motion:no-preference){.awb-sheet{animation:awb-up .18s ease-out}@keyframes awb-up{from{transform:translateY(24px);opacity:.4}}}
 @media(max-width:359px){.awb .awb-seg button{padding:0 5px;font-size:13.5px}}
@@ -97,6 +98,8 @@ export const PAGE_CSS = `
 body.awb-on .antcv-topbar,body.awb-on .antcv-react-bottom-nav,body.awb-on .antcv-preview-h-slider,body.awb-on .antcv-preview-v-slider,body.awb-on .antcv-panel-grab-zone{visibility:hidden!important;pointer-events:none!important}
 body.awb-on:not(.awb-page) :is([data-antcv-letter-diagram="btn"],#awb-n),body.awb-on #antcv-doc-chatbot-launch,body.awb-on #antcv-pdf-preview-fab,body.awb-on button[data-antcv-privacy-led-fab],body.awb-on .antcv-panel-escape-btn{display:none!important}
 body.awb-on:not(.awb-page) .antcv-proc-badges,body.awb-on:not(.awb-page) .antcv-preview-spell-overlay,body.awb-on:not(.awb-page) #antcv-proc-badges,body.awb-on:not(.awb-page) #antcv-preview-spell-overlay{display:none!important}
+/* Below 2500 on purpose: every classic dialog, notice and export gate must open above the Workbench. */
+body.awb-page :is(.antcv-proc-badges,.antcv-preview-spell-overlay,#antcv-proc-badges,#antcv-preview-spell-overlay){z-index:2475!important}
 body.awb-page :is(.antcv-preview-scroll,#awb-n){${AREA}padding:8px!important}
 body.awb-classic .antcv-panel-grab-zone{display:none!important}
 body.awb-classic :is(.antcv-mobile-bottom-panel,.antcv-editor-side-panel,#awb-n){${AREA}border-radius:0!important;box-shadow:none!important;background:#fff!important}

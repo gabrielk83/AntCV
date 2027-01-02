@@ -56,7 +56,8 @@ export function Workbench() {
   const [centre, setCentre] = React.useState<'page' | 'read'>('page');
   const [sheet, setSheet] = React.useState<SheetName>(null);
   const [classic, setClassic] = React.useState<null | 'sections' | 'analysis'>(null);
-  const [intake, setIntake] = React.useState(false);
+  const [intake, setIntake] = React.useState(app.sharedLink);
+  const [intro, setIntro] = React.useState(() => !app.introSeen());
   const [turns, setTurns] = React.useState<Turn[]>([]);
   const [toast, setToast] = React.useState<null | { text: string; undo?: Undo }>(null);
   const [skipped, setSkipped] = React.useState<string[]>([]);
@@ -243,6 +244,7 @@ export function Workbench() {
     <div className="awb-back" />
     <div className={'awb' + (wide ? ' awb-wide' : '') + (hasSide ? ' has-side' : '')} data-awb-place={place}>
       {wide ? <nav className="awb-rail" aria-label={tr('Places', 'Steder')}>{navBtns}</nav> : null}
+      {intro ? <div className="awb-intro" role="note"><span className="awb-grow">{tr('This is the new layout.', 'Dette er den nye visning.')}</span><button type="button" onClick={() => { app.markIntro(); app.setOn(false); }}>{tr('Use classic', 'Brug klassisk')}</button><button type="button" onClick={() => { app.markIntro(); setIntro(false); }}>{tr('Keep it', 'Behold')}</button></div> : null}
       {place === 'doc' || place === 'match' ? <header className="awb-hd">
         {classic ? <IconBtn n="back" label={tr('Back to the Workbench', 'Tilbage til Workbench')} onClick={() => { const a = classic === 'analysis'; setClassic(null); app.classicPanel(2); if (a) setPlace('match'); }} /> : null}
         <div className="awb-grow"><h2>{classic === 'sections' ? tr('All section tools', 'Alle afsnitsværktøjer') : classic === 'analysis' ? tr('Full analysis', 'Hele analysen') : role}</h2><small>{company || 'AntCV'}</small></div>

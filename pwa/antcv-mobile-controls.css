@@ -1366,3 +1366,21 @@ body.antcv-editor-ready {
  * (⬇ PDF / 📄 DOCX) lives in .antcv-preview-actions, a SEPARATE row, not the
  * topbar at all — no CSS change needed here for it.
  */
+
+/* TOPBAR-GEAR-CLIP-001 (2027-01-02): on phones up to 430 px wide the tools row ran
+ * under "Back to opening menu". Measured on 1.51.7528: the Settings gear had 0 px
+ * to tap at 360, 1 px at 390, 23 px at 412. The word "History" is taken out of sight
+ * (the button keeps its icon and its accessible name) and the title gives way first. */
+@media (max-width: 430px) {
+  .antcv-topbar button[title^="Switch between saved applications"] > span:nth-child(2) {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+  }
+}
+@media (max-width: 389px) {
+  body.antcv-editor-ready .antcv-topbar .antcv-topbar-mid .antcv-topbar-title { flex: 0 1 62px !important; width: 62px !important; min-width: 0 !important; max-width: 62px !important; }
+}

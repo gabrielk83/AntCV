@@ -1,4 +1,4 @@
-const CACHE = 'antcv-1.51.7528-partial-overlap';
+const CACHE = 'antcv-1.51.7568-workbench';
 const SHELL = [
   './manifest.json',
   './antcv-debug-logger.js',
@@ -8,6 +8,7 @@ const SHELL = [
   './antcv-packages-registry.css',
   './antcv-react-islands.js',
   './antcv-react-islands-panels.js',
+  './antcv-workbench.js',
   './antcv-react-dom-guard.js',
   './antcv-personal-info-anti-thinning-353.js',
   './antcv-section-align.js',
